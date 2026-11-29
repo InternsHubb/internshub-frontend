@@ -741,3 +741,21 @@
     will-change: auto !important;
   }
 }
+
+
+/* ==========================================================================
+   Landing Redesign Scoped Utilities (Figma Navy / Royal Blue / Cyan Theme)
+   ========================================================================== */
+
+/* Notched ticket-card corner cutouts matching Mentors (45:770) */
+.landing-mentor-ticket {
+  position: relative;
+  -webkit-mask-image:
+    radial-gradient(circle 22px at 0 0, transparent 21px, #000 22px),
+    radial-gradient(circle 22px at 100% 0, transparent 21px, #000 22px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 22px at 0 0, transparent 21px, #000 22px),
+    radial-gradient(circle 22px at 100% 0, transparent 21px, #000 22px);
+  mask-composite: intersect;
+}

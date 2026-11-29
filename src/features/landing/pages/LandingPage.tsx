@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScrollReveal } from '@/shared/hooks/useScrollReveal'
-import { Navbar } from '@/shared/components/navigation/Navbar'
+import { LandingNavbar } from '@/features/landing/components/sections/LandingNavbar'
 import { Hero } from '@/features/landing/components/sections/Hero'
 import { LearningJourney } from '@/features/landing/components/sections/LearningJourney'
 import { ExperienceSection } from '@/features/landing/components/sections/ExperienceSection'
@@ -13,7 +13,7 @@ import { RecruitmentSection } from '@/features/landing/components/sections/Recru
 import { PricingSection } from '@/features/landing/components/sections/PricingSection'
 import { TestimonialsSection } from '@/features/landing/components/sections/TestimonialsSection'
 import { VideoShowcase } from '@/features/landing/components/sections/VideoShowcase'
-import { Footer } from '@/shared/components/navigation/Footer'
+import { LandingFooter } from '@/features/landing/components/sections/LandingFooter'
 
 export const LandingPage: React.FC = () => {
   const { i18n } = useTranslation()
@@ -39,8 +39,8 @@ export const LandingPage: React.FC = () => {
   }, [i18n])
 
   return (
-    <div id="home" className="min-h-screen bg-white text-slate-900 flex flex-col selection:bg-purple-200 selection:text-purple-950">
-      <Navbar activeSection="home" />
+    <div id="home" className="min-h-screen overflow-x-clip bg-white text-[#0B1A3B] flex flex-col selection:bg-blue-200 selection:text-[#0B1A3B]">
+      <LandingNavbar activeSection="home" />
       <div className={`flex flex-col flex-grow ${animClass}`}>
         <main className="flex-grow">
           <Hero />
@@ -55,7 +55,7 @@ export const LandingPage: React.FC = () => {
           <TestimonialsSection />
           <VideoShowcase />
         </main>
-        <Footer />
+        <LandingFooter />
       </div>
     </div>
   )
