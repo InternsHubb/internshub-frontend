@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 
-import { CARD, ProgressBar, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
+import { CARD, ProgressBar, PRIMARY_FILL } from '@/features/internships/components/primitives';
 import { ROUTES } from '@/app/routes';
 import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
@@ -31,7 +31,7 @@ export default function ProjectResultsPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={paths.finalReview}
-          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#430A5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] rounded-lg p-1 -ml-1"
+          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#1b47a0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.results.backToReview', 'Back to Final Review')}
         >
           <ArrowLeft className="size-7 shrink-0 text-gray-900 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
@@ -53,8 +53,8 @@ export default function ProjectResultsPage() {
       >
         {/* Header: Award Icon + Title */}
         <div className="flex items-center gap-3.5 border-b border-gray-100 pb-5">
-          <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#f6ebff]">
-            <Award className="size-7 text-[#430A5D]" />
+          <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4]">
+            <Award className="size-7 text-[#1b47a0]" />
           </div>
           <h2 id="results-title" className="text-2xl sm:text-[32px] font-bold text-gray-950">
             {t('dashboard.results.title', 'My Results')}
@@ -63,13 +63,13 @@ export default function ProjectResultsPage() {
 
         {/* Hero: Podium + Composite Score */}
         <div className="flex flex-col items-center justify-center text-center space-y-3 py-4">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-[#f6ebff] shadow-2xs">
-            <Trophy className="size-7 text-[#430A5D]" />
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-[#e3e9f4] shadow-2xs">
+            <Trophy className="size-7 text-[#1b47a0]" />
           </div>
 
           <p className="text-sm sm:text-base font-bold tracking-wider text-gray-900 uppercase">
             {t('dashboard.results.yourPrefix', 'YOUR')}{' '}
-            <span className="text-[#430A5D] font-extrabold">
+            <span className="text-[#1b47a0] font-extrabold">
               {t('dashboard.results.composite', 'COMPOSITE')}
             </span>{' '}
             {t('dashboard.results.scoreSuffix', 'SCORE')}
@@ -90,7 +90,7 @@ export default function ProjectResultsPage() {
         {/* Score Breakdown Section */}
         <div className="space-y-6 pt-2">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-950">
-            <span className="text-[#430A5D]">{t('dashboard.results.score', 'Score')}</span>{' '}
+            <span className="text-[#1b47a0]">{t('dashboard.results.score', 'Score')}</span>{' '}
             {t('dashboard.results.breakdown', 'breakdown')}
           </h3>
 
@@ -164,7 +164,7 @@ export default function ProjectResultsPage() {
         <div className="space-y-5 pt-2">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-950">
             {t('dashboard.results.project', 'Project')}{' '}
-            <span className="text-[#430A5D]">{t('dashboard.results.summary', 'summary')}</span>
+            <span className="text-[#1b47a0]">{t('dashboard.results.summary', 'summary')}</span>
           </h3>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
@@ -192,7 +192,7 @@ export default function ProjectResultsPage() {
 
             {/* Sprints */}
             <div className="flex flex-col items-center justify-center rounded-2xl bg-gray-50/70 p-6 border border-gray-100 text-center gap-2">
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-[#f6ebff] text-[#430A5D]">
+              <div className="flex size-12 items-center justify-center rounded-2xl bg-[#e3e9f4] text-[#1b47a0]">
                 <Layers className="size-6" />
               </div>
               <span className="text-3xl sm:text-4xl font-extrabold text-gray-950">4</span>
@@ -221,8 +221,8 @@ export default function ProjectResultsPage() {
             type="button"
             onClick={() => setIsCertModalOpen(true)}
             className={cn(
-              PURPLE_GRADIENT,
-              'w-full rounded-[13px] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.2)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2'
+              PRIMARY_FILL,
+              'w-full rounded-[13px] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.2)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2'
             )}
           >
             {t('dashboard.results.viewCert', 'View certificate')}
@@ -245,7 +245,7 @@ export default function ProjectResultsPage() {
 
           <Link
             to={ROUTES.recruitmentTalentDirectory}
-            className="w-full inline-flex items-center justify-center rounded-[13px] border border-[#430A5D] bg-white py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-[#430A5D] shadow-xs transition-all hover:bg-purple-50/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2"
+            className="w-full inline-flex items-center justify-center rounded-[13px] border border-[#1b47a0] bg-white py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-[#1b47a0] shadow-xs transition-all hover:bg-purple-50/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2"
           >
             {t('dashboard.results.viewInvite', 'View invitation')}
           </Link>
@@ -262,7 +262,7 @@ export default function ProjectResultsPage() {
           <div className="w-full max-w-xl rounded-3xl bg-white p-6 sm:p-8 shadow-2xl space-y-6 animate-in zoom-in-95 duration-200 border border-purple-100">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-[#f6ebff] text-[#430A5D]">
+                <div className="flex size-11 items-center justify-center rounded-xl bg-[#e3e9f4] text-[#1b47a0]">
                   <Award className="size-6" />
                 </div>
                 <div>
@@ -316,7 +316,7 @@ export default function ProjectResultsPage() {
                   setIsCertModalOpen(false);
                 }}
                 className={cn(
-                  PURPLE_GRADIENT,
+                  PRIMARY_FILL,
                   'inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-110 active:scale-95 transition-all'
                 )}
               >

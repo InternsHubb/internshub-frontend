@@ -11,7 +11,7 @@ import { cn } from '@/shared/utils/cn';
 // squad's sprints with their dates and status. `isLoading` while the picked sprint's board loads.
 
 const STATUS_PILL: Record<SprintStatus, string> = {
-  Active: 'bg-[#f6ebff] text-[#42046b]',
+  Active: 'bg-[#e3e9f4] text-[#1b47a0]',
   Completed: 'bg-[#d4fadc] text-[#068f2f]',
   Planning: 'bg-[#e7e7e7] text-[#545454]',
 };
@@ -37,13 +37,13 @@ export function SprintSelect({ sprints, value, onChange, isLoading }: SprintSele
       <Select.Trigger
         aria-label={t('dashboard.sprint.select')}
         aria-busy={isLoading}
-        className="group flex min-h-[52px] w-full cursor-pointer items-center gap-2 rounded-[20px] border border-[#909090] bg-white px-4 text-start outline-none transition hover:border-[#42046b] focus-visible:border-[#42046b] focus-visible:ring-2 focus-visible:ring-[#5a198f]/40 data-[state=open]:border-[#42046b]"
+        className="group flex min-h-[52px] w-full cursor-pointer items-center gap-2 rounded-[20px] border border-[#909090] bg-white px-4 text-start outline-none transition hover:border-[#1b47a0] focus-visible:border-[#1b47a0] focus-visible:ring-2 focus-visible:ring-[#1b47a0]/40 data-[state=open]:border-[#1b47a0]"
       >
         <img src={sprintNoteIcon} alt="" aria-hidden="true" className="size-6 shrink-0" />
         <span className="min-w-0 flex-1 truncate text-base font-bold text-[#1f2937]">
           <Select.Value>{selected ? label(selected) : null}</Select.Value>
         </span>
-        {isLoading && <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin text-[#42046b]" />}
+        {isLoading && <Loader2 aria-hidden="true" className="size-5 shrink-0 animate-spin text-[#1b47a0]" />}
         <Select.Icon asChild>
           <img src={sprintChevronIcon} alt="" aria-hidden="true" className="h-[21.5px] w-[25px] shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
         </Select.Icon>
@@ -60,11 +60,11 @@ export function SprintSelect({ sprints, value, onChange, isLoading }: SprintSele
               <Select.Item
                 key={sprint.id}
                 value={sprint.id}
-                className="flex cursor-pointer select-none items-center gap-3 rounded-[14px] px-3 py-2.5 outline-none transition-colors data-[highlighted]:bg-[#f6ebff] data-[state=checked]:bg-[#f4f0f8]"
+                className="flex cursor-pointer select-none items-center gap-3 rounded-[14px] px-3 py-2.5 outline-none transition-colors data-[highlighted]:bg-[#e3e9f4] data-[state=checked]:bg-[#f3f6fc]"
               >
                 <span className="flex min-w-0 flex-1 flex-col">
                   <Select.ItemText>
-                    <span className="text-sm font-bold text-[#22023c]">{t('dashboard.sprint.option', { number: sprint.number })}</span>
+                    <span className="text-sm font-bold text-[#0d2455]">{t('dashboard.sprint.option', { number: sprint.number })}</span>
                   </Select.ItemText>
                   <span className="text-[11px] font-medium text-[#828282]">
                     {t('dashboard.sprint.dates', { start: formatDay(sprint.startsAt, false), end: formatDay(sprint.endsAt, true) })}
@@ -75,7 +75,7 @@ export function SprintSelect({ sprints, value, onChange, isLoading }: SprintSele
                 </span>
                 <span className="flex size-4 shrink-0 items-center justify-center">
                   <Select.ItemIndicator>
-                    <Check aria-hidden="true" className="size-4 text-[#42046b]" />
+                    <Check aria-hidden="true" className="size-4 text-[#1b47a0]" />
                   </Select.ItemIndicator>
                 </span>
               </Select.Item>

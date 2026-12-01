@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
-import { ACTION_BUTTON, CARD_LARGE, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
+import { ACTION_BUTTON, CARD_LARGE, PRIMARY_FILL } from '@/features/internships/components/primitives';
 import { cn } from '@/shared/utils/cn';
 
 // Loading, error and empty states shared by the internship and project pages.
@@ -20,8 +20,8 @@ export function InternshipLoading() {
   const { t } = useTranslation();
   return (
     <StateCard role="status">
-      <Loader2 aria-hidden="true" className="size-7 animate-spin text-[#42046b]" />
-      <p className="text-sm font-semibold text-[#42046b]">{t('dashboard.internship.loading')}</p>
+      <Loader2 aria-hidden="true" className="size-7 animate-spin text-[#1b47a0]" />
+      <p className="text-sm font-semibold text-[#1b47a0]">{t('dashboard.internship.loading')}</p>
     </StateCard>
   );
 }
@@ -33,7 +33,7 @@ export function InternshipError({ errorKey, onRetry }: { errorKey: string | null
       <AlertCircle aria-hidden="true" className="size-7 text-[#a10000]" />
       <h1 className="text-lg font-bold text-black">{t('dashboard.internship.loadError')}</h1>
       {errorKey && <p className="text-sm text-[#737373]">{t(errorKey)}</p>}
-      <button type="button" onClick={onRetry} className={cn(ACTION_BUTTON, PURPLE_GRADIENT, 'mt-2 text-white sm:w-auto sm:px-10')}>
+      <button type="button" onClick={onRetry} className={cn(ACTION_BUTTON, PRIMARY_FILL, 'mt-2 text-white sm:w-auto sm:px-10')}>
         {t('dashboard.internship.retry')}
       </button>
     </StateCard>
@@ -46,7 +46,7 @@ export function InternshipNotice({ title, body, to, cta }: { title: string; body
     <StateCard>
       <h1 className="text-xl font-bold text-black">{title}</h1>
       <p className="max-w-[460px] text-sm text-[#737373]">{body}</p>
-      <Link to={to} className={cn(ACTION_BUTTON, PURPLE_GRADIENT, 'mt-2 text-white sm:w-auto sm:px-10')}>{cta}</Link>
+      <Link to={to} className={cn(ACTION_BUTTON, PRIMARY_FILL, 'mt-2 text-white sm:w-auto sm:px-10')}>{cta}</Link>
     </StateCard>
   );
 }

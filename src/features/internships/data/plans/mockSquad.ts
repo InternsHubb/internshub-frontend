@@ -24,3 +24,12 @@ export function mockSquad(): SquadDetailsDto {
     ],
   };
 }
+
+// "Your project" card of the "pre start" frames (66:36603).
+export const MOCK_PROJECT = {
+  name: 'TaskFlow — Task Management App',
+  description:
+    'Build a task management application where users can organize tasks, track progress, and collaborate with their team.',
+  sprints: 4,
+  sprintWeeks: 1,
+};

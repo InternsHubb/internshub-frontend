@@ -11,7 +11,7 @@ import { cn } from '@/shared/utils/cn';
 // to allow navigating between the stages.
 
 const CIRCLE = 'relative z-10 flex size-[34px] items-center justify-center rounded-full border-[0.8px] text-[10px] leading-[15px]';
-const HALO = 'shadow-[0_0_0_5px_#f2e8f8,0_8px_16px_rgba(58,3,83,0.18)]';
+const HALO = 'shadow-[0_0_0_5px_#e3e9f4,0_8px_16px_rgba(13,36,84,0.18)]';
 
 export function JourneyStepper({
   stepper,
@@ -42,7 +42,7 @@ export function JourneyStepper({
   return (
     <nav
       aria-label={t('dashboard.journey.label')}
-      className="rounded-[20px] border-[0.8px] border-[rgba(58,3,83,0.07)] bg-white/86 px-3 pb-3 pt-[15px] shadow-[0_8px_28px_rgba(34,2,60,0.06)] backdrop-blur-[16px]"
+      className="rounded-[20px] border-[0.8px] border-[#edf0f5] bg-white px-3 pb-3 pt-[15px] shadow-[0_6px_18px_rgba(13,36,84,0.06)] backdrop-blur-[16px]"
     >
       <ol className={cn('mx-auto grid', stepper.withCourses ? 'max-w-[620px] grid-cols-5' : 'max-w-[492px] grid-cols-4')}>
         {steps.map((step, index) => {
@@ -58,15 +58,15 @@ export function JourneyStepper({
               className="group relative flex cursor-pointer select-none flex-col items-center gap-[7px] text-center transition-transform active:scale-95"
             >
               {!isLast && (
-                <span aria-hidden="true" className="pointer-events-none absolute start-1/2 top-[16px] h-0.5 w-full bg-[#e8e2ec]" />
+                <span aria-hidden="true" className="pointer-events-none absolute start-1/2 top-[16px] h-0.5 w-full bg-[#e3e9f4]" />
               )}
               <span
                 className={cn(
                   CIRCLE,
                   'transition-all duration-200 group-hover:scale-110',
                   isDone && `border-[#13b531] bg-[#00c707] font-medium text-white ${HALO}`,
-                  isCurrent && `border-[#3a0353] bg-[linear-gradient(127deg,rgba(106,42,138,0.92)_0%,rgba(59,4,84,0.96)_71.43%)] text-white ${HALO}`,
-                  !isDone && !isCurrent && 'border-[#e6dfe9] bg-white text-[#aaa2ad] group-hover:border-[#3a0353] group-hover:text-[#3a0353]',
+                  isCurrent && `border-[#1b47a0] bg-[#1b47a0] text-white ${HALO}`,
+                  !isDone && !isCurrent && 'border-[#c8d9fa] bg-[#c8d9fa] text-black shadow-[0_0_0_5px_#e3e9f4] group-hover:border-[#1b47a0]',
                 )}
               >
                 {number}
@@ -74,7 +74,7 @@ export function JourneyStepper({
               <span
                 className={cn(
                   'max-w-[110px] text-[10px] leading-[15px] tracking-[0.1px] sm:max-w-none sm:whitespace-nowrap transition-colors duration-200',
-                  isCurrent ? 'font-semibold text-black' : isDone ? 'text-[#030303]' : 'text-[#aaa2ad] group-hover:text-[#3a0353]',
+                  isCurrent ? 'font-bold text-black' : isDone ? 'text-[#030303]' : 'text-black group-hover:text-[#1b47a0]',
                 )}
               >
                 {t(`dashboard.journey.${step}`)}

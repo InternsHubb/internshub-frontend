@@ -28,6 +28,8 @@ export type PlanMock = {
   level: InterviewLevel;
   waitingSince: string;
   squad: SquadDetailsDto;
+  // The API has no project details yet; the Figma "Your project" card shows these.
+  project: { name: string; description: string; sprints: number; sprintWeeks: number };
 };
 
 export type PlanConfig = PlanSettings & {

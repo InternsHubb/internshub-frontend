@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import dislikeIcon from '@/assets/dashboard/ic-dislike.svg';
 import githubIcon from '@/assets/dashboard/ic-github.svg';
-import { ACTION_BUTTON, IconHeading, OUTLINE_CARD, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
+import { ACTION_BUTTON, IconHeading, OUTLINE_CARD, PRIMARY_FILL } from '@/features/internships/components/primitives';
 import type { GithubStatus } from '@/features/internships/data/internshipDashboard';
 import { BackendError, getBackendErrorKey } from '@/backend';
 import { updateGithubUsername } from '@/features/internships/services/internshipsService';
@@ -61,7 +61,7 @@ export function GithubUsernameCard({ initialStatus = 'add', initialUsername = ''
   return (
     <section aria-labelledby="github-title" className={cn(OUTLINE_CARD, 'p-6', (invalid || status === 'missing') && 'border-[3px] border-[#c53131]')}>
       <IconHeading icon={githubIcon} className="gap-2">
-        <h2 id="github-title" className={cn('text-base font-semibold', invalid ? 'text-[#a10000]' : 'text-[#42046b]')}>
+        <h2 id="github-title" className={cn('text-base font-semibold', invalid ? 'text-[#a10000]' : 'text-[#1b47a0]')}>
           {t(`dashboard.github.${copyKey}.title`)}
         </h2>
       </IconHeading>
@@ -86,14 +86,14 @@ export function GithubUsernameCard({ initialStatus = 'add', initialUsername = ''
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            className={cn('min-w-0 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#5a198f]', isEditing ? 'w-full rounded-[13px] bg-[#e7e7e7] px-6 py-[15px]' : 'w-full rounded-sm bg-transparent text-end sm:w-1/2', invalid && 'text-[#a10000]')}
+            className={cn('min-w-0 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0]', isEditing ? 'h-[50px] w-full rounded-[12px] border border-[#e3e9f4] bg-[#f3f6fc] px-4 placeholder:text-[#979797]' : 'w-full rounded-sm bg-transparent text-end sm:w-1/2', invalid && 'text-[#a10000]')}
           />
           {invalid && <p id="github-error" className="w-full text-xs font-medium text-[#828282]">{t('dashboard.github.invalid.error')}</p>}
         </div>
         {errorKey && <p role="alert" className="text-xs font-semibold text-[#a10000]">{t('dashboard.github.saveError')} {t(errorKey)}</p>}
         {isEditing ? (
           // Keys stop React from reusing one <button> for both, which would flip `type` mid-click.
-          <button key="save" type="submit" disabled={isSaving} className={`${ACTION_BUTTON} ${PURPLE_GRADIENT} text-white shadow-[0_10px_22px_rgba(58,3,83,0.2)] disabled:opacity-60`}>
+          <button key="save" type="submit" disabled={isSaving} className={`${ACTION_BUTTON} ${PRIMARY_FILL} text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)] disabled:opacity-60`}>
             {t(isSaving ? 'dashboard.github.saving' : 'dashboard.github.save')}
           </button>
         ) : (
@@ -101,7 +101,7 @@ export function GithubUsernameCard({ initialStatus = 'add', initialUsername = ''
             key="edit"
             type="button"
             onClick={() => changeStatus('add')}
-            className={cn(ACTION_BUTTON, invalid ? 'bg-[#a10000] text-white shadow-[0_10px_22px_rgba(58,3,83,0.2)]' : 'border-2 border-[#42046b] text-black')}
+            className={cn(ACTION_BUTTON, invalid ? 'bg-[#a10000] text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)]' : 'border-2 border-[#1b47a0] text-black')}
           >
             {t('dashboard.github.edit')}
           </button>

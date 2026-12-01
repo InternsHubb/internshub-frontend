@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import keyIcon from '@/assets/dashboard/ic-key.svg';
 import peopleIcon from '@/assets/dashboard/ic-people.svg';
 import { ProjectSummaryCard } from '@/features/internships/components/ProjectSummaryCard';
-import { ACTION_BUTTON, CARD, IconHeading, Notice, ProgressBar, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
+import { ACTION_BUTTON, CARD, IconHeading, Notice, ProgressBar, PRIMARY_FILL } from '@/features/internships/components/primitives';
 import { MemberAvatar, SquadMemberCard } from '@/features/internships/components/SquadMemberCard';
 import { EMPTY_SEAT_AVATAR, SQUAD_SEATS, type SquadState } from '@/features/internships/data/internshipDashboard';
 import type { SquadDetailsDto } from '@/features/internships/types/internships.types';
@@ -21,7 +21,7 @@ function SeniorCard({ name }: { name: string | null }) {
     <section aria-labelledby="senior-title" className={`${CARD} min-w-0 p-6`}>
       <IconHeading icon={peopleIcon}>
         <h2 id="senior-title" className="text-2xl font-bold">
-          <Trans i18nKey="dashboard.squad.seniorTitle" components={{ purple: <span className="text-[#42046b]" /> }} />
+          <Trans i18nKey="dashboard.squad.seniorTitle" components={{ purple: <span className="text-[#1b47a0]" /> }} />
         </h2>
       </IconHeading>
       <div className="mt-4 flex flex-wrap items-center gap-6">
@@ -64,7 +64,7 @@ export function SquadReadyView({ state, squad }: { state: SquadState; squad: Squ
       <section aria-labelledby="squad-title" className={`${CARD} min-w-0 p-4 sm:p-6`}>
         <IconHeading icon={peopleIcon}>
           <h1 id="squad-title" className="text-2xl font-bold">
-            <Trans i18nKey="dashboard.squad.title" components={{ purple: <span className="text-[#42046b]" /> }} />
+            <Trans i18nKey="dashboard.squad.title" components={{ purple: <span className="text-[#1b47a0]" /> }} />
           </h1>
         </IconHeading>
         <p className="mt-2 text-xs font-medium leading-[18px]">{t('dashboard.squad.description')}</p>
@@ -77,7 +77,7 @@ export function SquadReadyView({ state, squad }: { state: SquadState; squad: Squ
         <section aria-labelledby="readiness-title" className={`${CARD} flex min-w-0 flex-col gap-4 p-6`}>
           <IconHeading icon={keyIcon} className="gap-2">
             <h2 id="readiness-title" className="text-xl font-bold">
-              <Trans i18nKey="dashboard.squad.readinessTitle" components={{ purple: <span className="text-[#42046b]" /> }} />
+              <Trans i18nKey="dashboard.squad.readinessTitle" components={{ purple: <span className="text-[#1b47a0]" /> }} />
             </h2>
           </IconHeading>
           <ReadinessRow label={t('dashboard.squad.seatsFilled')} value={state.seatsFilled} max={seats} />
@@ -92,14 +92,14 @@ export function SquadReadyView({ state, squad }: { state: SquadState; squad: Squ
               'mt-auto',
               hasPressedReady
                 ? 'border-2 border-[#16794a] bg-white text-[#16794a]'
-                : `${PURPLE_GRADIENT} text-white shadow-[0_10px_22px_rgba(58,3,83,0.2)] hover:brightness-110`,
+                : `${PRIMARY_FILL} text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)] hover:brightness-110`,
             )}
           >
             {t('dashboard.squad.ready')}
           </button>
         </section>
       </div>
-      <ProjectSummaryCard trackName={squad.trackName} isActive={false} />
+      <ProjectSummaryCard isActive={false} />
     </>
   );
 }

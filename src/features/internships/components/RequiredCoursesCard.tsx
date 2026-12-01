@@ -6,7 +6,7 @@ import dotRed from '@/assets/dashboard/ic-dot-red.svg';
 import dotIcon from '@/assets/dashboard/ic-dot.svg';
 import { SAMPLE_REQUIRED_COURSES, type RequiredCoursesProgress, type RequiredCoursesStatus } from '@/features/internships/data/internshipDashboard';
 
-import { ProgressBar, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
+import { ProgressBar, PRIMARY_FILL } from '@/features/internships/components/primitives';
 
 // Sidebar footer card "Required Courses Progress": on the project page (Figma "project",
 // 31:35263) and in the "6 and 12 months" internship frames (35:9390 and siblings), where the
@@ -27,7 +27,7 @@ export function RequiredCoursesCard({ progress = DEFAULT_PROGRESS }: { progress?
   const { percent, status } = progress;
 
   return (
-    <div className={`flex flex-col gap-2 rounded-[20px] p-4 text-white ${PURPLE_GRADIENT}`}>
+    <div className={`flex flex-col gap-2 rounded-[20px] p-4 text-white ${PRIMARY_FILL}`}>
       <p className="text-sm font-bold">{t('dashboard.requiredCourses.title')}</p>
       <div className="flex items-end gap-2">
         <img src={bookIcon} alt="" aria-hidden="true" className="size-6" />

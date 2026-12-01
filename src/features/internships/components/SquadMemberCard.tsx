@@ -17,7 +17,7 @@ const TRACK_TONES: Record<TrackTone, string> = {
 };
 
 export function TrackBadge({ label, tone, size = 'sm' }: { label: string; tone: TrackTone | 'leader'; size?: 'sm' | 'md' }) {
-  const toneClass = tone === 'leader' ? 'bg-[#f6ebff] font-semibold text-[#3b0454]' : `${TRACK_TONES[tone]} font-bold`;
+  const toneClass = tone === 'leader' ? 'bg-[#e3e9f4] font-semibold text-[#0d2455]' : `${TRACK_TONES[tone]} font-bold`;
   return (
     <span
       className={cn(

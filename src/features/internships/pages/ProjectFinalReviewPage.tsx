@@ -33,7 +33,7 @@ import scrollIcon from '@/assets/dashboard/ic-scroll.svg';
 import completedIcon from '@/assets/dashboard/ic-task-square.svg';
 import timerIcon from '@/assets/dashboard/ic-timer.svg';
 import seniorPhoto from '@/assets/dashboard/senior-photo.png';
-import { CARD, ProgressBar, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
+import { CARD, ProgressBar, PRIMARY_FILL } from '@/features/internships/components/primitives';
 import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
 
@@ -210,7 +210,7 @@ export default function ProjectFinalReviewPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={paths.done}
-          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#430A5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] rounded-lg p-1 -ml-1"
+          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#1b47a0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.taskDetails.backToTaskDetails', 'Back to Task Details (Done)')}
         >
           <ArrowLeft className="size-7 shrink-0 text-gray-900 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
@@ -234,7 +234,7 @@ export default function ProjectFinalReviewPage() {
           </Link>
           <Link
             to={paths.results}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f6ebff] px-3.5 py-1.5 text-xs font-bold text-[#430A5D] shadow-2xs hover:bg-[#eedbfd] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#e3e9f4] px-3.5 py-1.5 text-xs font-bold text-[#1b47a0] shadow-2xs hover:bg-[#eedbfd] transition-colors"
           >
             <span>{t('dashboard.finalReview.viewResultsPage', 'View My Results →')}</span>
           </Link>
@@ -284,7 +284,7 @@ export default function ProjectFinalReviewPage() {
           {SQUAD_MEMBERS.map((member) => (
             <div key={member.id} className="flex flex-col items-center text-center gap-3 w-full max-w-[190px]">
               {/* Member Avatar */}
-              <div className="relative size-24 sm:size-28 rounded-full overflow-hidden border-2 border-purple-100 bg-[#F6EBFF] flex items-center justify-center shadow-xs">
+              <div className="relative size-24 sm:size-28 rounded-full overflow-hidden border-2 border-purple-100 bg-[#e3e9f4] flex items-center justify-center shadow-xs">
                 <img
                   src={member.avatar}
                   alt={member.name}
@@ -300,7 +300,7 @@ export default function ProjectFinalReviewPage() {
                 <span
                   className={cn(
                     'inline-block px-3 py-0.5 rounded-full text-xs font-bold',
-                    member.roleTone === 'leader' && 'bg-[#f6ebff] text-[#430A5D] border border-purple-200/60',
+                    member.roleTone === 'leader' && 'bg-[#e3e9f4] text-[#1b47a0] border border-purple-200/60',
                     member.roleTone === 'uiux' && 'bg-[#fff4de] text-[#d06f15] border border-amber-200/60',
                     member.roleTone === 'backend' && 'bg-[#ffe3e3] text-[#f21620] border border-red-200/60',
                     member.roleTone === 'frontend' && 'bg-[#e0f2fe] text-[#0284c7] border border-sky-200/60',
@@ -339,7 +339,7 @@ export default function ProjectFinalReviewPage() {
         {/* Header & Date */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#f6ebff]">
+            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4]">
               <img src={sprintIcon} alt="" aria-hidden="true" className="size-7" />
             </div>
             <div>
@@ -390,13 +390,13 @@ export default function ProjectFinalReviewPage() {
         {/* 4 Stat Tiles */}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 pt-1">
           {/* Total Tasks */}
-          <li className="flex min-h-[50px] items-center gap-3 rounded-2xl bg-[#f6ebff] p-3 border border-purple-100">
+          <li className="flex min-h-[50px] items-center gap-3 rounded-2xl bg-[#e3e9f4] p-3 border border-purple-100">
             <img src={layerIcon} alt="" aria-hidden="true" className="size-6 shrink-0" />
             <div className="flex flex-col">
-              <span className="text-[11px] font-semibold text-[#430A5D]">
+              <span className="text-[11px] font-semibold text-[#1b47a0]">
                 {t('dashboard.finalReview.totalTasks', 'total tasks')}
               </span>
-              <span className="text-lg font-bold leading-tight text-[#430A5D]">11</span>
+              <span className="text-lg font-bold leading-tight text-[#1b47a0]">11</span>
             </div>
           </li>
 
@@ -442,7 +442,7 @@ export default function ProjectFinalReviewPage() {
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#f6ebff] font-mono text-lg font-bold text-[#430A5D]">
+            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4] font-mono text-lg font-bold text-[#1b47a0]">
               &gt;_
             </div>
             <h2 id="projects-links-title" className="text-xl sm:text-2xl font-bold text-gray-950">
@@ -473,7 +473,7 @@ export default function ProjectFinalReviewPage() {
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1 text-[#430A5D] hover:underline"
+                    className="group inline-flex items-center gap-1 text-[#1b47a0] hover:underline"
                   >
                     <span>{item.provider}</span>
                     <img
@@ -515,7 +515,7 @@ export default function ProjectFinalReviewPage() {
         {/* Title & Info icon */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#f6ebff]">
+            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4]">
               <img src={layerIcon} alt="" aria-hidden="true" className="size-7" />
             </div>
             <h2 id="taskboard-title" className="text-xl sm:text-2xl font-bold text-gray-950">
@@ -536,7 +536,7 @@ export default function ProjectFinalReviewPage() {
             className={cn(
               'flex-1 rounded-xl py-2.5 text-center text-xs sm:text-sm font-bold transition-all',
               activeBoardTab === 'myTasks'
-                ? 'bg-[#f6ebff] text-[#430A5D] shadow-xs'
+                ? 'bg-[#e3e9f4] text-[#1b47a0] shadow-xs'
                 : 'text-[#737373] hover:text-gray-900'
             )}
           >
@@ -548,7 +548,7 @@ export default function ProjectFinalReviewPage() {
             className={cn(
               'flex-1 rounded-xl py-2.5 text-center text-xs sm:text-sm font-bold transition-all',
               activeBoardTab === 'squadBoard'
-                ? 'bg-[#f6ebff] text-[#430A5D] shadow-xs'
+                ? 'bg-[#e3e9f4] text-[#1b47a0] shadow-xs'
                 : 'text-[#737373] hover:text-gray-900'
             )}
           >
@@ -599,7 +599,7 @@ export default function ProjectFinalReviewPage() {
               className={cn(
                 'rounded-xl px-3 py-1.5 text-xs font-bold transition-all',
                 reviewState === 'waiting'
-                  ? 'bg-white text-[#430A5D] shadow-xs'
+                  ? 'bg-white text-[#1b47a0] shadow-xs'
                   : 'text-[#737373] hover:text-gray-900'
               )}
             >
@@ -650,15 +650,15 @@ export default function ProjectFinalReviewPage() {
             {/* Header: Clock + In Final Review + Waiting Badge */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#f6ebff]">
-                  <Clock className="size-7 text-[#430A5D]" />
+                <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4]">
+                  <Clock className="size-7 text-[#1b47a0]" />
                 </div>
                 <h2 id="final-review-title" className="text-xl sm:text-2xl font-bold text-gray-950">
                   {t('dashboard.finalReview.title', 'In Final Review')}
                 </h2>
               </div>
 
-              <span className="rounded-full bg-[#f6ebff] px-4 py-1 text-xs font-bold text-[#8037be] border border-[#e9d5ff]">
+              <span className="rounded-full bg-[#e3e9f4] px-4 py-1 text-xs font-bold text-[#8037be] border border-[#e9d5ff]">
                 {t('dashboard.finalReview.waiting', 'Waiting')}
               </span>
             </div>
@@ -760,7 +760,7 @@ export default function ProjectFinalReviewPage() {
                 <span className="font-semibold text-gray-800">
                   {t('dashboard.finalReview.sprintEndsOn', 'Additional sprint ends on')}
                 </span>
-                <span className="font-bold text-[#430A5D]" dir="ltr">
+                <span className="font-bold text-[#1b47a0]" dir="ltr">
                   1/11/2026
                 </span>
               </div>
@@ -770,8 +770,8 @@ export default function ProjectFinalReviewPage() {
             <Link
               to={paths.project}
               className={cn(
-                PURPLE_GRADIENT,
-                'w-full inline-flex items-center justify-center gap-2 rounded-[13px] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.2)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2'
+                PRIMARY_FILL,
+                'w-full inline-flex items-center justify-center gap-2 rounded-[13px] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.2)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2'
               )}
             >
               <span>{t('dashboard.finalReview.goToBoard', 'Go To Board')}</span>
@@ -827,8 +827,8 @@ export default function ProjectFinalReviewPage() {
             <Link
               to={paths.results}
               className={cn(
-                PURPLE_GRADIENT,
-                'w-full inline-flex items-center justify-center gap-2 rounded-[13px] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.2)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2'
+                PRIMARY_FILL,
+                'w-full inline-flex items-center justify-center gap-2 rounded-[13px] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.2)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2'
               )}
             >
               <span>{t('dashboard.finalReview.viewMyResults', 'View my results')}</span>
@@ -963,7 +963,7 @@ export default function ProjectFinalReviewPage() {
                   value={editUrl}
                   onChange={(e) => setEditUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs text-gray-900 shadow-2xs focus:border-[#430A5D] focus:outline-none focus:ring-2 focus:ring-[#430A5D]/20"
+                  className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs text-gray-900 shadow-2xs focus:border-[#1b47a0] focus:outline-none focus:ring-2 focus:ring-[#1b47a0]/20"
                 />
               </div>
 
@@ -985,7 +985,7 @@ export default function ProjectFinalReviewPage() {
                 <button
                   type="submit"
                   className={cn(
-                    PURPLE_GRADIENT,
+                    PRIMARY_FILL,
                     'rounded-xl px-5 py-2 text-xs font-bold text-white shadow-xs hover:brightness-110 active:scale-95 transition-all'
                   )}
                 >

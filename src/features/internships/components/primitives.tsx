@@ -4,21 +4,28 @@ import dangerIcon from '@/assets/dashboard/ic-danger.svg';
 import flashIcon from '@/assets/dashboard/ic-flash.svg';
 import { cn } from '@/shared/utils/cn';
 
-// Building blocks shared by the internship and project dashboards ("3 months" Figma section).
+// Building blocks shared by the internship and project dashboards. Colours follow the blue
+// palette of the "internship 6 and 12 months" / "3 months" Figma sections (66:35097, 66:46461):
+// primary #1b47a0, primary-light #5c86cf, navy #0d2455, gray-icon #8593ab.
+// shortcut: Figma colours are inline values; move them to src/styles/tokens.css once the team
+// adds the new blue palette there.
 
 export const CARD = 'rounded-[20px] bg-white shadow-[0_4px_4px_rgba(0,0,0,0.25)]';
 export const CARD_LARGE = 'rounded-[36px] bg-white shadow-[0_4px_4px_rgba(0,0,0,0.25)]';
-export const OUTLINE_CARD = 'rounded-[36px] border border-[#828282]';
+export const OUTLINE_CARD = 'rounded-[36px] border border-[#5c86cf]';
+// Figma "Button/Sign Up": solid navy.
+export const PRIMARY_FILL = 'bg-[#0d2455]';
+// Old purple fill, still used by the Dashboard home (not part of the new Figma).
 export const PURPLE_GRADIENT =
   'bg-[linear-gradient(172deg,rgba(106,42,138,0.92)_0%,rgba(59,4,84,0.96)_71.43%)]';
-// Figma "Button" (13px radius, 50px min height) used by every action in these frames.
+// Figma "Button" (14px radius, 47px min height) used by every action in these frames.
 export const ACTION_BUTTON =
-  'flex min-h-[50px] w-full items-center justify-center rounded-[13px] px-6 text-center text-[13px] font-bold tracking-[0.13px] outline-none transition focus-visible:ring-2 focus-visible:ring-[#5a198f] focus-visible:ring-offset-2';
+  'flex min-h-[47px] w-full items-center justify-center rounded-[14px] px-6 text-center text-[15px] font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2';
 
-// Grey "In progress" pill.
+// Grey-blue "In progress" pill (Figma "Button/Apply").
 export function StatusPill({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex h-[23px] min-w-[95px] shrink-0 items-center justify-center rounded-full bg-[#dfdfdf] px-3 text-[11px] font-bold tracking-[0.13px] text-[#545454]">
+    <span className="inline-flex h-[26px] min-w-[95px] shrink-0 items-center justify-center rounded-full bg-[#8593ab] px-3 text-[10px] font-semibold uppercase text-white">
       {children}
     </span>
   );
@@ -36,13 +43,13 @@ export function IconHeading({ icon, children, className }: { icon: string; child
 
 // 55px lilac tile holding a section icon (project page headings).
 export function IconTile({ icon }: { icon: string }) {
-  return <img src={icon} alt="" aria-hidden="true" className="size-[55px] shrink-0 rounded-2xl bg-[#f6ebff]" />;
+  return <img src={icon} alt="" aria-hidden="true" className="size-[55px] shrink-0 rounded-2xl bg-[#e3e9f4]" />;
 }
 
 // Number tile (project links, top tasks).
 export function NumberTile({ value }: { value: number }) {
   return (
-    <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#f6ebff] text-xl tracking-[0.13px] text-black">
+    <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4] text-xl tracking-[0.13px] text-black">
       {value}
     </span>
   );
@@ -66,10 +73,10 @@ export function ProgressBar({ value, max, label, className, trackClassName, fill
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={cn('h-1.5 w-full overflow-hidden rounded-full', trackClassName ?? 'bg-[#ebdcf1]', className)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-full', trackClassName ?? 'bg-[#e3e9f4]', className)}
     >
       <div
-        className={cn('h-full rounded-full', fillClassName ?? PURPLE_GRADIENT)}
+        className={cn('h-full rounded-full', fillClassName ?? 'bg-[#1b47a0]')}
         style={{ width: `${percent}%` }}
       />
     </div>

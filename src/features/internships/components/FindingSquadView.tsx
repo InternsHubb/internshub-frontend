@@ -3,8 +3,8 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import calendarIcon from '@/assets/dashboard/ic-calendar-add.svg';
 import githubErrorIcon from '@/assets/dashboard/ic-github-error.svg';
-import clockIcon from '@/assets/dashboard/ic-clock.svg';
-import codeIcon from '@/assets/dashboard/ic-code.svg';
+import clockIcon from '@/features/internships/assets/journey/ic-clock.svg';
+import simcardIcon from '@/features/internships/assets/journey/ic-simcard.svg';
 import peopleIcon from '@/assets/dashboard/ic-people.svg';
 import securityIcon from '@/assets/dashboard/ic-security-time.svg';
 import verifyIcon from '@/assets/dashboard/ic-verify.svg';
@@ -22,7 +22,7 @@ function PackageTimeline({ variant }: { variant: WaitingState['packageCard'] }) 
     <section aria-labelledby="package-title" className={`${OUTLINE_CARD} p-6`}>
       <IconHeading icon={securityIcon} className="gap-2">
         <h2 id="package-title" className="text-base font-semibold">
-          <Trans i18nKey={`dashboard.waiting.package.${variant}.title`} components={{ purple: <span className="text-[#42046b]" /> }} />
+          <Trans i18nKey={`dashboard.waiting.package.${variant}.title`} components={{ purple: <span className="text-[#1b47a0]" /> }} />
         </h2>
       </IconHeading>
       <p className="mt-2 ps-8 text-xs font-semibold leading-[18px] text-[#828282]">
@@ -34,7 +34,7 @@ function PackageTimeline({ variant }: { variant: WaitingState['packageCard'] }) 
 
 const NEXT_STEPS = [
   { key: 'forming', icon: peopleIcon },
-  { key: 'setup', icon: codeIcon },
+  { key: 'setup', icon: simcardIcon },
   { key: 'starts', icon: verifyIcon },
 ] as const;
 
@@ -48,9 +48,9 @@ function NextSteps() {
           <li key={key} className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <IconHeading icon={icon} className="gap-2">
-                <h3 className="text-base font-semibold text-[#42046b]">{t(`dashboard.waiting.next.${key}.title`, { number: index + 1 })}</h3>
+                <h3 className="text-base font-semibold text-[#1b47a0]">{t(`dashboard.waiting.next.${key}.title`, { number: index + 1 })}</h3>
               </IconHeading>
-              <p className="mt-2 ps-8 text-xs font-semibold leading-[18px] text-[#828282]">{t(`dashboard.waiting.next.${key}.description`)}</p>
+              <p className="mt-2 ps-8 text-xs font-semibold leading-[18px] text-[#7c8aa3]">{t(`dashboard.waiting.next.${key}.description`)}</p>
             </div>
             {index === 0 && <StatusPill>{t('dashboard.waiting.inProgress')}</StatusPill>}
           </li>
@@ -91,13 +91,13 @@ export function FindingSquadView({ state, internship }: { state: WaitingState; i
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <IconHeading icon={clockIcon}>
-            <h2 className="text-xl font-bold sm:text-2xl">
-              <Trans i18nKey="dashboard.waiting.finding" components={{ purple: <span className="text-[#42046b]" /> }} />
+            <h2 className="text-xl font-bold text-[#1b47a0] sm:text-2xl">
+              <Trans i18nKey="dashboard.waiting.finding" components={{ purple: <span className="text-[#1b47a0]" /> }} />
             </h2>
           </IconHeading>
           <StatusPill>{t('dashboard.waiting.inProgress')}</StatusPill>
         </div>
-        <p className="mt-1 text-xs font-semibold leading-[18px] text-[#737373]">{t('dashboard.waiting.description')}</p>
+        <p className="mt-1 text-[13px] font-bold leading-[18px] text-[#6b7a94]">{t('dashboard.waiting.description')}</p>
       </div>
       <ul aria-label={t('dashboard.waiting.avatars')} className="mx-auto grid w-full max-w-[840px] grid-cols-2 justify-items-center gap-x-2 gap-y-6 py-4 md:grid-cols-4">
         {WAITING_AVATARS.map((avatar) => <li key={avatar}><MemberAvatar src={avatar} /></li>)}
@@ -118,7 +118,7 @@ export function FindingSquadView({ state, internship }: { state: WaitingState; i
         <IconHeading icon={calendarIcon} className="gap-3">
           <p className="text-base font-semibold">{t('dashboard.waiting.since', { date: waitingDate })}</p>
         </IconHeading>
-        <p className="text-sm font-semibold text-[#828282]">
+        <p className="text-sm font-semibold text-[#8593ab]">
           {t(delayed ? 'dashboard.waiting.overSevenDays' : 'dashboard.waiting.day', { day })}
         </p>
         {delayed && <p className="w-full text-sm font-medium text-[#737373]">{t('dashboard.waiting.delayed')}</p>}
