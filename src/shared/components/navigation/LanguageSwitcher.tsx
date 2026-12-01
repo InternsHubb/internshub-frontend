@@ -3,9 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/utils/cn';
 
 export interface LanguageSwitcherProps {
-  variant?: 'pill' | 'subtle';
+  variant?: 'pill' | 'subtle' | 'dark';
   className?: string;
 }
+
+const VARIANT_STYLES = {
+  pill: 'h-12 rounded-full border border-border-subtle bg-surface px-4 text-sm text-ink shadow-[var(--shadow-card)] hover:bg-lilac/35',
+  subtle: 'h-9 rounded-full border border-border-subtle bg-white/90 px-3 text-xs text-ink-deep shadow-xs hover:bg-surface',
+  // Navy dashboard top bar (same surface as its search box).
+  dark: 'h-11 rounded-full border border-[rgba(185,205,238,0.14)] bg-[rgba(13,36,85,0.72)] px-4 text-sm text-input hover:bg-primary-dark',
+} as const;
 
 /**
  * Reusable EN / AR language toggle.
@@ -27,13 +34,11 @@ export function LanguageSwitcher({ variant = 'pill', className }: LanguageSwitch
       className={cn(
         'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-semibold transition-colors outline-none',
         'focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2',
-        variant === 'pill'
-          ? 'h-12 rounded-full border border-border-subtle bg-surface px-4 text-sm text-ink shadow-[var(--shadow-card)] hover:bg-lilac/35'
-          : 'h-9 rounded-full border border-border-subtle bg-white/90 px-3 text-xs text-ink-deep shadow-xs hover:bg-surface',
+        VARIANT_STYLES[variant],
         className,
       )}
     >
-      <Globe className="size-4 shrink-0 text-brand-primary" aria-hidden="true" />
+      <Globe className={cn('size-4 shrink-0', variant === 'dark' ? 'text-highlight' : 'text-brand-primary')} aria-hidden="true" />
       <span dir={nextLanguage === 'ar' ? 'rtl' : 'ltr'}>{label}</span>
     </button>
   );

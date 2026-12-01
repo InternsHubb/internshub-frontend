@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, matchPath, useLocation } from 'react-router-dom';
 import { ChevronDown, X } from 'lucide-react';
 
-import logoCap from '@/assets/dashboard/sb-logo-cap.svg';
+import logoCap from '@/assets/dashboard/topbar/cap.svg';
 import { ROUTES } from '@/app/routes';
 import { cn } from '@/shared/utils/cn';
 
@@ -277,33 +277,34 @@ function SidebarPanel({ isCollapsed, isTransparent = false, items, footer, onNav
       )}
     >
 
-      {/* Header: logo, linking to the dashboard home as in the employer sidebar. Collapsed,
-          the 43px cap is centred in the rail: (118 - 43) / 2. */}
+      {/* Header: Figma "Logo" of the Top Bar (66:36366), drawn here so it stays over the sidebar
+          column, level with the top bar. Links to the dashboard home. Collapsed, the 36px mark is
+          centred in the rail: (118 - 36) / 2. */}
       <Link
         to={ROUTES.dashboard}
         onClick={onNavigate}
         className={cn(
+          // Vertically centred on the top bar: the bare 80px bar on the internship background,
+          // or the 80px navy panel that starts 24px down elsewhere.
           'relative flex items-center self-start rounded-lg transition-[margin,gap]',
+          isTransparent ? 'mt-0' : 'mt-[22px]',
           FOCUS_RING,
           SIDEBAR_MOTION,
-          isCollapsed ? 'gap-0 ms-[37.5px] mt-[61px]' : 'gap-[5px] ms-5 mt-[26px]',
+          isCollapsed ? 'ms-[41px] gap-0' : 'ms-4 gap-2.5',
         )}
       >
-        <img
-          src={logoCap}
-          alt=""
-          aria-hidden="true"
-          className={cn('shrink-0 transition-[width,height]', SIDEBAR_MOTION, isCollapsed ? 'h-[32.5px] w-[43px]' : 'h-[19.7px] w-[26.1px]')}
-        />
+        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-[linear-gradient(90deg,var(--color-highlight)_0%,var(--color-primary-light)_100%)]">
+          <img src={logoCap} alt="" width={22} height={22} />
+        </span>
         <span
           dir="ltr"
           className={cn(
-            'overflow-hidden whitespace-nowrap text-[18.6px] font-bold leading-none text-white transition-[opacity,max-width]',
+            'overflow-hidden whitespace-nowrap text-[22px] font-bold text-white transition-[opacity,max-width]',
             SIDEBAR_MOTION,
-            isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[160px] opacity-100',
+            isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[180px] opacity-100',
           )}
         >
-          Interns HUB
+          Interns <span className="text-highlight">HUB</span>
         </span>
       </Link>
 

@@ -73,7 +73,10 @@ export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayout
           {!hideSidebar && <Sidebar footer={resolvedFooter} isTransparent={!!PageBackground} />}
           <div className="flex min-w-0 flex-1 flex-col lg:-mt-6">
             {topbar ?? (
-              <TopNav search={HandleTopNavSearch ? <HandleTopNavSearch /> : undefined} />
+              <TopNav
+                search={HandleTopNavSearch ? <HandleTopNavSearch /> : undefined}
+                isTransparent={!!PageBackground}
+              />
             )}
             <main className="min-w-0 pb-10 pt-6 lg:ps-6">
               <Suspense fallback={<ContentFallback />}>

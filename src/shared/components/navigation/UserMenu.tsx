@@ -21,9 +21,12 @@ type UserMenuProps = {
   avatarClassName?: string;
   // From which breakpoint the name is shown next to the avatar.
   showNameFrom?: NameBreakpoint;
+  // Dashboard top bar on the navy design (Figma "Profile", 66:36389): blue avatar and a
+  // "Welcome, / <name>" label in light text.
+  isOnDark?: boolean;
 };
 
-export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: UserMenuProps) {
+export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg', isOnDark = false }: UserMenuProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { status, user, signOut } = useAuth();
@@ -65,7 +68,7 @@ export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: U
   const avatar = (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#925DA8_0%,#C592FB_100%)] text-base font-bold leading-4 text-white ${avatarClassName} ${isLoading ? 'animate-pulse opacity-60' : ''}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white ${isOnDark ? 'border-2 border-white/85 bg-[linear-gradient(90deg,var(--color-primary-light)_0%,var(--color-primary)_60%,#143578_100%)] text-sm' : 'bg-[linear-gradient(135deg,#925DA8_0%,#C592FB_100%)] text-base leading-4'} ${avatarClassName} ${isLoading ? 'animate-pulse opacity-60' : ''}`}
     >
       {identity ? identity.initials : !isLoading && <UserRound className="size-5" />}
     </span>
@@ -89,6 +92,11 @@ export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: U
             <>
               <span className="h-3.5 w-28 animate-pulse rounded bg-[#e9dcf8]" />
               <span className="h-3 w-36 animate-pulse rounded bg-[#f1ecf7]" />
+            </>
+          ) : isOnDark ? (
+            <>
+              <span className="text-xs text-[#c4d1ea]">{t('account.welcome')}</span>
+              <span className="truncate text-sm font-semibold text-input"><bdi>{primary}</bdi></span>
             </>
           ) : (
             <>

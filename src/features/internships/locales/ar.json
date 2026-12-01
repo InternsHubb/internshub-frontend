@@ -151,7 +151,8 @@
     },
     "topNav": {
       "search": "بحث",
-      "searchPlaceholder": "ابحث...",
+      "searchPlaceholder": "ابحث عن فرص، مرشدين، دورات...",
+      "messages": "الرسائل",
       "darkMode": "داكن",
       "darkModeLabel": "الوضع الداكن",
       "darkModeUnavailable": "الوضع الداكن غير متاح بعد."

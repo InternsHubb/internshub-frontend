@@ -54,6 +54,7 @@
     "menuLabel": "Account menu for {{name}}",
     "loading": "Loading your account…",
     "fallbackName": "Your account",
+    "welcome": "Welcome,",
     "signOut": "Sign out"
   },
   "notifications": {
