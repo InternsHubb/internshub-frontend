@@ -11,6 +11,8 @@ import { TopNav } from '@/shared/components/navigation/Topbar';
 export type StudentRouteHandle = {
   sidebarFooter?: ComponentType;
   topNavSearch?: ComponentType;
+  // Replaces the default page background (drawn behind the sidebar, top bar and content).
+  pageBackground?: ComponentType;
   hideSidebar?: boolean;
 };
 
@@ -55,6 +57,7 @@ export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayout
   const {
     sidebarFooter: HandleSidebarFooter,
     topNavSearch: HandleTopNavSearch,
+    pageBackground: PageBackground,
     hideSidebar = false,
   } = useStudentHandle();
   const { pathname } = useLocation();
@@ -64,7 +67,8 @@ export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayout
 
   return (
     <SidebarProvider>
-      <div className={`min-h-screen ${PAGE_BACKGROUND}`}>
+      <div className={`relative isolate min-h-screen ${PageBackground ? '' : PAGE_BACKGROUND}`}>
+        {PageBackground && <PageBackground />}
         <div className="flex gap-0 px-4 sm:px-6 lg:gap-[52px] lg:pt-6">
           {!hideSidebar && <Sidebar footer={resolvedFooter} />}
           <div className="flex min-w-0 flex-1 flex-col lg:-mt-6">

@@ -1,6 +1,7 @@
 import { lazy, type ComponentType } from 'react';
 import type { RouteObject } from 'react-router-dom';
 import type { StudentRouteHandle } from '@/shared/layouts';
+import { InternshipPageBackground } from '@/features/internships/components/InternshipPageBackground';
 import { InternshipSidebarFooter } from '@/features/internships/components/InternshipSidebarFooter';
 import { LegacyInternshipRedirect } from '@/features/internships/components/LegacyInternshipRedirect';
 import type { PlanSlug } from '@/features/internships/data/plans/planJourney';
@@ -17,7 +18,7 @@ const ProjectCompletedPage = lazy(() => import('@/features/internships/pages/Pro
 const ProjectFinalReviewPage = lazy(() => import('@/features/internships/pages/ProjectFinalReviewPage'));
 const ProjectResultsPage = lazy(() => import('@/features/internships/pages/ProjectResultsPage'));
 
-const handle = { sidebarFooter: InternshipSidebarFooter } satisfies StudentRouteHandle;
+const handle = { sidebarFooter: InternshipSidebarFooter, pageBackground: InternshipPageBackground } satisfies StudentRouteHandle;
 
 // Project frames are identical in every plan's Figma section; each plan mounts them under its
 // own route, and the pages read the plan from the URL (useInternshipPlan).
