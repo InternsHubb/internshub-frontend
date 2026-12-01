@@ -9,7 +9,7 @@ import heroArt from '@/features/internships/assets/journey/background/hero-backg
 // exact frame fill if the designer publishes it as a token.
 export function InternshipPageBackground() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-clip bg-[linear-gradient(180deg,#0c234c_0%,#102c65_35%,#1b47a0_100%)]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-clip bg-[linear-gradient(180deg,#0c234c_0%,#102c65_35%,var(--color-primary)_100%)]">
       <img src={heroArt} alt="" className="absolute -top-[270px] start-[-19.44%] h-[730px] w-[134.72%] max-w-none rtl:-scale-x-100" />
       <img src={glowRight} alt="" className="absolute -end-[343px] top-[386px] h-[800px] w-[897px] max-w-none" />
       <img src={glowLeft} alt="" className="absolute -start-[128px] top-[465px] h-[600px] w-[700px] max-w-none" />

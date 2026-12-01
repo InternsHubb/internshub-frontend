@@ -20,8 +20,8 @@ export function InternshipLoading() {
   const { t } = useTranslation();
   return (
     <StateCard role="status">
-      <Loader2 aria-hidden="true" className="size-7 animate-spin text-[#1b47a0]" />
-      <p className="text-sm font-semibold text-[#1b47a0]">{t('dashboard.internship.loading')}</p>
+      <Loader2 aria-hidden="true" className="size-7 animate-spin text-primary" />
+      <p className="text-sm font-semibold text-primary">{t('dashboard.internship.loading')}</p>
     </StateCard>
   );
 }

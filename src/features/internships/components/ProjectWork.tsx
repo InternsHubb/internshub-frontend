@@ -27,7 +27,7 @@ export function ProjectLinks({ repositoryUrl }: { repositoryUrl: string | null }
         <ol>
           <li className="flex min-w-0 items-center gap-3">
             <NumberTile value={1} />
-            <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-wrap items-center gap-x-1 text-base text-black hover:text-[#1b47a0] sm:text-lg">
+            <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-wrap items-center gap-x-1 text-base text-black hover:text-primary sm:text-lg">
               {t('dashboard.links.repository')} -{' '}
               <span className="truncate font-semibold underline underline-offset-2" dir="ltr">{new URL(href).host}</span>
               <img src={exportIcon} alt="" aria-hidden="true" className="size-6 shrink-0 rtl:-scale-x-100" />
@@ -46,7 +46,7 @@ type OpenColumn = Exclude<BoardColumn, 'completed'>;
 const STATUS_PILL: Record<OpenColumn, string> = {
   inReview: 'bg-[#fff3e8] text-[#d06f15]',
   inProgress: 'bg-[#dbe8ff] text-[#0057ff]',
-  todo: 'bg-[#e3e9f4] text-[#0d2455]',
+  todo: 'bg-background-subtle text-primary-dark',
 };
 
 // Review first, then in progress, then to do (closest to done on top).

@@ -22,7 +22,7 @@ function SeniorCard({ name, photo }: { name: string | null; photo: string }) {
     <section aria-labelledby="senior-title" className={`${CARD} min-w-0 p-6`}>
       <IconHeading icon={peopleIcon}>
         <h2 id="senior-title" className="text-2xl font-bold">
-          <Trans i18nKey="dashboard.squad.seniorTitle" components={{ purple: <span className="text-[#1b47a0]" /> }} />
+          <Trans i18nKey="dashboard.squad.seniorTitle" components={{ purple: <span className="text-primary" /> }} />
         </h2>
       </IconHeading>
       <div className="mt-4 flex flex-wrap items-center gap-6">
@@ -68,7 +68,7 @@ export function SquadReadyView({ state, squad, people }: SquadReadyViewProps) {
       <section aria-labelledby="squad-title" className={`${CARD} min-w-0 p-4 sm:p-6`}>
         <IconHeading icon={peopleIcon}>
           <h1 id="squad-title" className="text-2xl font-bold">
-            <Trans i18nKey="dashboard.squad.title" components={{ purple: <span className="text-[#1b47a0]" /> }} />
+            <Trans i18nKey="dashboard.squad.title" components={{ purple: <span className="text-primary" /> }} />
           </h1>
         </IconHeading>
         <p className="mt-2 text-xs font-medium leading-[18px]">{t('dashboard.squad.description')}</p>
@@ -81,7 +81,7 @@ export function SquadReadyView({ state, squad, people }: SquadReadyViewProps) {
         <section aria-labelledby="readiness-title" className={`${CARD} flex min-w-0 flex-col gap-4 p-6`}>
           <IconHeading icon={keyIcon} className="gap-2">
             <h2 id="readiness-title" className="text-xl font-bold">
-              <Trans i18nKey="dashboard.squad.readinessTitle" components={{ purple: <span className="text-[#1b47a0]" /> }} />
+              <Trans i18nKey="dashboard.squad.readinessTitle" components={{ purple: <span className="text-primary" /> }} />
             </h2>
           </IconHeading>
           <ReadinessRow label={t('dashboard.squad.seatsFilled')} value={state.seatsFilled} max={seats} />

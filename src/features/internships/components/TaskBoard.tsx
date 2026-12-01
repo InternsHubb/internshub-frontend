@@ -19,7 +19,7 @@ import { safeHttpUrl } from '@/shared/utils/url';
 // when the Senior approves it, and other members' tasks are read-only.
 
 const COLUMNS: ReadonlyArray<{ column: BoardColumn; icon: string; columnClass: string; labelClass: string }> = [
-  { column: 'todo', icon: layerIcon, columnClass: 'bg-[#e3e9f4]', labelClass: 'text-[#0d2455]' },
+  { column: 'todo', icon: layerIcon, columnClass: 'bg-background-subtle', labelClass: 'text-primary-dark' },
   { column: 'inProgress', icon: timerIcon, columnClass: 'bg-[#d2e0ff]', labelClass: 'text-[#0057ff]' },
   { column: 'inReview', icon: starIcon, columnClass: 'bg-[#fff8e6]', labelClass: 'text-[#606202]' },
   { column: 'completed', icon: doneIcon, columnClass: 'bg-[#e6ffed]', labelClass: 'text-[#068f2f]' },
@@ -62,9 +62,9 @@ export function TaskBoard({ tasks, myUserId, onMove, moveErrorKey }: TaskBoardPr
           {t('dashboard.board.moveError')} {t(moveErrorKey)}
         </p>
       )}
-      <div className="flex rounded-[20px] border border-[#0d2455]/50" role="group" aria-label={t('dashboard.board.viewLabel')}>
+      <div className="flex rounded-[20px] border border-primary-dark/50" role="group" aria-label={t('dashboard.board.viewLabel')}>
         {(['mine', 'squad'] as const).map((tab) => (
-          <button key={tab} type="button" aria-pressed={view === tab} onClick={() => setView(tab)} className={cn('min-h-[57px] flex-1 rounded-[20px] px-3 text-sm font-semibold sm:text-xl', view === tab ? 'bg-[#e3e9f4] text-black shadow-[0_4px_4px_rgba(0,0,0,0.25)]' : 'text-[#0d2455]')}>
+          <button key={tab} type="button" aria-pressed={view === tab} onClick={() => setView(tab)} className={cn('min-h-[57px] flex-1 rounded-[20px] px-3 text-sm font-semibold sm:text-xl', view === tab ? 'bg-background-subtle text-black shadow-[0_4px_4px_rgba(0,0,0,0.25)]' : 'text-primary-dark')}>
             {t(`dashboard.board.tabs.${tab}`)}
           </button>
         ))}
@@ -103,12 +103,12 @@ export function TaskBoard({ tasks, myUserId, onMove, moveErrorKey }: TaskBoardPr
                           </div>
                         </div>
                         {pullRequest && (
-                          <a href={pullRequest} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[10px] font-semibold text-[#1b47a0] underline underline-offset-2">
+                          <a href={pullRequest} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[10px] font-semibold text-primary underline underline-offset-2">
                             {t('dashboard.board.pullRequest')}
                           </a>
                         )}
                         {movable && (
-                          <select aria-label={t('dashboard.board.moveTask', { title: task.title })} value={column} onChange={(event) => moveTo(task, event.target.value as BoardColumn)} className="mt-3 w-full rounded-lg border border-[#e9dcf8] bg-white p-1 text-[10px] text-[#1b47a0]">
+                          <select aria-label={t('dashboard.board.moveTask', { title: task.title })} value={column} onChange={(event) => moveTo(task, event.target.value as BoardColumn)} className="mt-3 w-full rounded-lg border border-[#e9dcf8] bg-white p-1 text-[10px] text-primary">
                             {MOVABLE.map((option) => <option key={option} value={option}>{t(`dashboard.board.columns.${option}`)}</option>)}
                           </select>
                         )}

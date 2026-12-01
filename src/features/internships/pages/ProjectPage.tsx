@@ -49,7 +49,7 @@ function ProjectHeader({ squad }: { squad: SquadDetailsDto }) {
         <h1 id="project-title" className="text-2xl font-medium leading-tight text-black sm:text-[32px]">
           <bdi>{t('dashboard.project.squadProject', { track: squad.trackName })}</bdi>
         </h1>
-        <span className={cn('rounded-full px-3 py-1 text-[11px] font-bold', isCompleted ? 'bg-[#e3e9f4] text-[#0d2455]' : 'bg-[#e3fbe5] text-[#068f2f]')}>
+        <span className={cn('rounded-full px-3 py-1 text-[11px] font-bold', isCompleted ? 'bg-background-subtle text-primary-dark' : 'bg-[#e3fbe5] text-[#068f2f]')}>
           {t(isCompleted ? 'dashboard.project.completed' : 'dashboard.project.active')}
         </span>
       </div>
@@ -63,7 +63,7 @@ function ProjectHeader({ squad }: { squad: SquadDetailsDto }) {
             aria-label={t('dashboard.project.details', 'Project Details')}
             className={cn(
               PRIMARY_FILL,
-              'inline-flex items-center justify-center gap-2 rounded-[13px] px-5 py-3 text-center text-[13px] font-bold tracking-[0.13px] text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)] transition-all hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2'
+              'inline-flex items-center justify-center gap-2 rounded-[13px] px-5 py-3 text-center text-[13px] font-bold tracking-[0.13px] text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)] transition-all hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2'
             )}
           >
             <Info className="size-4 shrink-0" />
@@ -120,7 +120,7 @@ function SprintOverview({ sprints, board, onSelect, isSwitching }: SprintOvervie
   const completed = board.tasks.filter((task) => task.status === 'Done').length;
   const percent = total ? Math.round((completed / total) * 100) : 0;
   const stats = [
-    { key: 'total', icon: layerIcon, value: total, tileClass: 'bg-[#e3e9f4]', labelClass: 'text-[#0d2455]', valueClass: 'text-[#0d2455]' },
+    { key: 'total', icon: layerIcon, value: total, tileClass: 'bg-background-subtle', labelClass: 'text-primary-dark', valueClass: 'text-primary-dark' },
     { key: 'completed', icon: completedIcon, value: completed, tileClass: 'bg-[#d4fadc]', labelClass: 'text-[#15d04d]', valueClass: 'text-[#068f2f]' },
     { key: 'remaining', icon: timerIcon, value: total - completed, tileClass: 'bg-[#ffe3e3]', labelClass: 'text-[#f21620]', valueClass: 'text-[#f21620]' },
   ] as const;

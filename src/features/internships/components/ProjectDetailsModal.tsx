@@ -85,7 +85,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label={t('dashboard.project.close', 'Close')}
-          className="sticky top-0 float-right rtl:float-left -mt-1 -mr-1 rtl:-mr-0 rtl:-ml-1 z-20 size-9 rounded-full bg-slate-100 hover:bg-purple-100 text-slate-700 hover:text-[#1b47a0] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0]"
+          className="sticky top-0 float-right rtl:float-left -mt-1 -mr-1 rtl:-mr-0 rtl:-ml-1 z-20 size-9 rounded-full bg-slate-100 hover:bg-purple-100 text-slate-700 hover:text-primary flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <X className="size-4" />
         </button>
@@ -97,7 +97,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
             <span
               className={cn(
                 'rounded-full px-3 py-1 text-[11px] font-bold',
-                isCompleted ? 'bg-[#e3e9f4] text-[#0d2455]' : 'bg-[#e3fbe5] text-[#068f2f]'
+                isCompleted ? 'bg-background-subtle text-primary-dark' : 'bg-[#e3fbe5] text-[#068f2f]'
               )}
             >
               {t(isCompleted ? 'dashboard.project.completed' : 'dashboard.project.active')}
@@ -119,7 +119,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
           {/* Track */}
           <div className="p-3.5 rounded-2xl bg-[#faf5ff] border border-purple-100/80 flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-purple-100 text-[#1b47a0] flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-xl bg-purple-100 text-primary flex items-center justify-center shrink-0">
               <Layers className="size-5" />
             </div>
             <div>
@@ -134,7 +134,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
 
           {/* Team Leader */}
           <div className="p-3.5 rounded-2xl bg-[#faf5ff] border border-purple-100/80 flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-purple-100 text-[#1b47a0] flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-xl bg-purple-100 text-primary flex items-center justify-center shrink-0">
               <User className="size-5" />
             </div>
             <div>
@@ -149,7 +149,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
 
           {/* Sprint Cadence */}
           <div className="p-3.5 rounded-2xl bg-[#faf5ff] border border-purple-100/80 flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-purple-100 text-[#1b47a0] flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-xl bg-purple-100 text-primary flex items-center justify-center shrink-0">
               <Calendar className="size-5" />
             </div>
             <div>
@@ -164,7 +164,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
 
           {/* Code Repository */}
           <div className="p-3.5 rounded-2xl bg-[#faf5ff] border border-purple-100/80 flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-purple-100 text-[#1b47a0] flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-xl bg-purple-100 text-primary flex items-center justify-center shrink-0">
               <GitBranch className="size-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -176,7 +176,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
                   href={repoHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[13px] font-bold text-[#1b47a0] hover:underline truncate max-w-full"
+                  className="inline-flex items-center gap-1 text-[13px] font-bold text-primary hover:underline truncate max-w-full"
                 >
                   <span className="truncate">{new URL(repoHref).pathname.replace(/^\//, '') || 'github.com'}</span>
                   <ExternalLink className="size-3.5 shrink-0" />
@@ -190,7 +190,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
 
         {/* Project Scope & Objectives */}
         <div className="mb-6 p-4 rounded-2xl bg-[#fcfaff] border border-purple-100">
-          <div className="flex items-center gap-2 mb-2 text-[#1b47a0]">
+          <div className="flex items-center gap-2 mb-2 text-primary">
             <Code2 className="size-4" />
             <h3 className="text-sm font-bold text-[#111827]">
               {t('dashboard.project.projectScope')}
@@ -203,7 +203,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
 
         {/* Deliverables Checklist */}
         <div className="mb-6">
-          <div className="flex items-center gap-2 mb-3 text-[#1b47a0]">
+          <div className="flex items-center gap-2 mb-3 text-primary">
             <Sparkles className="size-4 text-[#dc6e0d]" />
             <h3 className="text-sm font-bold text-[#111827]">
               {t('dashboard.project.keyDeliverables')}

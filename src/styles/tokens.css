@@ -25,6 +25,31 @@
   --color-onbrand-soft: #cfbdd9;
   --color-onbrand-bright: #e9d9f2;
 
+  /* Blue palette of the new dashboard design (Figma "internship 6 and 12 months" / "3 months",
+     66:35097, 66:46461). Names follow the Figma variables where they don't clash. */
+  --color-primary: #1b47a0;
+  --color-primary-dark: #0d2455;
+  --color-primary-light: #5c86cf;
+  --color-primary-lighter: #b9cdee;
+  --color-primary-lightest: #e9f0fb;
+  --color-primary-soft: #c8d9fa;
+  --color-background-subtle: #e3e9f4;
+  --color-input: #f3f6fc;
+  --color-panel: #fbfcff;
+  --color-hairline: #edf0f5;
+  --color-heading: #111b33;
+  --color-text-secondary: #46536b;
+  --color-text-muted: #7c8aa3;
+  --color-gray-icon: #8593ab;
+  --color-gray-medium: #6b7a94;
+  --color-gray-light: #d5dbe6;
+  --color-gray-placeholder: #a3aec2;
+  --color-highlight: #22d3e6;
+  --color-error: #d93a3a;
+  --color-error-border: #f4b6b6;
+  --color-positive: #1f9d5c;
+  --color-positive-border: #a9e2c4;
+
   /* Semantic Status Colors */
   --color-success: #16794a;
   --color-success-soft: #eaf8f0;

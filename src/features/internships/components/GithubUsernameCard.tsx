@@ -61,7 +61,7 @@ export function GithubUsernameCard({ initialStatus = 'add', initialUsername = ''
   return (
     <section aria-labelledby="github-title" className={cn(OUTLINE_CARD, 'p-6', (invalid || status === 'missing') && 'border-[3px] border-[#c53131]')}>
       <IconHeading icon={githubIcon} className="gap-2">
-        <h2 id="github-title" className={cn('text-base font-semibold', invalid ? 'text-[#d93a3a]' : status === 'missing' ? 'text-[#0d2455]' : 'text-[#1b47a0]')}>
+        <h2 id="github-title" className={cn('text-base font-semibold', invalid ? 'text-error' : status === 'missing' ? 'text-primary-dark' : 'text-primary')}>
           {t(`dashboard.github.${copyKey}.title`)}
         </h2>
       </IconHeading>
@@ -70,7 +70,7 @@ export function GithubUsernameCard({ initialStatus = 'add', initialUsername = ''
       </p>
       <form onSubmit={(event) => void saveUsername(event)} className="mt-3 flex flex-col gap-4 sm:ps-[30px]">
         <div className={cn(!isEditing && 'flex flex-wrap items-center justify-between gap-2 py-2')}>
-          <label htmlFor="github-username" className={cn('font-semibold', isEditing ? 'sr-only' : invalid ? 'flex items-center gap-2 text-[13px] text-[#d93a3a]' : 'text-[15px] text-[#828282]')}>
+          <label htmlFor="github-username" className={cn('font-semibold', isEditing ? 'sr-only' : invalid ? 'flex items-center gap-2 text-[13px] text-error' : 'text-[15px] text-[#828282]')}>
             {invalid && <img src={dislikeIcon} alt="" className="h-auto w-6" />}
             {t('dashboard.github.usernameLabel')}
           </label>
@@ -86,7 +86,7 @@ export function GithubUsernameCard({ initialStatus = 'add', initialUsername = ''
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            className={cn('min-w-0 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0]', isEditing ? 'h-[50px] w-full rounded-[12px] border border-[#e3e9f4] bg-[#f3f6fc] px-4 placeholder:text-[#979797]' : 'w-full rounded-sm bg-transparent text-end text-lg text-black sm:w-1/2', invalid && 'text-base text-[#d93a3a]')}
+            className={cn('min-w-0 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary', isEditing ? 'h-[50px] w-full rounded-[12px] border border-background-subtle bg-input px-4 placeholder:text-[#979797]' : 'w-full rounded-sm bg-transparent text-end text-lg text-black sm:w-1/2', invalid && 'text-base text-error')}
           />
           {invalid && <p id="github-error" className="w-full text-xs font-medium text-[#828282]">{t('dashboard.github.invalid.error')}</p>}
         </div>
@@ -102,7 +102,7 @@ export function GithubUsernameCard({ initialStatus = 'add', initialUsername = ''
             key="edit"
             type="button"
             onClick={() => changeStatus('add')}
-            className={cn(ACTION_BUTTON, invalid ? 'bg-[#d93a3a] text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)]' : 'border-2 border-[#1b47a0] text-black')}
+            className={cn(ACTION_BUTTON, invalid ? 'bg-error text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)]' : 'border-2 border-primary text-black')}
           >
             {t('dashboard.github.edit')}
           </button>

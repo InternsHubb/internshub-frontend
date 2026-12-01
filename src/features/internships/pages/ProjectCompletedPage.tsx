@@ -101,7 +101,7 @@ export default function ProjectCompletedPage() {
       <header className="flex items-center gap-3">
         <Link
           to={paths.project}
-          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#1b47a0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] rounded-lg p-1 -ml-1"
+          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.taskDetails.backToProject', 'Back to Project Workspace')}
         >
           <ArrowLeft className="size-7 shrink-0 text-gray-900 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
@@ -126,7 +126,7 @@ export default function ProjectCompletedPage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white shadow-xs">
               01
             </div>
-            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-[#1b47a0]">
+            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.todo', 'To Do')}
             </span>
           </Link>
@@ -143,7 +143,7 @@ export default function ProjectCompletedPage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white shadow-xs">
               02
             </div>
-            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-[#1b47a0]">
+            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.inProgress', 'In Progress')}
             </span>
           </Link>
@@ -161,7 +161,7 @@ export default function ProjectCompletedPage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white shadow-xs">
               03
             </div>
-            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-[#1b47a0]">
+            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.inReview', 'In Review')}
             </span>
           </Link>
@@ -223,7 +223,7 @@ export default function ProjectCompletedPage() {
         {/* Task Header: Icon, Title, Badges (Done, UI/UX, Read Only, 2 Story Points) & Sprint */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4] p-2">
+            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-background-subtle p-2">
               <img src={simcardIcon} alt="" aria-hidden="true" className="size-7" />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -236,7 +236,7 @@ export default function ProjectCompletedPage() {
                   {t('dashboard.taskDetails.steps.done', 'Done')}
                 </span>
                 {/* Track badge */}
-                <span className="rounded-full bg-[#e3e9f4] px-3 py-0.5 text-xs font-semibold text-[#1b47a0] border border-[#e9d5ff]">
+                <span className="rounded-full bg-background-subtle px-3 py-0.5 text-xs font-semibold text-primary border border-[#e9d5ff]">
                   {t('dashboard.taskDetails.uiUx', 'UI/UX')}
                 </span>
                 {/* Read Only badge (Figma 921:17010) */}
@@ -297,7 +297,7 @@ export default function ProjectCompletedPage() {
             href={currentPrLink.startsWith('http') ? currentPrLink : `https://${currentPrLink}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-700 hover:text-[#1b47a0] hover:underline"
+            className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-700 hover:text-primary hover:underline"
             dir="ltr"
           >
             <span>{currentPrLink}</span>
@@ -313,7 +313,7 @@ export default function ProjectCompletedPage() {
         {/* Go to Project Final Review Button (Figma 921:21336) */}
         <Link
           to={paths.finalReview}
-          className="w-full flex items-center justify-center gap-2 rounded-[13px] bg-gradient-to-r from-[#1b47a0] to-[#5F0F82] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.25)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2"
+          className="w-full flex items-center justify-center gap-2 rounded-[13px] bg-gradient-to-r from-primary to-[#5F0F82] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.25)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <span>{t('dashboard.taskDetails.viewFinalReview', 'View Final Project Review')}</span>
           <ArrowRight className="size-4 shrink-0 rtl:rotate-180" />
@@ -332,7 +332,7 @@ export default function ProjectCompletedPage() {
           <button
             type="button"
             onClick={() => setIsEditModalOpen(true)}
-            className="rounded-full border border-[#d9d9d9] bg-white px-4 py-1.5 text-xs font-semibold text-[#666] shadow-sm transition-all hover:border-[#1b47a0] hover:text-[#1b47a0] hover:bg-purple-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0]"
+            className="rounded-full border border-[#d9d9d9] bg-white px-4 py-1.5 text-xs font-semibold text-[#666] shadow-sm transition-all hover:border-primary hover:text-primary hover:bg-purple-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t('dashboard.taskDetails.editMyLink', 'Edit my link')}
           </button>
@@ -342,7 +342,7 @@ export default function ProjectCompletedPage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {projectLinks.map((item) => (
             <div key={item.id} className="flex items-center gap-3.5">
-              <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4] text-xl font-medium text-black">
+              <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-background-subtle text-xl font-medium text-black">
                 {item.id}
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
@@ -350,7 +350,7 @@ export default function ProjectCompletedPage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1 text-sm sm:text-base font-normal text-black transition-colors hover:text-[#1b47a0]"
+                  className="group inline-flex items-center gap-1 text-sm sm:text-base font-normal text-black transition-colors hover:text-primary"
                 >
                   <span className="truncate">{item.labelPrefix}</span>
                   <span className="font-bold underline underline-offset-2">
@@ -414,7 +414,7 @@ export default function ProjectCompletedPage() {
                   value={editUrl}
                   onChange={(e) => setEditUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-[#1b47a0] focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-primary focus:ring-2 focus:ring-purple-100"
                 />
               </div>
 
@@ -435,7 +435,7 @@ export default function ProjectCompletedPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#1b47a0] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
                 >
                   {t('dashboard.taskDetails.saveLink', 'Save Changes')}
                 </button>

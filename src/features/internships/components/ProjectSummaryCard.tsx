@@ -12,9 +12,9 @@ import { ACTION_BUTTON, CARD, PRIMARY_FILL } from '@/features/internships/compon
 export function YourProjectPill() {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex w-fit items-center gap-2 rounded-2xl bg-[#e9f0fb] p-2">
+    <span className="inline-flex w-fit items-center gap-2 rounded-2xl bg-primary-lightest p-2">
       <img src={scrollIcon} alt="" aria-hidden="true" className="size-6" />
-      <span className="text-sm font-medium leading-[15px] text-[#1b47a0]">{t('dashboard.project.yourProject')}</span>
+      <span className="text-sm font-medium leading-[15px] text-primary">{t('dashboard.project.yourProject')}</span>
     </span>
   );
 }
@@ -41,7 +41,7 @@ export function ProjectSummaryCard({ isActive }: { isActive: boolean }) {
           <h2 id="squad-project-title" className="text-2xl font-semibold leading-tight text-black sm:text-[32px]">
             <bdi>{project.name}</bdi>
           </h2>
-          <p className="text-sm font-medium leading-[18px] text-[#7c8aa3]"><bdi>{project.description}</bdi></p>
+          <p className="text-sm font-medium leading-[18px] text-text-muted"><bdi>{project.description}</bdi></p>
           <p className="text-sm font-medium text-black">
             <Trans
               i18nKey="dashboard.project.duration"
@@ -56,7 +56,7 @@ export function ProjectSummaryCard({ isActive }: { isActive: boolean }) {
           </Link>
         ) : (
           // Status, not an action: the Senior starts the project.
-          <p role="status" className={cn(ACTION_BUTTON, 'min-h-[58px] rounded-[16px] bg-[#e9f0fb] text-[13px] font-bold text-[#1b47a0] drop-shadow-[0_8px_8px_rgba(27,71,160,0.35)]')}>
+          <p role="status" className={cn(ACTION_BUTTON, 'min-h-[58px] rounded-[16px] bg-primary-lightest text-[13px] font-bold text-primary drop-shadow-[0_8px_8px_rgba(27,71,160,0.35)]')}>
             {t('dashboard.project.startsSoon')}
           </p>
         )}

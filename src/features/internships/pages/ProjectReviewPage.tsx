@@ -131,7 +131,7 @@ export default function ProjectReviewPage() {
       <header className="flex items-center gap-3">
         <Link
           to={paths.project}
-          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#1b47a0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] rounded-lg p-1 -ml-1"
+          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.taskDetails.backToProject', 'Back to Project Workspace')}
         >
           <ArrowLeft className="size-7 shrink-0 text-gray-900 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
@@ -156,7 +156,7 @@ export default function ProjectReviewPage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white shadow-xs">
               01
             </div>
-            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-[#1b47a0]">
+            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.todo', 'To Do')}
             </span>
           </Link>
@@ -173,7 +173,7 @@ export default function ProjectReviewPage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white shadow-xs">
               02
             </div>
-            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-[#1b47a0]">
+            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.inProgress', 'In Progress')}
             </span>
           </Link>
@@ -183,10 +183,10 @@ export default function ProjectReviewPage() {
 
           {/* Step 3: 03 In Review (Active Deep Purple) */}
           <div className="flex flex-col items-center">
-            <div className="flex size-9 items-center justify-center rounded-full bg-[#1b47a0] text-xs font-bold text-white ring-4 ring-purple-100 shadow-sm">
+            <div className="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-white ring-4 ring-purple-100 shadow-sm">
               03
             </div>
-            <span className="mt-2 text-center text-xs font-bold text-[#1b47a0]">
+            <span className="mt-2 text-center text-xs font-bold text-primary">
               {t('dashboard.taskDetails.steps.inReview', 'In Review')}
             </span>
           </div>
@@ -204,7 +204,7 @@ export default function ProjectReviewPage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-[#828282] text-xs font-bold text-white">
               04
             </div>
-            <span className="mt-2 text-center text-xs font-medium text-gray-500 group-hover:text-[#1b47a0]">
+            <span className="mt-2 text-center text-xs font-medium text-gray-500 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.done', 'Done')}
             </span>
           </Link>
@@ -253,7 +253,7 @@ export default function ProjectReviewPage() {
         {/* Task Header: Icon, Title, Badges & Sprint */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4] p-2">
+            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-background-subtle p-2">
               <img src={simcardIcon} alt="" aria-hidden="true" className="size-7" />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -264,7 +264,7 @@ export default function ProjectReviewPage() {
                 <span className="rounded-full bg-[#e3fbe5] px-3 py-0.5 text-xs font-semibold text-[#068f2f]">
                   {t('dashboard.taskDetails.steps.inReview', 'In Review')}
                 </span>
-                <span className="rounded-full bg-[#e3e9f4] px-3 py-0.5 text-xs font-semibold text-[#1b47a0]">
+                <span className="rounded-full bg-background-subtle px-3 py-0.5 text-xs font-semibold text-primary">
                   {t('dashboard.taskDetails.uiUx', 'UI/UX')}
                 </span>
                 <span className="rounded-full bg-[#fff4de] px-3 py-0.5 text-xs font-semibold text-[#d06f15]">
@@ -326,7 +326,7 @@ export default function ProjectReviewPage() {
               href={currentPrLink.startsWith('http') ? currentPrLink : `https://${currentPrLink}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-black hover:text-[#1b47a0] transition-colors"
+              className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-black hover:text-primary transition-colors"
             >
               <span>{t('dashboard.taskDetails.openInGithub', 'Open in github')}</span>
               <img
@@ -361,7 +361,7 @@ export default function ProjectReviewPage() {
               href={currentPrLink.startsWith('http') ? currentPrLink : `https://${currentPrLink}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs sm:text-sm font-medium text-gray-700 hover:text-[#1b47a0] hover:underline truncate max-w-[280px] sm:max-w-md"
+              className="text-xs sm:text-sm font-medium text-gray-700 hover:text-primary hover:underline truncate max-w-[280px] sm:max-w-md"
               dir="ltr"
             >
               {currentPrLink}
@@ -375,7 +375,7 @@ export default function ProjectReviewPage() {
               setNewPrUrl(currentPrLink);
               setIsReplaceModalOpen(true);
             }}
-            className="w-full rounded-[13px] border border-[#1b47a0] bg-white py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-[#1b47a0] shadow-xs transition-all hover:bg-purple-50/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2"
+            className="w-full rounded-[13px] border border-primary bg-white py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-primary shadow-xs transition-all hover:bg-purple-50/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t('dashboard.taskDetails.replaceLink', 'Replace Link')}
           </button>
@@ -399,7 +399,7 @@ export default function ProjectReviewPage() {
           <button
             type="button"
             onClick={() => setIsEditModalOpen(true)}
-            className="rounded-full border border-[#d9d9d9] bg-white px-4 py-1.5 text-xs font-semibold text-[#666] shadow-sm transition-all hover:border-[#1b47a0] hover:text-[#1b47a0] hover:bg-purple-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0]"
+            className="rounded-full border border-[#d9d9d9] bg-white px-4 py-1.5 text-xs font-semibold text-[#666] shadow-sm transition-all hover:border-primary hover:text-primary hover:bg-purple-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t('dashboard.taskDetails.editMyLink', 'Edit my link')}
           </button>
@@ -409,7 +409,7 @@ export default function ProjectReviewPage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {projectLinks.map((item) => (
             <div key={item.id} className="flex items-center gap-3.5">
-              <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4] text-xl font-medium text-black">
+              <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-background-subtle text-xl font-medium text-black">
                 {item.id}
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
@@ -417,7 +417,7 @@ export default function ProjectReviewPage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1 text-sm sm:text-base font-normal text-black transition-colors hover:text-[#1b47a0]"
+                  className="group inline-flex items-center gap-1 text-sm sm:text-base font-normal text-black transition-colors hover:text-primary"
                 >
                   <span className="truncate">{item.labelPrefix}</span>
                   <span className="font-bold underline underline-offset-2">
@@ -484,7 +484,7 @@ export default function ProjectReviewPage() {
                     if (replaceError) setReplaceError(null);
                   }}
                   placeholder={t('dashboard.taskDetails.newPrPlaceholder', 'Enter new GitHub PR link')}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-[#1b47a0] focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-primary focus:ring-2 focus:ring-purple-100"
                 />
                 {replaceError && (
                   <p className="mt-1 text-xs font-medium text-rose-600">{replaceError}</p>
@@ -516,7 +516,7 @@ export default function ProjectReviewPage() {
                   </button>
                   <button
                     type="submit"
-                    className="rounded-xl bg-[#1b47a0] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
+                    className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
                   >
                     {t('dashboard.taskDetails.updatePrBtn', 'Update PR Link')}
                   </button>
@@ -571,7 +571,7 @@ export default function ProjectReviewPage() {
                   value={editUrl}
                   onChange={(e) => setEditUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-[#1b47a0] focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-primary focus:ring-2 focus:ring-purple-100"
                 />
               </div>
 
@@ -592,7 +592,7 @@ export default function ProjectReviewPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#1b47a0] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
                 >
                   {t('dashboard.taskDetails.saveLink', 'Save Changes')}
                 </button>

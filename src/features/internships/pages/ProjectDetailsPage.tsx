@@ -133,7 +133,7 @@ export default function ProjectDetailsPage() {
       <header className="flex items-center gap-3">
         <Link
           to={paths.project}
-          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#1b47a0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] rounded-lg p-1 -ml-1"
+          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.taskDetails.backToProject', 'Back to Project Workspace')}
         >
           <ArrowLeft className="size-7 shrink-0 text-gray-900 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
@@ -183,7 +183,7 @@ export default function ProjectDetailsPage() {
               className={cn(
                 'flex size-9 items-center justify-center rounded-full text-xs font-bold text-white transition-all',
                 currentStep === 2
-                  ? 'bg-[#1b47a0] ring-4 ring-purple-100 shadow-sm'
+                  ? 'bg-primary ring-4 ring-purple-100 shadow-sm'
                   : currentStep > 2
                     ? 'bg-[#00BA88]'
                     : 'bg-[#C4C4C4]'
@@ -195,7 +195,7 @@ export default function ProjectDetailsPage() {
               className={cn(
                 'mt-2 text-center text-xs font-medium',
                 currentStep === 2
-                  ? 'text-[#1b47a0] font-bold'
+                  ? 'text-primary font-bold'
                   : currentStep > 2
                     ? 'text-gray-900 font-semibold'
                     : 'text-gray-500'
@@ -224,7 +224,7 @@ export default function ProjectDetailsPage() {
               className={cn(
                 'flex size-9 items-center justify-center rounded-full text-xs font-bold text-white transition-all',
                 currentStep === 3
-                  ? 'bg-[#1b47a0] ring-4 ring-purple-100 shadow-sm'
+                  ? 'bg-primary ring-4 ring-purple-100 shadow-sm'
                   : currentStep > 3
                     ? 'bg-[#00BA88]'
                     : 'bg-[#828282]'
@@ -236,10 +236,10 @@ export default function ProjectDetailsPage() {
               className={cn(
                 'mt-2 text-center text-xs font-medium',
                 currentStep === 3
-                  ? 'text-[#1b47a0] font-bold'
+                  ? 'text-primary font-bold'
                   : currentStep > 3
                     ? 'text-gray-900 font-semibold'
-                    : 'text-gray-500 group-hover:text-[#1b47a0]'
+                    : 'text-gray-500 group-hover:text-primary'
               )}
             >
               {t('dashboard.taskDetails.steps.inReview', 'In Review')}
@@ -272,7 +272,7 @@ export default function ProjectDetailsPage() {
             <span
               className={cn(
                 'mt-2 text-center text-xs font-medium',
-                currentStep === 4 ? 'text-gray-900 font-bold' : 'text-gray-500 group-hover:text-[#1b47a0]'
+                currentStep === 4 ? 'text-gray-900 font-bold' : 'text-gray-500 group-hover:text-primary'
               )}
             >
               {t('dashboard.taskDetails.steps.done', 'Done')}
@@ -323,7 +323,7 @@ export default function ProjectDetailsPage() {
         {/* Task Header: Icon, Title, Badges & Sprint */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4] p-2">
+            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-background-subtle p-2">
               <img src={simcardIcon} alt="" aria-hidden="true" className="size-7" />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -343,7 +343,7 @@ export default function ProjectDetailsPage() {
                     ? t('dashboard.taskDetails.steps.inReview', 'In Review')
                     : t('dashboard.taskDetails.steps.inProgress', 'In Progress')}
                 </span>
-                <span className="rounded-full bg-[#e3e9f4] px-3 py-0.5 text-xs font-semibold text-[#1b47a0]">
+                <span className="rounded-full bg-background-subtle px-3 py-0.5 text-xs font-semibold text-primary">
                   {t('dashboard.taskDetails.uiUx', 'UI/UX')}
                 </span>
                 <span className="rounded-full bg-[#fff4de] px-3 py-0.5 text-xs font-semibold text-[#d06f15]">
@@ -438,7 +438,7 @@ export default function ProjectDetailsPage() {
                     'dashboard.taskDetails.prPlaceholder',
                     'Please Add PR link for review'
                   )}
-                  className="w-full rounded-xl bg-[#f1f3f5] px-4 py-3 text-xs sm:text-sm text-gray-900 placeholder:text-[#9e9e9e] border border-transparent focus:border-[#1b47a0] focus:bg-white focus:outline-none transition-all shadow-inner"
+                  className="w-full rounded-xl bg-[#f1f3f5] px-4 py-3 text-xs sm:text-sm text-gray-900 placeholder:text-[#9e9e9e] border border-transparent focus:border-primary focus:bg-white focus:outline-none transition-all shadow-inner"
                 />
                 {prError && (
                   <p className="mt-1.5 text-xs font-medium text-rose-600">{prError}</p>
@@ -448,7 +448,7 @@ export default function ProjectDetailsPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-[13px] bg-[#1b47a0] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)] transition-all hover:bg-[#340748] active:scale-[0.99] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0] focus-visible:ring-offset-2"
+                className="w-full rounded-[13px] bg-primary py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)] transition-all hover:bg-[#340748] active:scale-[0.99] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {isSubmitting
                   ? t('dashboard.taskDetails.submitting', 'Submitting...')
@@ -478,7 +478,7 @@ export default function ProjectDetailsPage() {
           <button
             type="button"
             onClick={() => setIsEditModalOpen(true)}
-            className="rounded-full border border-[#d9d9d9] bg-white px-4 py-1.5 text-xs font-semibold text-[#666] shadow-sm transition-all hover:border-[#1b47a0] hover:text-[#1b47a0] hover:bg-purple-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b47a0]"
+            className="rounded-full border border-[#d9d9d9] bg-white px-4 py-1.5 text-xs font-semibold text-[#666] shadow-sm transition-all hover:border-primary hover:text-primary hover:bg-purple-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t('dashboard.taskDetails.editMyLink', 'Edit my link')}
           </button>
@@ -488,7 +488,7 @@ export default function ProjectDetailsPage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {projectLinks.map((item) => (
             <div key={item.id} className="flex items-center gap-3.5">
-              <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#e3e9f4] text-xl font-medium text-black">
+              <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-background-subtle text-xl font-medium text-black">
                 {item.id}
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
@@ -496,7 +496,7 @@ export default function ProjectDetailsPage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1 text-sm sm:text-base font-normal text-black transition-colors hover:text-[#1b47a0]"
+                  className="group inline-flex items-center gap-1 text-sm sm:text-base font-normal text-black transition-colors hover:text-primary"
                 >
                   <span className="truncate">{item.labelPrefix}</span>
                   <span className="font-bold underline underline-offset-2">
@@ -560,7 +560,7 @@ export default function ProjectDetailsPage() {
                   value={editUrl}
                   onChange={(e) => setEditUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-[#1b47a0] focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-primary focus:ring-2 focus:ring-purple-100"
                 />
               </div>
 
@@ -581,7 +581,7 @@ export default function ProjectDetailsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#1b47a0] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
                 >
                   {t('dashboard.taskDetails.saveLink', 'Save Changes')}
                 </button>
