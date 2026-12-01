@@ -31,15 +31,15 @@ export default function ProjectResultsPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={paths.finalReview}
-          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1 -ml-1"
+          className="group inline-flex items-center gap-3 text-input transition-colors hover:text-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-highlight rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.results.backToReview', 'Back to Final Review')}
         >
-          <ArrowLeft className="size-7 shrink-0 text-gray-900 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
+          <ArrowLeft className="size-7 shrink-0 text-input transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
           <div className="flex flex-col">
-            <h1 className="text-2xl font-bold tracking-tight text-gray-950 sm:text-[32px]">
+            <h1 className="text-2xl font-bold tracking-tight text-input sm:text-[32px]">
               {t('dashboard.results.title', 'My Results')}
             </h1>
-            <span className="text-xs font-medium text-[#737373]">
+            <span className="text-xs font-medium text-[#c4d1ea]">
               {t('dashboard.results.subtitle', 'Internship Completion & Performance Overview')}
             </span>
           </div>
