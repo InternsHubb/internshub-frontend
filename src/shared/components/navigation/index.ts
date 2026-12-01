@@ -7,7 +7,6 @@ export { SidebarContext, useSidebar, type SidebarContextValue } from './Sidebar/
 export { SidebarProvider } from './Sidebar/SidebarProvider';
 export { SidebarTrigger } from './Sidebar/SidebarTrigger';
 export {
-  INTERNSHIP_ITEMS,
   MENTORSHIP_ITEMS,
   RECRUITMENT_ITEMS,
   SIDEBAR_NAV_ITEMS,

@@ -19,15 +19,17 @@ export function CompositeScoreCard({ score = 87, label }: CompositeScoreCardProp
   const formattedScore = `${new Intl.NumberFormat().format(score)}%`;
 
   return (
-    <div className="relative mt-6 h-[158px] w-full rounded-[24px] bg-[linear-gradient(140deg,#22d3e6_0%,#3394e5_71%)] text-white drop-shadow-[0_12px_13px_rgba(3,13,41,0.4)]">
+    // --sb-card-trim (base.css .db-sidebar) shortens the card on short screens: the text moves up
+    // by the full trim, the blob and bar marks by half, so the Figma look is kept.
+    <div className="relative mt-6 h-[calc(158px-var(--sb-card-trim,0px))] w-full rounded-[24px] bg-[linear-gradient(140deg,#22d3e6_0%,#3394e5_71%)] text-white drop-shadow-[0_12px_13px_rgba(3,13,41,0.4)]">
       <div className="absolute inset-0 overflow-hidden rounded-[24px]">
-        <div aria-hidden="true" className="absolute -start-[30px] top-[50px] h-[128px] w-[190px] rounded-[56px] bg-[linear-gradient(180deg,#1f4aa3,#0b1f4d)]" />
-        <img src={awardIcon} alt="" aria-hidden="true" className="absolute start-6 top-[76px] size-[18px]" />
-        <p className="absolute start-6 top-[108px] text-sm leading-5">
+        <div aria-hidden="true" className="absolute -start-[30px] top-[calc(50px-var(--sb-card-trim,0px)/2)] h-[128px] w-[190px] rounded-[56px] bg-[linear-gradient(180deg,#1f4aa3,#0b1f4d)]" />
+        <img src={awardIcon} alt="" aria-hidden="true" className="absolute start-6 top-[calc(76px-var(--sb-card-trim,0px))] size-[18px]" />
+        <p className="absolute start-6 top-[calc(108px-var(--sb-card-trim,0px))] text-sm leading-5">
           <span className="block font-medium">{label ?? t('recruitment.sidebar.compositeScore', 'Composite Score')}</span>
           <span className="block font-bold">{formattedScore}</span>
         </p>
-        <div aria-hidden="true" className="absolute end-[30px] top-[54px] flex w-[30px] flex-col gap-[9px]">
+        <div aria-hidden="true" className="absolute end-[30px] top-[calc(54px-var(--sb-card-trim,0px)/2)] flex w-[30px] flex-col gap-[9px]">
           <span className="h-1 rounded-[2px] bg-[rgba(11,31,77,0.35)]" />
           <span className="h-1 rounded-[2px] bg-[rgba(11,31,77,0.35)]" />
           <span className="h-1 rounded-[2px] bg-[rgba(11,31,77,0.35)]" />

@@ -65,7 +65,7 @@ function NavItem({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isCo
     'relative flex items-center rounded-[14px] transition-[width,height,padding,gap,background-color,color]',
     SIDEBAR_MOTION,
     // Collapsed: 28px icon centred in a 44px square; expanded: 18px icon + label, full width.
-    isCollapsed ? 'h-11 w-11 gap-0 ps-2' : 'h-[42px] w-full gap-[14px] px-[14px]',
+    isCollapsed ? 'h-11 w-11 gap-0 ps-2' : 'h-[var(--sb-row)] w-full gap-[14px] px-[14px]',
   );
   const renderContent = (isActive: boolean) => (
     <>
@@ -172,9 +172,6 @@ function NavSubItem({ item, onNavigate }: { item: SidebarSubItem; onNavigate?: (
                   matchesParams = false;
                 }
               });
-              if (!currentParams.get('step') && targetParams.get('step') === 'technicalInterview') {
-                matchesParams = true;
-              }
             }
             active = matchesParams;
           }
@@ -226,7 +223,7 @@ function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isC
         aria-controls={menuId}
         onClick={() => setOpen((open) => !open)}
         className={cn(
-          'relative flex h-[42px] w-full items-center gap-[14px] rounded-[14px] px-[14px] text-start transition-colors',
+          'relative flex h-[var(--sb-row)] w-full items-center gap-[14px] rounded-[14px] px-[14px] text-start transition-colors',
           FOCUS_RING,
           isInGroup ? ACTIVE_ITEM : IDLE_ITEM,
         )}
@@ -272,7 +269,8 @@ function SidebarPanel({ isCollapsed, isTransparent = false, items, footer, onNav
   return (
     <div
       className={cn(
-        'relative flex h-full flex-col',
+        // db-sidebar: row/gap/card sizes that compact on short screens (base.css).
+        'db-sidebar relative flex h-full flex-col',
         isTransparent ? 'overflow-visible' : 'overflow-hidden rounded-[36px] bg-[linear-gradient(180deg,#0c234c_0%,var(--color-primary)_100%)]',
       )}
     >
@@ -312,12 +310,14 @@ function SidebarPanel({ isCollapsed, isTransparent = false, items, footer, onNav
       <nav
         aria-label={t('dashboard.sidebar.navLabel')}
         className={cn(
-          'no-scrollbar relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden transition-[margin,padding]',
+          // Sized to its items (it only shrinks and scrolls when the screen is too short), so the
+          // footer card follows the menu as in Figma's sidebar "Spacer" (66:36433).
+          'no-scrollbar relative min-h-0 flex-initial overflow-y-auto overflow-x-hidden transition-[margin,padding]',
           SIDEBAR_MOTION,
-          isCollapsed ? 'mt-[72px] px-[37px]' : 'mt-[39px] px-3',
+          isCollapsed ? 'mt-[72px] px-[37px]' : 'mt-[var(--sb-nav-top)] px-3',
         )}
       >
-        <ul className={cn('flex flex-col transition-[gap]', SIDEBAR_MOTION, isCollapsed ? 'gap-5' : 'gap-1')}>
+        <ul className={cn('flex flex-col transition-[gap]', SIDEBAR_MOTION, isCollapsed ? 'gap-5' : 'gap-[var(--sb-gap)]')}>
           {items.map((item) =>
             item.children ? (
               <NavGroup key={item.id} item={item} isCollapsed={isCollapsed} onNavigate={onNavigate} />
@@ -340,7 +340,9 @@ function SidebarPanel({ isCollapsed, isTransparent = false, items, footer, onNav
           )}
         >
           <div className={cn('min-h-0', isTransparent ? 'overflow-visible' : 'overflow-hidden')}>
-            <div className="w-[256px] max-w-[calc(100vw-24px)] px-3 pb-4 pt-11">{footer}</div>
+            {/* 24px + the card's own 24px top margin = Figma's 48px between the last item and the
+                card (less on short screens, see .db-sidebar in base.css). */}
+            <div className="w-[256px] max-w-[calc(100vw-24px)] px-3 pb-4 pt-[var(--sb-footer-top)]">{footer}</div>
           </div>
         </div>
       )}

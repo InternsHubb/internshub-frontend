@@ -67,7 +67,9 @@ export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayout
 
   return (
     <SidebarProvider>
-      <div className={`relative isolate min-h-screen ${PageBackground ? '' : PAGE_BACKGROUND}`}>
+      {/* With a custom background, clip overflow (e.g. the internship rocket hanging under the
+          sidebar) so it can't make the page taller than its background. `clip` keeps sticky. */}
+      <div className={`relative isolate min-h-screen ${PageBackground ? 'overflow-clip' : PAGE_BACKGROUND}`}>
         {PageBackground && <PageBackground />}
         <div className="flex gap-0 px-4 sm:px-6 lg:gap-[52px] lg:pt-6">
           {!hideSidebar && <Sidebar footer={resolvedFooter} isTransparent={!!PageBackground} />}

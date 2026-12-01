@@ -40,6 +40,34 @@ html[dir='rtl'] {
   font-family: 'Moul', cursive, serif;
 }
 
+/* Shared dashboard sidebar density (Sidebar.tsx, CompositeScoreCard.tsx). Figma sizes on tall
+   screens; compacted on short ones so the menu and the Composite Score card (and the internship
+   rocket under it) fit without scrolling the menu. */
+.db-sidebar {
+  --sb-row: 42px;
+  --sb-gap: 4px;
+  --sb-nav-top: 39px;
+  --sb-footer-top: 24px;
+  --sb-card-trim: 0px;
+}
+
+@media (max-height: 950px) {
+  .db-sidebar {
+    --sb-row: 36px;
+    --sb-gap: 2px;
+    --sb-nav-top: 20px;
+    --sb-footer-top: 16px;
+    --sb-card-trim: 26px;
+  }
+}
+
+@media (max-height: 800px) {
+  .db-sidebar {
+    --sb-row: 32px;
+    --sb-nav-top: 12px;
+  }
+}
+
 /* Scroll containers with hidden scrollbars */
 @utility no-scrollbar {
   scrollbar-width: none;

@@ -1,21 +1,16 @@
-import rocket from '@/features/internships/assets/journey/rocket-3d.webp';
+import { useTranslation } from 'react-i18next';
+
 import { CompositeScoreCard } from '@/shared/components/common/CompositeScoreCard';
 
-// Sidebar footer of the internship and project pages: the Composite Score card (66:36434) and
-// the "3D Rocket" under it (66:36598), with its Figma backdrop keyed out to transparency. The
-// rocket is decoration hanging below the card, so it takes no room from the menu.
+// Sidebar footer of the internship and project pages: the Composite Score card (66:36434). The
+// "3D Rocket" under it is drawn by InternshipRocket from the page background and follows this
+// card through `data-rocket-anchor`, so it takes no room in the sidebar.
 export function InternshipSidebarFooter() {
+  const { t } = useTranslation();
   return (
-    <div className="relative">
-      <CompositeScoreCard />
-      <img
-        src={rocket}
-        alt=""
-        aria-hidden="true"
-        width={330}
-        height={330}
-        className="pointer-events-none absolute -start-10 top-full -mt-2 h-auto w-[300px] max-w-none select-none"
-      />
+    <div data-rocket-anchor>
+      {/* Own label: the recruitment translations the card falls back to aren't loaded here. */}
+      <CompositeScoreCard label={t('dashboard.compositeScore')} />
     </div>
   );
 }
