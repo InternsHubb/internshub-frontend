@@ -8,11 +8,11 @@ import codeIcon from '@/assets/dashboard/ic-code.svg';
 import peopleIcon from '@/assets/dashboard/ic-people.svg';
 import securityIcon from '@/assets/dashboard/ic-security-time.svg';
 import verifyIcon from '@/assets/dashboard/ic-verify.svg';
-import { CARD_LARGE, IconHeading, OUTLINE_CARD, StatusPill } from '@/features/internships/components/primitives';
+import { CARD_LARGE, IconHeading, Notice, OUTLINE_CARD, StatusPill } from '@/features/internships/components/primitives';
 import { MemberAvatar } from '@/features/internships/components/SquadMemberCard';
 import { WAITING_AVATARS, type GithubStatus, type WaitingState } from '@/features/internships/data/internshipDashboard';
-import type { InternshipData } from '@/features/internships/hooks/useInternship';
-import { levelKey, waitingDay } from '@/features/internships/utils/internship';
+import type { PlanMock } from '@/features/internships/data/plans/planJourney';
+import { levelKey } from '@/features/internships/utils/internship';
 
 import { GithubUsernameCard } from '@/features/internships/components/GithubUsernameCard';
 
@@ -63,14 +63,16 @@ function NextSteps() {
 // More than this many days on the waiting list shows the "taking longer" message.
 const USUAL_WAIT_DAYS = 7;
 
-export function FindingSquadView({ state, internship }: { state: WaitingState; internship: InternshipData }) {
+type WaitingDetails = Pick<PlanMock, 'trackName' | 'level' | 'waitingSince'>;
+
+export function FindingSquadView({ state, internship }: { state: WaitingState; internship: WaitingDetails }) {
   const { t, i18n } = useTranslation();
-  const [githubStatus, setGithubStatus] = useState<GithubStatus>('add');
-  const day = waitingDay(internship.waitingSince, Date.now());
+  const [githubStatus, setGithubStatus] = useState<GithubStatus>(state.github);
+  const day = state.waitingDays;
   const delayed = day > USUAL_WAIT_DAYS;
   const waitingDate = new Intl.DateTimeFormat(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })
     .format(new Date(internship.waitingSince));
-  const level = internship.level ? t(`onboarding.interview.levels.${levelKey(internship.level)}`) : '—';
+  const level = internship.level ? t(`dashboard.waiting.levels.${levelKey(internship.level)}`) : '—';
 
   return (
     <>
@@ -80,6 +82,8 @@ export function FindingSquadView({ state, internship }: { state: WaitingState; i
           {t('dashboard.github.invalid.notification')}
         </div>
       )}
+      {/* "missed user name" (66:40862) */}
+      {githubStatus === 'missing' && <Notice tone="warning">{t('dashboard.github.missing.notification')}</Notice>}
     <section aria-labelledby="internship-title" className={`${CARD_LARGE} flex min-w-0 flex-col gap-6 p-4 sm:p-6`}>
       <IconHeading icon={peopleIcon} className="gap-2">
         <h1 id="internship-title" className="text-base font-bold">{t('dashboard.waiting.title')}</h1>
@@ -121,7 +125,7 @@ export function FindingSquadView({ state, internship }: { state: WaitingState; i
       </div>
       <PackageTimeline variant={state.packageCard} />
       <NextSteps />
-      <GithubUsernameCard onStatusChange={setGithubStatus} />
+      <GithubUsernameCard initialStatus={state.github} initialUsername={state.githubUsername} onStatusChange={setGithubStatus} />
     </section>
     </>
   );

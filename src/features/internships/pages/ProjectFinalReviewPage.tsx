@@ -34,8 +34,7 @@ import completedIcon from '@/assets/dashboard/ic-task-square.svg';
 import timerIcon from '@/assets/dashboard/ic-timer.svg';
 import seniorPhoto from '@/assets/dashboard/senior-photo.png';
 import { CARD, ProgressBar, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
-import { ROUTES } from '@/app/routes';
-import { useInternship } from '@/features/internships/hooks/useInternship';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
 
 type Member = {
@@ -153,7 +152,7 @@ export type FinalReviewState = 'waiting' | 'changes_requested' | 'approved' | 'r
 
 export default function ProjectFinalReviewPage() {
   const { t } = useTranslation();
-  const { data: internship } = useInternship();
+  const { data: internship, paths } = useInternshipPlan();
   const squad = internship?.squad;
 
   const validStates: FinalReviewState[] = ['waiting', 'changes_requested', 'approved', 'rejected'];
@@ -210,7 +209,7 @@ export default function ProjectFinalReviewPage() {
       {/* Top Back Navigation Bar */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to={ROUTES.dashboardProjectDone}
+          to={paths.done}
           className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#430A5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.taskDetails.backToTaskDetails', 'Back to Task Details (Done)')}
         >
@@ -228,13 +227,13 @@ export default function ProjectFinalReviewPage() {
         {/* Quick action buttons */}
         <div className="flex items-center gap-2">
           <Link
-            to={ROUTES.dashboardProjectCompleted}
+            to={paths.completed}
             className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 transition-colors"
           >
             <span>{t('dashboard.taskDetails.viewCompletedStep', 'View Read-Only Task Details →')}</span>
           </Link>
           <Link
-            to={ROUTES.dashboardProjectResults}
+            to={paths.results}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#f6ebff] px-3.5 py-1.5 text-xs font-bold text-[#430A5D] shadow-2xs hover:bg-[#eedbfd] transition-colors"
           >
             <span>{t('dashboard.finalReview.viewResultsPage', 'View My Results →')}</span>
@@ -769,7 +768,7 @@ export default function ProjectFinalReviewPage() {
 
             {/* Action: Go To Board Button */}
             <Link
-              to={ROUTES.dashboardProject}
+              to={paths.project}
               className={cn(
                 PURPLE_GRADIENT,
                 'w-full inline-flex items-center justify-center gap-2 rounded-[13px] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.2)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2'
@@ -826,7 +825,7 @@ export default function ProjectFinalReviewPage() {
 
             {/* Action: View my results button -> Takes user to Node 925:26313 */}
             <Link
-              to={ROUTES.dashboardProjectResults}
+              to={paths.results}
               className={cn(
                 PURPLE_GRADIENT,
                 'w-full inline-flex items-center justify-center gap-2 rounded-[13px] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.2)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2'

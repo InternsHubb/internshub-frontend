@@ -1,13 +1,14 @@
-import { lazy } from 'react';
+import { lazy, type ComponentType } from 'react';
 import type { RouteObject } from 'react-router-dom';
 import type { StudentRouteHandle } from '@/shared/layouts';
-import {
-  InternshipSidebarFooter,
-  ProjectSidebarFooter,
-} from '@/features/internships/components/InternshipSidebarFooter';
+import { InternshipSidebarFooter } from '@/features/internships/components/InternshipSidebarFooter';
+import { LegacyInternshipRedirect } from '@/features/internships/components/LegacyInternshipRedirect';
+import type { PlanSlug } from '@/features/internships/data/plans/planJourney';
 
 const DashboardHomePage = lazy(() => import('@/features/internships/pages/DashboardHomePage'));
-const InternshipDashboardPage = lazy(() => import('@/features/internships/pages/InternshipDashboardPage'));
+const ThreeMonthsInternshipPage = lazy(() => import('@/features/internships/pages/ThreeMonthsInternshipPage'));
+const SixMonthsInternshipPage = lazy(() => import('@/features/internships/pages/SixMonthsInternshipPage'));
+const TwelveMonthsInternshipPage = lazy(() => import('@/features/internships/pages/TwelveMonthsInternshipPage'));
 const ProjectPage = lazy(() => import('@/features/internships/pages/ProjectPage'));
 const ProjectDetailsPage = lazy(() => import('@/features/internships/pages/ProjectDetailsPage'));
 const ProjectReviewPage = lazy(() => import('@/features/internships/pages/ProjectReviewPage'));
@@ -16,49 +17,36 @@ const ProjectCompletedPage = lazy(() => import('@/features/internships/pages/Pro
 const ProjectFinalReviewPage = lazy(() => import('@/features/internships/pages/ProjectFinalReviewPage'));
 const ProjectResultsPage = lazy(() => import('@/features/internships/pages/ProjectResultsPage'));
 
+const handle = { sidebarFooter: InternshipSidebarFooter } satisfies StudentRouteHandle;
+
+// Project frames are identical in every plan's Figma section; each plan mounts them under its
+// own route, and the pages read the plan from the URL (useInternshipPlan).
+const PROJECT_PAGES: ReadonlyArray<[string, ComponentType]> = [
+  ['project', ProjectPage],
+  ['project/details', ProjectDetailsPage],
+  ['project/review', ProjectReviewPage],
+  ['project/done', ProjectDonePage],
+  ['project/completed', ProjectCompletedPage],
+  ['project/final-review', ProjectFinalReviewPage],
+  ['project/results', ProjectResultsPage],
+];
+
+function planRoutes(slug: PlanSlug, JourneyPage: ComponentType): RouteObject[] {
+  return [
+    { path: `internship/${slug}`, element: <JourneyPage />, handle },
+    ...PROJECT_PAGES.map(([subPath, Page]) => ({ path: `internship/${slug}/${subPath}`, element: <Page />, handle })),
+  ];
+}
+
 export const internshipDashboardChildren: RouteObject[] = [
   {
     index: true,
     element: <DashboardHomePage />,
   },
-  {
-    path: 'internship',
-    element: <InternshipDashboardPage />,
-    handle: { sidebarFooter: InternshipSidebarFooter } satisfies StudentRouteHandle,
-  },
-  {
-    path: 'internship/project',
-    element: <ProjectPage />,
-    handle: { sidebarFooter: ProjectSidebarFooter } satisfies StudentRouteHandle,
-  },
-  {
-    path: 'internship/project/details',
-    element: <ProjectDetailsPage />,
-    handle: { sidebarFooter: ProjectSidebarFooter } satisfies StudentRouteHandle,
-  },
-  {
-    path: 'internship/project/review',
-    element: <ProjectReviewPage />,
-    handle: { sidebarFooter: ProjectSidebarFooter } satisfies StudentRouteHandle,
-  },
-  {
-    path: 'internship/project/done',
-    element: <ProjectDonePage />,
-    handle: { sidebarFooter: ProjectSidebarFooter } satisfies StudentRouteHandle,
-  },
-  {
-    path: 'internship/project/completed',
-    element: <ProjectCompletedPage />,
-    handle: { sidebarFooter: ProjectSidebarFooter } satisfies StudentRouteHandle,
-  },
-  {
-    path: 'internship/project/final-review',
-    element: <ProjectFinalReviewPage />,
-    handle: { sidebarFooter: ProjectSidebarFooter } satisfies StudentRouteHandle,
-  },
-  {
-    path: 'internship/project/results',
-    element: <ProjectResultsPage />,
-    handle: { sidebarFooter: ProjectSidebarFooter } satisfies StudentRouteHandle,
-  },
+  ...planRoutes('3-months', ThreeMonthsInternshipPage),
+  ...planRoutes('6-months', SixMonthsInternshipPage),
+  ...planRoutes('12-months', TwelveMonthsInternshipPage),
+  // Old single-journey URLs (?plan= / ?step=) redirect to the matching plan route.
+  { path: 'internship', element: <LegacyInternshipRedirect /> },
+  { path: 'internship/project/*', element: <LegacyInternshipRedirect /> },
 ];

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 import scrollIcon from '@/assets/dashboard/ic-scroll.svg';
 import projectIllustration from '@/assets/dashboard/illus-project.png';
-import { ROUTES } from '@/app/routes';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
 
 import { ACTION_BUTTON, CARD, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
@@ -23,6 +23,7 @@ export function YourProjectPill() {
 // no project name or description, so the card names the track's squad project. Before the
 // Senior starts the squad it shows a status; afterwards it opens the project page.
 export function ProjectSummaryCard({ trackName, isActive }: { trackName: string; isActive: boolean }) {
+  const { paths } = useInternshipPlan();
   const { t } = useTranslation();
 
   return (
@@ -42,7 +43,7 @@ export function ProjectSummaryCard({ trackName, isActive }: { trackName: string;
           <p className="text-sm font-medium leading-[15px] text-[#737373]">{t('dashboard.project.summary')}</p>
         </div>
         {isActive ? (
-          <Link to={ROUTES.dashboardProject} className={cn(ACTION_BUTTON, PURPLE_GRADIENT, 'text-white shadow-[0_10px_22px_rgba(58,3,83,0.2)]')}>
+          <Link to={paths.project} className={cn(ACTION_BUTTON, PURPLE_GRADIENT, 'text-white shadow-[0_10px_22px_rgba(58,3,83,0.2)]')}>
             {t('dashboard.project.open')}
           </Link>
         ) : (

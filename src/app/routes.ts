@@ -25,14 +25,13 @@ export const ROUTES = {
 
   // Feature: internships (Student Dashboard Home + Internship Journey & Project)
   dashboard: '/dashboard',
+  // Legacy entry points: redirect to a plan's routes (?plan=3m|6m|12m, default 3 months).
   dashboardInternship: '/dashboard/internship',
   dashboardProject: '/dashboard/internship/project',
-  dashboardProjectDetails: '/dashboard/internship/project/details',
-  dashboardProjectReview: '/dashboard/internship/project/review',
-  dashboardProjectDone: '/dashboard/internship/project/done',
-  dashboardProjectCompleted: '/dashboard/internship/project/completed',
-  dashboardProjectFinalReview: '/dashboard/internship/project/final-review',
-  dashboardProjectResults: '/dashboard/internship/project/results',
+  // One route tree per internship plan; sub-pages: internshipPlanPaths().
+  dashboardInternship3Months: '/dashboard/internship/3-months',
+  dashboardInternship6Months: '/dashboard/internship/6-months',
+  dashboardInternship12Months: '/dashboard/internship/12-months',
 
   // Feature: courses
   courses: '/courses',

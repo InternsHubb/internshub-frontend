@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ROUTES } from '@/app/routes';
 import { useTranslation } from 'react-i18next';
 
 import layerIcon from '@/assets/dashboard/ic-layer.svg';
@@ -16,12 +15,11 @@ import { Info } from 'lucide-react';
 import { MemberAvatar, SquadMemberCard, TrackBadge } from '@/features/internships/components/SquadMemberCard';
 import { EMPTY_SEAT_AVATAR, type StepperState } from '@/features/internships/data/internshipDashboard';
 import { useAuth } from '@/shared/auth';
-import { useInternship } from '@/features/internships/hooks/useInternship';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import type { SprintBoardDto, SprintSummaryDto, SquadDetailsDto, SquadTaskStatus } from '@/features/internships/types/internships.types';
 import { cn } from '@/shared/utils/cn';
 import { daysLeft, toSquadMembers } from '@/features/internships/utils/internship';
 
-import { InternshipError, InternshipLoading } from '@/features/internships/components/InternshipStates';
 import { MyTasks, ProjectLinks } from '@/features/internships/components/ProjectWork';
 import { SprintSelect } from '@/features/internships/components/SprintSelect';
 import { TaskBoard } from '@/features/internships/components/TaskBoard';
@@ -33,6 +31,7 @@ import { useSquadBoard } from '@/features/internships/hooks/useSquadBoard';
 
 function ProjectHeader({ squad }: { squad: SquadDetailsDto }) {
   const { t } = useTranslation();
+  const { paths } = useInternshipPlan();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const isCompleted = squad.status === 'Completed';
   return (
@@ -60,7 +59,7 @@ function ProjectHeader({ squad }: { squad: SquadDetailsDto }) {
         {/* Project Details Button */}
         <div className="shrink-0 self-start md:self-center">
           <Link
-            to={ROUTES.dashboardProjectDetails}
+            to={paths.details}
             aria-label={t('dashboard.project.details', 'Project Details')}
             className={cn(
               PURPLE_GRADIENT,
@@ -363,22 +362,15 @@ export function ProjectWorkspace({ squad }: { squad: SquadDetailsDto }) {
 }
 
 export default function ProjectPage() {
-  const { status, data, errorKey, reload } = useInternship();
+  const { plan, data } = useInternshipPlan();
 
-  if (status === 'loading' && !data) return <InternshipLoading />;
-  if (status === 'error' && !data) return <InternshipError errorKey={errorKey} onRetry={reload} />;
+  // Once the Senior starts it, the plan's mock squad is the active project squad.
+  const squad: SquadDetailsDto = { ...data.squad, status: 'Active', startedAt: data.squad.startedAt ?? data.waitingSince };
 
-  const squad: SquadDetailsDto = {
-    ...(data?.squad || sampleActiveSquad),
-    status: data?.squad?.status && data.squad.status !== 'Forming' ? data.squad.status : 'Active',
-    repositoryUrl: data?.squad?.repositoryUrl || 'https://github.com/internshub/frontend-squad-project',
-  };
-
-  const withCourses = data?.plan ? data.plan !== '3m' : false;
   const stepperState: StepperState = {
     firstNumber: 1,
-    currentIndex: withCourses ? 4 : 3,
-    withCourses,
+    currentIndex: plan.withCourses ? 4 : 3,
+    withCourses: plan.withCourses,
   };
 
   return (

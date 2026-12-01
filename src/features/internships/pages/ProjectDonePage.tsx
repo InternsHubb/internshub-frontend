@@ -10,8 +10,7 @@ import githubIcon from '@/assets/dashboard/ic-github.svg';
 import scrollIcon from '@/assets/dashboard/ic-scroll.svg';
 import simcardIcon from '@/assets/dashboard/ic-simcard.svg';
 import { CARD } from '@/features/internships/components/primitives';
-import { ROUTES } from '@/app/routes';
-import { useInternship } from '@/features/internships/hooks/useInternship';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
 
 type LinkItem = {
@@ -70,7 +69,7 @@ const INITIAL_PROJECT_LINKS: LinkItem[] = [
 export default function ProjectDonePage() {
   const { t } = useTranslation();
   const location = useLocation();
-  const { data: internship } = useInternship();
+  const { data: internship, paths } = useInternshipPlan();
   const squad = internship?.squad;
 
   // PR Link and submission time from navigation state or Figma defaults
@@ -130,7 +129,7 @@ export default function ProjectDonePage() {
       {/* Top Back Navigation Bar */}
       <header className="flex items-center gap-3">
         <Link
-          to={ROUTES.dashboardProject}
+          to={paths.project}
           className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#430A5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.taskDetails.backToProject', 'Back to Project Workspace')}
         >
@@ -149,7 +148,7 @@ export default function ProjectDonePage() {
         <div className="flex w-full max-w-[650px] items-center justify-between">
           {/* Step 1: 01 To Do (Completed) */}
           <Link
-            to={ROUTES.dashboardProjectDetails}
+            to={paths.details}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View In Progress Stage"
           >
@@ -166,7 +165,7 @@ export default function ProjectDonePage() {
 
           {/* Step 2: 02 In Progress (Completed) */}
           <Link
-            to={ROUTES.dashboardProjectDetails}
+            to={paths.details}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View In Progress Stage"
           >
@@ -183,7 +182,7 @@ export default function ProjectDonePage() {
 
           {/* Step 3: 03 In Review (Completed) */}
           <Link
-            to={ROUTES.dashboardProjectReview}
+            to={paths.review}
             state={{ submittedLink: currentPrLink, submittedTime }}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View In Review Stage"
@@ -201,7 +200,7 @@ export default function ProjectDonePage() {
 
           {/* Step 4: 04 Done (Green & Active in Figma 921:16662) */}
           <Link
-            to={ROUTES.dashboardProjectCompleted}
+            to={paths.completed}
             state={{ submittedLink: currentPrLink, submittedTime }}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View Read Only Final Stage"
@@ -351,7 +350,7 @@ export default function ProjectDonePage() {
             </p>
             <div className="flex items-center gap-3">
               <Link
-                to={ROUTES.dashboardProjectReview}
+                to={paths.review}
                 state={{ submittedLink: currentPrLink, submittedTime }}
                 className="text-xs font-semibold text-[#8037BE] hover:underline"
               >
@@ -359,7 +358,7 @@ export default function ProjectDonePage() {
               </Link>
               <span className="text-gray-300">·</span>
               <Link
-                to={ROUTES.dashboardProjectCompleted}
+                to={paths.completed}
                 state={{ submittedLink: currentPrLink, submittedTime }}
                 className="text-xs font-semibold text-[#0FAF50] hover:underline"
               >
@@ -398,7 +397,7 @@ export default function ProjectDonePage() {
 
           {/* Go to Project Final Review Button (Figma 921:21336) */}
           <Link
-            to={ROUTES.dashboardProjectFinalReview}
+            to={paths.finalReview}
             className="w-full flex items-center justify-center gap-2 rounded-[13px] bg-gradient-to-r from-[#430A5D] to-[#5F0F82] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.25)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2"
           >
             <span>{t('dashboard.taskDetails.viewFinalReview', 'View Final Project Review')}</span>

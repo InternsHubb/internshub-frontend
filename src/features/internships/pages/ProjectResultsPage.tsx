@@ -17,10 +17,12 @@ import {
 
 import { CARD, ProgressBar, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
 import { ROUTES } from '@/app/routes';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
 
 export default function ProjectResultsPage() {
   const { t } = useTranslation();
+  const { paths } = useInternshipPlan();
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
 
   return (
@@ -28,7 +30,7 @@ export default function ProjectResultsPage() {
       {/* Top Back Navigation Bar */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to={ROUTES.dashboardProjectFinalReview}
+          to={paths.finalReview}
           className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#430A5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.results.backToReview', 'Back to Final Review')}
         >

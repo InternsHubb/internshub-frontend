@@ -1,29 +1,33 @@
+import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import keyIcon from '@/assets/dashboard/ic-key.svg';
 import peopleIcon from '@/assets/dashboard/ic-people.svg';
 import { ProjectSummaryCard } from '@/features/internships/components/ProjectSummaryCard';
-import { CARD, IconHeading, Notice, ProgressBar } from '@/features/internships/components/primitives';
+import { ACTION_BUTTON, CARD, IconHeading, Notice, ProgressBar, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
 import { MemberAvatar, SquadMemberCard } from '@/features/internships/components/SquadMemberCard';
-import { EMPTY_SEAT_AVATAR, SQUAD_SEATS } from '@/features/internships/data/internshipDashboard';
+import { EMPTY_SEAT_AVATAR, SQUAD_SEATS, type SquadState } from '@/features/internships/data/internshipDashboard';
 import type { SquadDetailsDto } from '@/features/internships/types/internships.types';
 import { toSquadMembers } from '@/features/internships/utils/internship';
+import { cn } from '@/shared/utils/cn';
 
-// The learner's squad (GET /api/me/squad): members, Senior and seats. While the squad is
-// Forming, the Senior starts it; once Active, the project page opens. The API has no
-// per-member "ready" step, so the screen shows the seats only.
+// "pre start" frames (66:36603, 66:37454, 66:38305): the squad, the Senior and the readiness
+// check. Pressing "Ready" marks the learner ready; the Senior starts the project once every
+// seat is filled and every member is ready. Mock data while the backend is disconnected.
 
 function SeniorCard({ name }: { name: string | null }) {
   const { t } = useTranslation();
   return (
     <section aria-labelledby="senior-title" className={`${CARD} min-w-0 p-6`}>
       <IconHeading icon={peopleIcon}>
-        <h2 id="senior-title" className="text-2xl font-bold">{t('dashboard.squad.seniorTitle')}</h2>
+        <h2 id="senior-title" className="text-2xl font-bold">
+          <Trans i18nKey="dashboard.squad.seniorTitle" components={{ purple: <span className="text-[#42046b]" /> }} />
+        </h2>
       </IconHeading>
       <div className="mt-4 flex flex-wrap items-center gap-6">
         <MemberAvatar src={EMPTY_SEAT_AVATAR} />
         <div className="min-w-0 flex-1 basis-40">
-          <p className="text-2xl font-bold"><bdi>{name || t('dashboard.squad.seniorPending')}</bdi></p>
+          <p className="text-2xl font-bold uppercase"><bdi>{name || t('dashboard.squad.seniorPending')}</bdi></p>
           <p className="mt-6 text-xl font-semibold">{t('dashboard.squad.seniorRole')}</p>
         </div>
       </div>
@@ -31,16 +35,32 @@ function SeniorCard({ name }: { name: string | null }) {
   );
 }
 
-export function SquadReadyView({ squad }: { squad: SquadDetailsDto }) {
+function ReadinessRow({ label, value, max }: { label: string; value: number; max: number }) {
   const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 text-base">
+        <p>{label}</p>
+        <p className="text-[#828282]">{t('dashboard.squad.seats', { value, max })}</p>
+      </div>
+      <ProgressBar value={value} max={max} label={label} />
+    </div>
+  );
+}
+
+export function SquadReadyView({ state, squad }: { state: SquadState; squad: SquadDetailsDto }) {
+  const { t } = useTranslation();
+  const [hasPressedReady, setHasPressedReady] = useState(state.hasPressedReady);
   const members = toSquadMembers(squad);
   const seats = Math.max(SQUAD_SEATS, members.length);
   const seatList = [...members, ...Array.from({ length: seats - members.length }, () => null)];
-  const isForming = squad.status === 'Forming';
+  const pressedNow = hasPressedReady && !state.hasPressedReady;
+  const membersReady = state.membersReady + Number(pressedNow);
+  const notice = pressedNow ? 'youAreReady' : state.notice;
 
   return (
     <>
-      <Notice tone={isForming ? 'warning' : 'success'}>{t(isForming ? 'dashboard.squad.notice.forming' : 'dashboard.squad.notice.allSet')}</Notice>
+      <Notice tone={notice === 'allSet' ? 'success' : 'warning'}>{t(`dashboard.squad.notice.${notice}`)}</Notice>
       <section aria-labelledby="squad-title" className={`${CARD} min-w-0 p-4 sm:p-6`}>
         <IconHeading icon={peopleIcon}>
           <h1 id="squad-title" className="text-2xl font-bold">
@@ -60,17 +80,26 @@ export function SquadReadyView({ squad }: { squad: SquadDetailsDto }) {
               <Trans i18nKey="dashboard.squad.readinessTitle" components={{ purple: <span className="text-[#42046b]" /> }} />
             </h2>
           </IconHeading>
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3 text-base">
-              <p>{t('dashboard.squad.seatsFilled')}</p>
-              <p className="text-[#828282]">{t('dashboard.squad.seats', { value: members.length, max: seats })}</p>
-            </div>
-            <ProgressBar value={members.length} max={seats} label={t('dashboard.squad.seatsFilled')} />
-          </div>
-          <p className="mt-auto text-sm text-[#737373]">{t(isForming ? 'dashboard.squad.startsWhenReady' : 'dashboard.squad.started')}</p>
+          <ReadinessRow label={t('dashboard.squad.seatsFilled')} value={state.seatsFilled} max={seats} />
+          <ReadinessRow label={t('dashboard.squad.membersReady')} value={membersReady} max={seats} />
+          <button
+            type="button"
+            onClick={() => setHasPressedReady(true)}
+            disabled={hasPressedReady}
+            aria-pressed={hasPressedReady}
+            className={cn(
+              ACTION_BUTTON,
+              'mt-auto',
+              hasPressedReady
+                ? 'border-2 border-[#16794a] bg-white text-[#16794a]'
+                : `${PURPLE_GRADIENT} text-white shadow-[0_10px_22px_rgba(58,3,83,0.2)] hover:brightness-110`,
+            )}
+          >
+            {t('dashboard.squad.ready')}
+          </button>
         </section>
       </div>
-      <ProjectSummaryCard trackName={squad.trackName} isActive={!isForming} />
+      <ProjectSummaryCard trackName={squad.trackName} isActive={false} />
     </>
   );
 }

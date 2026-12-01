@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { COURSES_JOURNEY_STEPS, JOURNEY_STEPS, type JourneyStep, type StepperState } from '@/features/internships/data/internshipDashboard';
-import { ROUTES } from '@/app/routes';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
 
 // Internship journey header (Figma "Header" in the "3 months" frames, and with the extra
@@ -22,6 +22,7 @@ export function JourneyStepper({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { paths } = useInternshipPlan();
   const steps = stepper.withCourses ? COURSES_JOURNEY_STEPS : JOURNEY_STEPS;
 
   const handleStepClick = (step: JourneyStep) => {
@@ -30,11 +31,11 @@ export function JourneyStepper({
       return;
     }
     if (step === 'project') {
-      navigate(ROUTES.dashboardProject);
+      navigate(paths.project);
     } else if (step === 'courses') {
-      navigate(`${ROUTES.dashboardInternship}?step=courses`);
+      navigate(`${paths.journey}?step=courses`);
     } else {
-      navigate(`${ROUTES.dashboardInternship}?step=${step}`);
+      navigate(`${paths.journey}?step=${step}`);
     }
   };
 

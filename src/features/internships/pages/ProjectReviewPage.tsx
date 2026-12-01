@@ -10,8 +10,7 @@ import githubIcon from '@/assets/dashboard/ic-github.svg';
 import scrollIcon from '@/assets/dashboard/ic-scroll.svg';
 import simcardIcon from '@/assets/dashboard/ic-simcard.svg';
 import { CARD } from '@/features/internships/components/primitives';
-import { ROUTES } from '@/app/routes';
-import { useInternship } from '@/features/internships/hooks/useInternship';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
 
 type LinkItem = {
@@ -71,7 +70,7 @@ export default function ProjectReviewPage() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { data: internship } = useInternship();
+  const { data: internship, paths } = useInternshipPlan();
   const squad = internship?.squad;
 
   // PR Link and submission time from navigation state or Figma defaults
@@ -131,7 +130,7 @@ export default function ProjectReviewPage() {
       {/* Top Back Navigation Bar */}
       <header className="flex items-center gap-3">
         <Link
-          to={ROUTES.dashboardProject}
+          to={paths.project}
           className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#430A5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.taskDetails.backToProject', 'Back to Project Workspace')}
         >
@@ -150,7 +149,7 @@ export default function ProjectReviewPage() {
         <div className="flex w-full max-w-[650px] items-center justify-between">
           {/* Step 1: 01 To Do (Completed) */}
           <Link
-            to={ROUTES.dashboardProjectDetails}
+            to={paths.details}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View In Progress Stage"
           >
@@ -167,7 +166,7 @@ export default function ProjectReviewPage() {
 
           {/* Step 2: 02 In Progress (Completed) */}
           <Link
-            to={ROUTES.dashboardProjectDetails}
+            to={paths.details}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View In Progress Stage"
           >
@@ -197,7 +196,7 @@ export default function ProjectReviewPage() {
 
           {/* Step 4: 04 Done (Pending Gray) */}
           <Link
-            to={ROUTES.dashboardProjectDone}
+            to={paths.done}
             state={{ submittedLink: currentPrLink, submittedTime }}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View Done Stage"
@@ -345,7 +344,7 @@ export default function ProjectReviewPage() {
               {t('dashboard.taskDetails.waitingForReview', 'waiting for Senior review')}
             </p>
             <Link
-              to={ROUTES.dashboardProjectDone}
+              to={paths.done}
               state={{ submittedLink: currentPrLink, submittedTime }}
               className="text-xs font-semibold text-[#0FAF50] hover:underline"
             >
@@ -502,7 +501,7 @@ export default function ProjectReviewPage() {
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
                 <button
                   type="button"
-                  onClick={() => navigate(ROUTES.dashboardProjectDetails)}
+                  onClick={() => navigate(paths.details)}
                   className="rounded-xl px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-50 transition"
                 >
                   {t('dashboard.taskDetails.backToForm', 'Back to Form')}

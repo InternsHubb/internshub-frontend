@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
-import { PACKAGE_JOURNEYS, type InternshipPlan } from '@/features/internships/data/internshipPackages';
 import type { InternshipState, InternshipStateId } from '@/features/internships/data/internshipDashboard';
+import { PLANS } from '@/features/internships/hooks/useInternshipPlan';
 import { useAuth } from '@/shared/auth';
 import { BackendError, getBackendErrorKey } from '@/backend';
 import {
@@ -12,8 +12,8 @@ import {
   getTrackCourses,
   getTracks,
 } from '@/features/internships/services/internshipsService';
-import type { EnrollmentDto, InterviewLevel, SquadDetailsDto } from '@/features/internships/types/internships.types';
-import { coursesPercent, journeyStateId, latestTechnicalInterview, planForMonths, requiredCoursesFor } from '@/features/internships/utils/internship';
+import type { EnrollmentDto, InternshipPlan, InterviewLevel, SquadDetailsDto } from '@/features/internships/types/internships.types';
+import { coursesPercent, journeyStateId, latestTechnicalInterview, planForMonths } from '@/features/internships/utils/internship';
 
 // The learner's internship journey, loaded once per session and shared by the internship page,
 // the project page and their sidebar footers:
@@ -78,11 +78,12 @@ async function fetchInternship(): Promise<InternshipData | null> {
 
   const months = packages.find((item) => item.id === enrollment.packageId)?.durationMonths ?? 3;
   const plan = planForMonths(months);
-  const percent = plan === '3m' ? null : coursesPercent(await getTrackCourses(enrollment.trackId));
+  const config = PLANS[plan];
+  const percent = config.withCourses ? coursesPercent(await getTrackCourses(enrollment.trackId)) : null;
   const interview = latestTechnicalInterview(interviews);
   const stateId = journeyStateId({ plan, interview, squad, coursesPercent: percent });
-  const base = PACKAGE_JOURNEYS[plan][stateId];
-  const state: InternshipState = plan === '3m' ? base : { ...base, requiredCourses: requiredCoursesFor(stateId, percent) };
+  const state: InternshipState | undefined = config.states[stateId] ?? config.states[config.defaultStateId];
+  if (!state) return null;
 
   return {
     enrollment,

@@ -1,5 +1,5 @@
-// Internship journey frames and shared screen types. Which frame the learner sees, and the
-// squad, sprint and task data, come from the API (hooks/useInternship, lib/internship).
+// Internship journey frames and shared screen types. Each plan (data/plans) picks the frames it
+// shows and fills in its own package details; squad, sprint and task data come from its mock.
 
 import avatarBandana from '@/assets/dashboard/avatar-bandana.svg';
 import avatarBeanie from '@/assets/dashboard/avatar-beanie.svg';
@@ -18,30 +18,29 @@ export type SquadMember = {
   email: string;
 };
 
-// Journey stepper (Figma "Header" in every "3 months" frame). The 6- and 12-month packages
-// start with their required courses, so their frames ("6 and 12 months", 35:9387) add a
-// "Courses" step in front.
+// Journey stepper (Figma "Header" in the "3 months" frames). Only the 12-month plan starts with
+// its required courses, so its stepper adds a "Courses" step in front.
 export const JOURNEY_STEPS = ['technicalInterview', 'waitingForSquad', 'squadReady', 'project'] as const;
 export const COURSES_JOURNEY_STEPS = ['courses', ...JOURNEY_STEPS] as const;
 export type JourneyStep = (typeof COURSES_JOURNEY_STEPS)[number];
 export type StepperState = {
-  // "internship plan 3 and 11" numbers the steps 02–05; the other frames use 01–04.
   firstNumber: number;
   currentIndex: number;
   withCourses?: boolean;
 };
 
-// Sidebar "Required Courses Progress" card of the 6- and 12-month frames.
+// Sidebar "Required Courses Progress" card of the 12-month plan.
 export type RequiredCoursesStatus = 'locked' | 'lockedInterview' | 'lockedReview' | 'unlocked';
 export type RequiredCoursesProgress = { percent: number; status: RequiredCoursesStatus };
 
-export type GithubStatus = 'add' | 'invalid' | 'saved';
+// `missing`: the learner tried to join a squad without a username ("missed user name").
+export type GithubStatus = 'add' | 'missing' | 'invalid' | 'saved';
 export type SquadNotice = 'pressReady' | 'youAreReady' | 'allSet';
 
 type JourneyExtras = { requiredCourses?: RequiredCoursesProgress };
 
-// Course stage of the 6- and 12-month packages: "internship plan 6 or 12 incase uncompleted
-// courses" (35:9388) and "completed courses" (35:9544).
+// Course stage of the 12-month plan: "internship plan 6 or 12 incase uncompleted courses"
+// (66:35138) and "completed courses" (66:35417).
 export type CoursesState = JourneyExtras & { kind: 'courses'; status: 'inProgress' | 'completed'; stepper?: StepperState };
 
 export type InterviewReviewState = JourneyExtras & { kind: 'interviewReview'; stepper: StepperState };
@@ -49,9 +48,11 @@ export type InterviewReviewState = JourneyExtras & { kind: 'interviewReview'; st
 export type WaitingState = JourneyExtras & {
   kind: 'waiting';
   stepper: StepperState;
+  // Set per plan by data/plans/planJourney.ts.
   packageMonths: 3 | 6 | 12;
-  // Package-specific policy is resolved by internshipPackages.ts.
   packageCard: 'timeline' | 'active';
+  // More than 7 days shows "Over 7 Days of waiting" and the delay note.
+  waitingDays: number;
   github: GithubStatus;
   githubUsername: string;
 };
@@ -61,163 +62,57 @@ export type SquadState = JourneyExtras & {
   stepper: StepperState;
   notice: SquadNotice;
   hasPressedReady: boolean;
+  seatsFilled: number;
   membersReady: number;
-  // "internship plan 3 and 10" (35:12438) fills seat 4.
-  isSquadFull?: boolean;
 };
 
 export type ProjectState = JourneyExtras & { kind: 'project'; stepper: StepperState };
 
 export type InternshipState = CoursesState | InterviewReviewState | WaitingState | SquadState | ProjectState;
 
-const coursesStepper = (currentIndex: number): StepperState => ({ firstNumber: 1, currentIndex, withCourses: true });
+const waiting = (waitingDays: number, github: GithubStatus, githubUsername: string): WaitingState => ({
+  kind: 'waiting',
+  stepper: { firstNumber: 1, currentIndex: 1 },
+  packageMonths: 3,
+  packageCard: 'timeline',
+  waitingDays,
+  github,
+  githubUsername,
+});
 
-// One entry per Figma frame in the "3 months" section (31:32160). lib/internship
-// (journeyStateId) picks the learner's frame from their enrollment, interview, courses and squad.
+const squad = (notice: SquadNotice, seatsFilled: number, membersReady: number, currentIndex = 2): SquadState => ({
+  kind: 'squad',
+  stepper: { firstNumber: 1, currentIndex },
+  notice,
+  hasPressedReady: notice !== 'pressReady',
+  seatsFilled,
+  membersReady,
+});
+
+// One entry per Figma frame. Stepper indexes count from "Technical Interview"; plans with
+// courses shift them by one. Node ids: "internship 6 and 12 months" / "3 months".
 export const INTERNSHIP_STATES = {
-  // "internship plan 6 or 12 incase uncompleted courses" (31:32161)
+  // 66:35138 (12 months only)
+  'courses-in-progress': { kind: 'courses', status: 'inProgress' },
+  // 66:35417 (12 months only)
+  'courses-completed': { kind: 'courses', status: 'completed', stepper: { firstNumber: 1, currentIndex: 0 } },
+  // "interview in review" 66:35761 / 66:46462
   'interview-review': { kind: 'interviewReview', stepper: { firstNumber: 1, currentIndex: 0 } },
-  // "internship plan 3 and 11" (31:32569)
-  'finding-squad': {
-    kind: 'waiting',
-    stepper: { firstNumber: 1, currentIndex: 1 },
-    packageMonths: 3,
-    packageCard: 'timeline',
-    github: 'add',
-    githubUsername: 's.kassem',
-  },
-  // "internship plan 3 and 12" (31:32719)
-  'github-invalid': {
-    kind: 'waiting',
-    stepper: { firstNumber: 1, currentIndex: 1 },
-    packageMonths: 3,
-    packageCard: 'timeline',
-    github: 'invalid',
-    githubUsername: 's.kassem',
-  },
-  'github-missing': {
-    kind: 'waiting',
-    stepper: { firstNumber: 1, currentIndex: 1 },
-    packageMonths: 3,
-    packageCard: 'timeline',
-    github: 'add',
-    githubUsername: '',
-  },
-  // "internship plan 14" (31:35111)
-  'github-saved': {
-    kind: 'waiting',
-    stepper: { firstNumber: 1, currentIndex: 1 },
-    packageMonths: 3,
-    packageCard: 'timeline',
-    github: 'saved',
-    githubUsername: 's.kassem',
-  },
-  // "squad completed" (31:32872)
-  'squad-ready-check': {
-    kind: 'squad',
-    stepper: { firstNumber: 1, currentIndex: 2 },
-    notice: 'pressReady',
-    hasPressedReady: false,
-    membersReady: 2,
-  },
-  // "internship plan 3 and 13" (31:33620)
-  'squad-you-ready': {
-    kind: 'squad',
-    stepper: { firstNumber: 1, currentIndex: 2 },
-    notice: 'youAreReady',
-    hasPressedReady: true,
-    membersReady: 2,
-  },
-  // Latest 3-month completed squad (49:39516): four seats and four ready members.
-  'squad-all-ready': {
-    kind: 'squad',
-    stepper: { firstNumber: 1, currentIndex: 3 },
-    notice: 'allSet',
-    hasPressedReady: true,
-    membersReady: 4,
-    isSquadFull: true,
-  },
-
-  // Shared visual states; internshipPackages.ts resolves each package independently.
-  // "internship plan 6 or 12 incase uncompleted courses" (35:9388): no stepper in Figma.
-  'courses-in-progress': {
-    kind: 'courses',
-    status: 'inProgress',
-    requiredCourses: { percent: 65, status: 'locked' },
-  },
-  // "completed courses" (35:9544)
-  'courses-completed': {
-    kind: 'courses',
-    status: 'completed',
-    stepper: coursesStepper(1),
-    requiredCourses: { percent: 100, status: 'lockedInterview' },
-  },
-  // "interview in review" (35:9725)
-  'courses-interview-review': {
-    kind: 'interviewReview',
-    stepper: coursesStepper(1),
-    requiredCourses: { percent: 100, status: 'lockedReview' },
-  },
-  // "waiting for dquad " (35:10280)
-  'courses-finding-squad': {
-    kind: 'waiting',
-    stepper: coursesStepper(2),
-    packageMonths: 6,
-    packageCard: 'timeline',
-    github: 'add',
-    githubUsername: 's.kassem',
-    requiredCourses: { percent: 100, status: 'unlocked' },
-  },
-  // "waiting for squad " (35:13202)
-  'courses-github-saved': {
-    kind: 'waiting',
-    stepper: coursesStepper(2),
-    packageMonths: 6,
-    packageCard: 'timeline',
-    github: 'saved',
-    githubUsername: 's.kassem',
-    requiredCourses: { percent: 100, status: 'unlocked' },
-  },
-  // "internship plan 13" (35:13370)
-  'courses-github-invalid': {
-    kind: 'waiting',
-    stepper: coursesStepper(2),
-    packageMonths: 6,
-    packageCard: 'timeline',
-    github: 'invalid',
-    githubUsername: 's.kassem',
-    requiredCourses: { percent: 100, status: 'unlocked' },
-  },
-  // "squad completed" (35:10482). The squad frames' sidebar card reads "Locked - Take
-  // Technical Interview" at 100%, as in Figma.
-  'courses-squad-ready-check': {
-    kind: 'squad',
-    stepper: coursesStepper(3),
-    notice: 'pressReady',
-    hasPressedReady: false,
-    membersReady: 2,
-    requiredCourses: { percent: 100, status: 'lockedInterview' },
-  },
-  // "internship plan 3 and 9" (35:11672)
-  'courses-squad-you-ready': {
-    kind: 'squad',
-    stepper: coursesStepper(3),
-    notice: 'youAreReady',
-    hasPressedReady: true,
-    membersReady: 3,
-    requiredCourses: { percent: 100, status: 'lockedInterview' },
-  },
-  // "internship plan 3 and 10" (35:12438): 4/4 seats, 4/4 ready.
-  'courses-squad-all-ready': {
-    kind: 'squad',
-    stepper: coursesStepper(4),
-    notice: 'allSet',
-    hasPressedReady: true,
-    membersReady: 4,
-    isSquadFull: true,
-    requiredCourses: { percent: 100, status: 'lockedInterview' },
-  },
-} as const satisfies Record<string, InternshipState>;
+  // "waiting for squad" 66:36352 / 66:47047
+  waiting: waiting(3, 'add', ''),
+  // "missed user name" 66:40862 / 66:47543
+  'github-missing': waiting(3, 'missing', ''),
+  // "wrong user name" 66:40607 / 66:47293
+  'github-invalid': waiting(3, 'invalid', 's.kassem'),
+  // "waiting for squad 12 month" 66:41123 (also 66:47799): over 7 days, username saved
+  'github-saved': waiting(8, 'saved', 's.kassem'),
+  // "pre start" 66:36603 / 66:48047
+  'squad-ready-check': squad('pressReady', 3, 2),
+  // "pre start" 66:37454 / 66:48893
+  'squad-you-ready': squad('youAreReady', 3, 3),
+  // "pre start" 66:38305 / 66:49739
+  'squad-all-ready': squad('allSet', 4, 4, 3),
+} satisfies Record<string, InternshipState>;
 
 export type InternshipStateId = keyof typeof INTERNSHIP_STATES;
 
@@ -230,4 +125,3 @@ export const SQUAD_SEATS = 4;
 export const EMPTY_SEAT_AVATAR = avatarBandana;
 
 export const SAMPLE_REQUIRED_COURSES = { percent: 100 };
-

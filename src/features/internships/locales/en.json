@@ -265,7 +265,7 @@
           "description": "Your package time starts when your squad starts. No package time is used while you're waiting."
         },
         "active": {
-          "title": "Your <purple>package</purple> is active",
+          "title": "Your <purple>Package</purple> Is Active",
           "description": "Your package has been running since your payment date."
         }
       },
@@ -282,6 +282,12 @@
           "title": "{{number}}. Your Squad Starts",
           "description": "Meet your team and begin your internship project."
         }
+      },
+      "levels": {
+        "notReady": "Not ready",
+        "junior": "Beginner",
+        "mid": "Intermediate",
+        "advanced": "Advanced"
       }
     },
     "github": {
@@ -304,13 +310,16 @@
       "saved": {
         "title": "GitHub username saved!",
         "hint": "Your username has been saved successfully. You're all set for the next step."
+      },
+      "missing": {
+        "notification": "You can’t join a squad without adding your GitHub username first."
       }
     },
     "squad": {
       "title": "Your <purple>Squad</purple>",
       "description": "Meet your squad, explore your project, and complete your checklist before the project starts.",
-      "seniorTitle": "Your Senior",
-      "seniorRole": "role : Team Leader",
+      "seniorTitle": "Your <purple>Senior</purple>",
+      "seniorRole": "Role : Team Leader",
       "readinessTitle": "<purple>Squad</purple> Readiness",
       "seatsFilled": "Seats filled",
       "seats": "{{value}}/{{max}} Seats",
@@ -325,8 +334,12 @@
       "gmail": "Gmail",
       "notice": {
         "forming": "Your squad is forming. Your Senior will start it soon.",
-        "allSet": "Your squad has started. Your project is open."
-      }
+        "allSet": "Everything is set. The Senior will start the project soon.",
+        "pressReady": "Your squad cannot start until you press ready.",
+        "youAreReady": "You are ready. Waiting for the rest of the squad and the Senior."
+      },
+      "membersReady": "Member ready",
+      "ready": "Ready"
     },
     "layout": {
       "loading": "Loading"
