@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import scrollIcon from '@/assets/dashboard/ic-scroll.svg';
@@ -12,7 +12,7 @@ import { ACTION_BUTTON, CARD, PRIMARY_FILL } from '@/features/internships/compon
 export function YourProjectPill() {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex w-fit items-center gap-2 rounded-2xl bg-[#e3e9f4] p-2">
+    <span className="inline-flex w-fit items-center gap-2 rounded-2xl bg-[#e9f0fb] p-2">
       <img src={scrollIcon} alt="" aria-hidden="true" className="size-6" />
       <span className="text-sm font-medium leading-[15px] text-[#1b47a0]">{t('dashboard.project.yourProject')}</span>
     </span>
@@ -41,9 +41,13 @@ export function ProjectSummaryCard({ isActive }: { isActive: boolean }) {
           <h2 id="squad-project-title" className="text-2xl font-semibold leading-tight text-black sm:text-[32px]">
             <bdi>{project.name}</bdi>
           </h2>
-          <p className="text-sm font-medium leading-[18px] text-[#737373]"><bdi>{project.description}</bdi></p>
-          <p className="text-sm font-semibold text-[#1b47a0]">
-            {t('dashboard.project.duration', { sprints: project.sprints, count: project.sprintWeeks })}
+          <p className="text-sm font-medium leading-[18px] text-[#7c8aa3]"><bdi>{project.description}</bdi></p>
+          <p className="text-sm font-medium text-black">
+            <Trans
+              i18nKey="dashboard.project.duration"
+              values={{ sprints: project.sprints, count: project.sprintWeeks }}
+              components={{ label: <span className="text-base font-semibold" /> }}
+            />
           </p>
         </div>
         {isActive ? (
@@ -52,7 +56,7 @@ export function ProjectSummaryCard({ isActive }: { isActive: boolean }) {
           </Link>
         ) : (
           // Status, not an action: the Senior starts the project.
-          <p role="status" className={cn(ACTION_BUTTON, 'bg-[#e7e7e7] text-[#676767] drop-shadow-[0_10px_11px_rgba(13,36,84,0.2)]')}>
+          <p role="status" className={cn(ACTION_BUTTON, 'min-h-[58px] rounded-[16px] bg-[#e9f0fb] text-[13px] font-bold text-[#1b47a0] drop-shadow-[0_8px_8px_rgba(27,71,160,0.35)]')}>
             {t('dashboard.project.startsSoon')}
           </p>
         )}

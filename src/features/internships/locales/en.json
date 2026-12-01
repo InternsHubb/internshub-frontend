@@ -186,27 +186,16 @@
       "completed": {
         "title": "Great Job! You've Completed Your Courses",
         "description": "You've completed all your required courses! Now it's time to take your Technical Interview",
-        "cta": "Start Technical Interview",
-        "unavailable": "The technical interview is not available from the dashboard yet."
+        "cta": "Start Your Technical Interview"
       }
-    },
-    "requiredCourses": {
-      "status": {
-        "locked": "Locked",
-        "lockedInterview": "Locked - Take Technical Interview",
-        "lockedReview": "Locked - Interview in Review",
-        "unlocked": "UNLOCKED"
-      },
-      "title": "Required Courses Progress",
-      "locked": "Locked - Take Technical Interview"
     },
     "project": {
       "yourProject": "Your project",
       "squadProject": "{{track}} squad project",
       "summary": "Your squad builds a real project in weekly sprints, led and reviewed by your Senior.",
       "startsSoon": "Everything is set. The Senior will start the project soon.",
-      "duration_one": "Project Duration: {{sprints}} Sprints · {{count}} week each",
-      "duration_other": "Project Duration: {{sprints}} Sprints · {{count}} weeks each",
+      "duration_one": "<label>Project Duration:</label> {{sprints}} Sprints · {{count}} week each",
+      "duration_other": "<label>Project Duration:</label> {{sprints}} Sprints · {{count}} weeks each",
       "open": "Open project",
       "active": "Active",
       "completed": "Completed",
@@ -574,6 +563,20 @@
       "certAwardedTo": "Certificate of Excellence Awarded to Merna Adel",
       "certStatement": "For outstanding completion of the Frontend & UI/UX Internship Program with an overall score of 86%.",
       "downloadCert": "Download PDF"
+    },
+    "profile": {
+      "title": "Profile",
+      "verified": "Verified",
+      "locked": "INTERNSHIP LOCKED",
+      "unlocked": "INTERNSHIP UNLOCKED",
+      "links": {
+        "website": "Website",
+        "portfolio": "Portfolio",
+        "code": "Code"
+      },
+      "trackTraining": "Track & Training",
+      "primaryTrack": "Primary Track",
+      "internship": "Internship"
     }
   }
 }

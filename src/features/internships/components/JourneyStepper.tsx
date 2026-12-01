@@ -7,8 +7,8 @@ import { cn } from '@/shared/utils/cn';
 
 // Internship journey header (Figma "Header" in the "3 months" frames, and with the extra
 // "Courses" step in the "6 and 12 months" frames): done steps are green, the current step is
-// the purple gradient with a lilac halo, later steps are outlined grey color. Steps are clickable
-// to allow navigating between the stages.
+// blue with a light halo (green once finished, "pre start" 66:38305), later steps are light blue.
+// Steps are clickable to allow navigating between the stages.
 
 const CIRCLE = 'relative z-10 flex size-[34px] items-center justify-center rounded-full border-[0.8px] text-[10px] leading-[15px]';
 const HALO = 'shadow-[0_0_0_5px_#e3e9f4,0_8px_16px_rgba(13,36,84,0.18)]';
@@ -46,8 +46,8 @@ export function JourneyStepper({
     >
       <ol className={cn('mx-auto grid', stepper.withCourses ? 'max-w-[620px] grid-cols-5' : 'max-w-[492px] grid-cols-4')}>
         {steps.map((step, index) => {
-          const isDone = index < stepper.currentIndex;
           const isCurrent = index === stepper.currentIndex;
+          const isDone = index < stepper.currentIndex || (isCurrent && !!stepper.isCurrentDone);
           const number = String(stepper.firstNumber + index).padStart(2, '0');
           const isLast = index === steps.length - 1;
           return (
@@ -65,7 +65,7 @@ export function JourneyStepper({
                   CIRCLE,
                   'transition-all duration-200 group-hover:scale-110',
                   isDone && `border-[#13b531] bg-[#00c707] font-medium text-white ${HALO}`,
-                  isCurrent && `border-[#1b47a0] bg-[#1b47a0] text-white ${HALO}`,
+                  isCurrent && !isDone && `border-[#1b47a0] bg-[#1b47a0] text-white ${HALO}`,
                   !isDone && !isCurrent && 'border-[#c8d9fa] bg-[#c8d9fa] text-black shadow-[0_0_0_5px_#e3e9f4] group-hover:border-[#1b47a0]',
                 )}
               >

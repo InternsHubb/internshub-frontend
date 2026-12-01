@@ -1,18 +1,19 @@
-import { useLocation, useSearchParams } from 'react-router-dom';
+import rocket from '@/features/internships/assets/journey/rocket-3d.webp';
 
-import { RequiredCoursesCard } from '@/features/internships/components/RequiredCoursesCard';
-import { resolveStateId } from '@/features/internships/data/plans/planJourney';
-import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
-
-// Sidebar footer of the internship and project pages: the "Required Courses Progress" card of
-// the 12-month plan, following its journey frame; the 3- and 6-month plans have none.
+// Sidebar footer of the internship and project pages: the "3D Rocket" under the menu (66:36598).
+// The image keeps Figma's blue backdrop, which `mix-blend-lighten` drops against the page's blue
+// background (StudentLayout's internship background).
 export function InternshipSidebarFooter() {
-  const { pathname } = useLocation();
-  const [searchParams] = useSearchParams();
-  const { plan, paths } = useInternshipPlan();
-  if (!plan.withCourses) return null;
-  const progress = pathname === paths.journey ? plan.states[resolveStateId(plan, searchParams)]?.requiredCourses : undefined;
-  return <RequiredCoursesCard progress={progress ?? { percent: 100, status: 'unlocked' }} />;
+  return (
+    <img
+      src={rocket}
+      alt=""
+      aria-hidden="true"
+      width={330}
+      height={330}
+      className="pointer-events-none -ms-10 h-auto w-[300px] max-w-none select-none mix-blend-lighten"
+    />
+  );
 }
 
 export default InternshipSidebarFooter;

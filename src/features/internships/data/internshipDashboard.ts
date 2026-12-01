@@ -1,10 +1,10 @@
 // Internship journey frames and shared screen types. Each plan (data/plans) picks the frames it
 // shows and fills in its own package details; squad, sprint and task data come from its mock.
 
-import avatarBandana from '@/assets/dashboard/avatar-bandana.svg';
-import avatarBeanie from '@/assets/dashboard/avatar-beanie.svg';
-import avatarCurly from '@/assets/dashboard/avatar-curly.svg';
-import avatarGirl from '@/assets/dashboard/avatar-girl.svg';
+import avatarBandana from '@/features/internships/assets/journey/avatars/avatar-bandana.svg';
+import avatarBeanie from '@/features/internships/assets/journey/avatars/avatar-beanie.svg';
+import avatarCurly from '@/features/internships/assets/journey/avatars/avatar-curly.svg';
+import avatarGirl from '@/features/internships/assets/journey/avatars/avatar-girl.svg';
 
 export type TrackTone = 'uiux' | 'frontend' | 'backend' | 'ai' | 'other';
 
@@ -27,9 +27,11 @@ export type StepperState = {
   firstNumber: number;
   currentIndex: number;
   withCourses?: boolean;
+  // The current step is finished but the next one hasn't started ("pre start" 66:38305).
+  isCurrentDone?: boolean;
 };
 
-// Sidebar "Required Courses Progress" card of the 12-month plan.
+// Required-courses progress of the 12-month plan (Profile card, courses frames).
 export type RequiredCoursesStatus = 'locked' | 'lockedInterview' | 'lockedReview' | 'unlocked';
 export type RequiredCoursesProgress = { percent: number; status: RequiredCoursesStatus };
 
@@ -80,9 +82,9 @@ const waiting = (waitingDays: number, github: GithubStatus, githubUsername: stri
   githubUsername,
 });
 
-const squad = (notice: SquadNotice, seatsFilled: number, membersReady: number, currentIndex = 2): SquadState => ({
+const squad = (notice: SquadNotice, seatsFilled: number, membersReady: number): SquadState => ({
   kind: 'squad',
-  stepper: { firstNumber: 1, currentIndex },
+  stepper: { firstNumber: 1, currentIndex: 2, isCurrentDone: notice === 'allSet' },
   notice,
   hasPressedReady: notice !== 'pressReady',
   seatsFilled,
@@ -111,12 +113,13 @@ export const INTERNSHIP_STATES = {
   // "pre start" 66:37454 / 66:48893
   'squad-you-ready': squad('youAreReady', 3, 3),
   // "pre start" 66:38305 / 66:49739
-  'squad-all-ready': squad('allSet', 4, 4, 3),
+  'squad-all-ready': squad('allSet', 4, 4),
 } satisfies Record<string, InternshipState>;
 
 export type InternshipStateId = keyof typeof INTERNSHIP_STATES;
 
-// Illustrated avatars: the API has no member photos.
+// Illustrated navy avatars (66:36483): the API has no member photos.
+export const AVATARS = { bandana: avatarBandana, beanie: avatarBeanie, curly: avatarCurly, girl: avatarGirl };
 export const WAITING_AVATARS: ReadonlyArray<string> = [avatarCurly, avatarGirl, avatarBandana, avatarBeanie];
 
 // Seats shown on the squad screen; a squad with more members shows them all.
@@ -124,4 +127,3 @@ export const SQUAD_SEATS = 4;
 
 export const EMPTY_SEAT_AVATAR = avatarBandana;
 
-export const SAMPLE_REQUIRED_COURSES = { percent: 100 };

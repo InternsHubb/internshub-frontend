@@ -7,6 +7,7 @@ import { ProjectSummaryCard } from '@/features/internships/components/ProjectSum
 import { ACTION_BUTTON, CARD, IconHeading, Notice, ProgressBar, PRIMARY_FILL } from '@/features/internships/components/primitives';
 import { MemberAvatar, SquadMemberCard } from '@/features/internships/components/SquadMemberCard';
 import { EMPTY_SEAT_AVATAR, SQUAD_SEATS, type SquadState } from '@/features/internships/data/internshipDashboard';
+import type { PlanMock } from '@/features/internships/data/plans/planJourney';
 import type { SquadDetailsDto } from '@/features/internships/types/internships.types';
 import { toSquadMembers } from '@/features/internships/utils/internship';
 import { cn } from '@/shared/utils/cn';
@@ -15,7 +16,7 @@ import { cn } from '@/shared/utils/cn';
 // check. Pressing "Ready" marks the learner ready; the Senior starts the project once every
 // seat is filled and every member is ready. Mock data while the backend is disconnected.
 
-function SeniorCard({ name }: { name: string | null }) {
+function SeniorCard({ name, photo }: { name: string | null; photo: string }) {
   const { t } = useTranslation();
   return (
     <section aria-labelledby="senior-title" className={`${CARD} min-w-0 p-6`}>
@@ -25,7 +26,7 @@ function SeniorCard({ name }: { name: string | null }) {
         </h2>
       </IconHeading>
       <div className="mt-4 flex flex-wrap items-center gap-6">
-        <MemberAvatar src={EMPTY_SEAT_AVATAR} />
+        {name ? <MemberAvatar photo={photo} /> : <MemberAvatar src={EMPTY_SEAT_AVATAR} />}
         <div className="min-w-0 flex-1 basis-40">
           <p className="text-2xl font-bold uppercase"><bdi>{name || t('dashboard.squad.seniorPending')}</bdi></p>
           <p className="mt-6 text-xl font-semibold">{t('dashboard.squad.seniorRole')}</p>
@@ -48,10 +49,13 @@ function ReadinessRow({ label, value, max }: { label: string; value: number; max
   );
 }
 
-export function SquadReadyView({ state, squad }: { state: SquadState; squad: SquadDetailsDto }) {
+type SquadReadyViewProps = { state: SquadState; squad: SquadDetailsDto; people: PlanMock['people'] };
+
+export function SquadReadyView({ state, squad, people }: SquadReadyViewProps) {
   const { t } = useTranslation();
   const [hasPressedReady, setHasPressedReady] = useState(state.hasPressedReady);
-  const members = toSquadMembers(squad);
+  // The API has no member avatars, tracks or GitHub names yet: the plan mock fills them in.
+  const members = toSquadMembers(squad).map((member) => ({ ...member, ...people.members[member.id] }));
   const seats = Math.max(SQUAD_SEATS, members.length);
   const seatList = [...members, ...Array.from({ length: seats - members.length }, () => null)];
   const pressedNow = hasPressedReady && !state.hasPressedReady;
@@ -73,7 +77,7 @@ export function SquadReadyView({ state, squad }: { state: SquadState; squad: Squ
         </ul>
       </section>
       <div className="grid min-w-0 gap-6 lg:grid-cols-2">
-        <SeniorCard name={squad.seniorName} />
+        <SeniorCard name={squad.seniorName} photo={people.seniorPhoto} />
         <section aria-labelledby="readiness-title" className={`${CARD} flex min-w-0 flex-col gap-4 p-6`}>
           <IconHeading icon={keyIcon} className="gap-2">
             <h2 id="readiness-title" className="text-xl font-bold">

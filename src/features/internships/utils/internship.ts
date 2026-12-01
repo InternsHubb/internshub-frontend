@@ -46,7 +46,7 @@ export function journeyStateId({ plan, interview, squad, coursesPercent: percent
   return interview.result ? 'waiting' : 'interview-review';
 }
 
-// Sidebar "Required Courses Progress" card for packages with courses.
+// Required-courses progress (Profile card) for packages with courses.
 export function requiredCoursesFor(stateId: InternshipStateId, percent: number | null): RequiredCoursesProgress {
   const value = percent ?? 0;
   if (stateId === 'courses-in-progress') return { percent: value, status: 'locked' };

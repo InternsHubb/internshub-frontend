@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import calendarIcon from '@/assets/dashboard/ic-calendar-add.svg';
-import githubErrorIcon from '@/assets/dashboard/ic-github-error.svg';
 import clockIcon from '@/features/internships/assets/journey/ic-clock.svg';
 import simcardIcon from '@/features/internships/assets/journey/ic-simcard.svg';
 import peopleIcon from '@/assets/dashboard/ic-people.svg';
 import securityIcon from '@/assets/dashboard/ic-security-time.svg';
 import verifyIcon from '@/assets/dashboard/ic-verify.svg';
-import { CARD_LARGE, IconHeading, Notice, OUTLINE_CARD, StatusPill } from '@/features/internships/components/primitives';
+import { IconHeading, Notice, OUTLINE_CARD, StatusPill } from '@/features/internships/components/primitives';
 import { MemberAvatar } from '@/features/internships/components/SquadMemberCard';
 import { WAITING_AVATARS, type GithubStatus, type WaitingState } from '@/features/internships/data/internshipDashboard';
 import type { PlanMock } from '@/features/internships/data/plans/planJourney';
@@ -76,15 +75,11 @@ export function FindingSquadView({ state, internship }: { state: WaitingState; i
 
   return (
     <>
-      {githubStatus === 'invalid' && (
-        <div role="alert" className="flex items-center gap-3 rounded-[14px] border border-red-100 bg-[#fde5e5] p-4 text-xs text-[#a10000]">
-          <img src={githubErrorIcon} alt="" className="size-6 shrink-0" />
-          {t('dashboard.github.invalid.notification')}
-        </div>
-      )}
+      {/* "wrong user name" (66:40607) */}
+      {githubStatus === 'invalid' && <Notice tone="error">{t('dashboard.github.invalid.notification')}</Notice>}
       {/* "missed user name" (66:40862) */}
       {githubStatus === 'missing' && <Notice tone="warning">{t('dashboard.github.missing.notification')}</Notice>}
-    <section aria-labelledby="internship-title" className={`${CARD_LARGE} flex min-w-0 flex-col gap-6 p-4 sm:p-6`}>
+    <section aria-labelledby="internship-title" className="flex min-w-0 flex-col gap-6">
       <IconHeading icon={peopleIcon} className="gap-2">
         <h1 id="internship-title" className="text-base font-bold">{t('dashboard.waiting.title')}</h1>
       </IconHeading>
@@ -121,7 +116,7 @@ export function FindingSquadView({ state, internship }: { state: WaitingState; i
         <p className="text-sm font-semibold text-[#8593ab]">
           {t(delayed ? 'dashboard.waiting.overSevenDays' : 'dashboard.waiting.day', { day })}
         </p>
-        {delayed && <p className="w-full text-sm font-medium text-[#737373]">{t('dashboard.waiting.delayed')}</p>}
+        {delayed && <p className="w-full text-[15px] font-medium text-[#737373]">{t('dashboard.waiting.delayed')}</p>}
       </div>
       <PackageTimeline variant={state.packageCard} />
       <NextSteps />

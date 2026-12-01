@@ -1,3 +1,6 @@
+import seniorPhoto from '@/features/internships/assets/journey/senior-photo.webp';
+import { AVATARS } from '@/features/internships/data/internshipDashboard';
+import type { PlanMock } from '@/features/internships/data/plans/planJourney';
 import type { SquadDetailsDto } from '@/features/internships/types/internships.types';
 
 // Squad shown in the "pre start" and project frames (Figma 66:36603): three members, seat 4
@@ -32,4 +35,16 @@ export const MOCK_PROJECT = {
     'Build a task management application where users can organize tasks, track progress, and collaborate with their team.',
   sprints: 4,
   sprintWeeks: 1,
+};
+
+// People details for the Profile card, the squad members and the Senior (66:35325, 66:36769,
+// 66:36862). Member contacts are placeholders.
+export const MOCK_PEOPLE: PlanMock['people'] = {
+  profile: { name: 'Merna Adel', initials: 'MA', role: 'UI/UX Designer', track: 'UI/UX Design', company: 'DesignCraft Agency' },
+  members: {
+    'mock-member-1': { avatar: AVATARS.girl, track: 'UI/UX', trackTone: 'uiux', github: 'Merna.Adel2' },
+    'mock-member-2': { avatar: AVATARS.curly, track: 'FRONTEND', trackTone: 'frontend', github: 'Ahmed.Ali' },
+    'mock-member-3': { avatar: AVATARS.beanie, track: 'AI', trackTone: 'ai', github: 'Sama.Kassem' },
+  },
+  seniorPhoto,
 };

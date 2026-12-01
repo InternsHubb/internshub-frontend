@@ -3,6 +3,7 @@ import {
   type InternshipState,
   type InternshipStateId,
   type JourneyStep,
+  type SquadMember,
 } from '@/features/internships/data/internshipDashboard';
 import type { InternshipPlan, InterviewLevel, SquadDetailsDto } from '@/features/internships/types/internships.types';
 import { requiredCoursesFor } from '@/features/internships/utils/internship';
@@ -30,6 +31,13 @@ export type PlanMock = {
   squad: SquadDetailsDto;
   // The API has no project details yet; the Figma "Your project" card shows these.
   project: { name: string; description: string; sprints: number; sprintWeeks: number };
+  // Details the API doesn't have yet: the learner's Profile card (66:35325), each member's
+  // avatar, track and GitHub (66:36769, keyed by userId) and the Senior's photo (66:36862).
+  people: {
+    profile: { name: string; initials: string; role: string; track: string; company: string };
+    members: Record<string, Pick<SquadMember, 'avatar' | 'track' | 'trackTone' | 'github'>>;
+    seniorPhoto: string;
+  };
 };
 
 export type PlanConfig = PlanSettings & {
@@ -44,7 +52,7 @@ const COURSE_STATE_IDS: ReadonlyArray<InternshipStateId> = ['courses-in-progress
 function planState(settings: PlanSettings, id: InternshipStateId): InternshipState {
   const base: InternshipState = INTERNSHIP_STATES[id];
   const stepper = base.stepper && {
-    firstNumber: 1,
+    ...base.stepper,
     currentIndex: base.stepper.currentIndex + Number(settings.withCourses),
     withCourses: settings.withCourses,
   };
