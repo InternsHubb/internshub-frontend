@@ -70,7 +70,7 @@ export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayout
       <div className={`relative isolate min-h-screen ${PageBackground ? '' : PAGE_BACKGROUND}`}>
         {PageBackground && <PageBackground />}
         <div className="flex gap-0 px-4 sm:px-6 lg:gap-[52px] lg:pt-6">
-          {!hideSidebar && <Sidebar footer={resolvedFooter} />}
+          {!hideSidebar && <Sidebar footer={resolvedFooter} isTransparent={!!PageBackground} />}
           <div className="flex min-w-0 flex-1 flex-col lg:-mt-6">
             {topbar ?? (
               <TopNav search={HandleTopNavSearch ? <HandleTopNavSearch /> : undefined} />

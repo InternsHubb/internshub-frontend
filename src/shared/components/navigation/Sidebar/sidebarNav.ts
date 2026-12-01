@@ -15,19 +15,21 @@ import {
   Users,
 } from 'lucide-react';
 
-import certificateIcon from '@/assets/dashboard/sb-certificate.svg';
-import chatIcon from '@/assets/dashboard/sb-chat.svg';
-import coursesIcon from '@/assets/dashboard/sb-courses.svg';
 import dashboardIcon from '@/assets/dashboard/sb-dashboard.svg';
-import internshipIcon from '@/assets/dashboard/sb-internship.svg';
 import mentorshipIcon from '@/assets/dashboard/nav-mentorship.svg';
-import progressIcon from '@/assets/dashboard/sb-progress.svg';
-import recruitmentIcon from '@/assets/dashboard/sb-recruitment.svg';
-import sprintsIcon from '@/assets/dashboard/sb-sprints.svg';
-import squadIcon from '@/assets/dashboard/sb-squad.svg';
+// Icons of the Figma "Sidebar" (66:36396); drawn as masks, so only their shape matters.
+import progressIcon from '@/assets/dashboard/sidebar/activity.svg';
+import certificateIcon from '@/assets/dashboard/sidebar/award.svg';
+import coursesIcon from '@/assets/dashboard/sidebar/book.svg';
+import recruitmentIcon from '@/assets/dashboard/sidebar/briefcase.svg';
+import chatIcon from '@/assets/dashboard/sidebar/chat.svg';
+import internshipIcon from '@/assets/dashboard/sidebar/tasks.svg';
+import squadIcon from '@/assets/dashboard/sidebar/users.svg';
+import sprintsIcon from '@/assets/dashboard/sidebar/zap.svg';
 import { ROUTES } from '@/app/routes';
 
-// Items of the shared sidebar (Figma component "Sidebar", "Nav (compact)"), used by the
+// Items of the shared sidebar (Figma "Sidebar" 66:36396, in its order; Dashboard and Mentorship
+// are kept from the previous design), used by the
 // student dashboard, student recruitment flow, and mentorship flow. `to` is omitted for sections
 // that have no screen yet: they render as disabled items. Add a route here when a section is
 // built; every page using the sidebar picks it up.
@@ -153,6 +155,7 @@ export const SIDEBAR_NAV_ITEMS: ReadonlyArray<SidebarNavItem> = [
     to: ROUTES.mentorship,
     children: MENTORSHIP_ITEMS,
   },
+  { id: 'sprints', labelKey: 'dashboard.sidebar.sprints', icon: sprintsIcon },
   {
     id: 'recruitment',
     labelKey: 'dashboard.sidebar.recruitment',
@@ -160,7 +163,6 @@ export const SIDEBAR_NAV_ITEMS: ReadonlyArray<SidebarNavItem> = [
     to: ROUTES.recruitment,
     children: RECRUITMENT_ITEMS,
   },
-  { id: 'sprints', labelKey: 'dashboard.sidebar.sprints', icon: sprintsIcon },
   { id: 'progress', labelKey: 'dashboard.sidebar.progress', icon: progressIcon },
   { id: 'chat', labelKey: 'dashboard.sidebar.chat', icon: chatIcon, to: ROUTES.chat },
   { id: 'certificate', labelKey: 'dashboard.sidebar.certificate', icon: certificateIcon },

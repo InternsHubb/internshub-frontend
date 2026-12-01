@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Award } from 'lucide-react';
+
+import arrowUpRight from '@/assets/dashboard/sidebar/arrow-up-right.svg';
+import awardIcon from '@/assets/dashboard/sidebar/award-card.svg';
 
 interface CompositeScoreCardProps {
   score?: number;
@@ -7,28 +9,34 @@ interface CompositeScoreCardProps {
 }
 
 /**
- * Shared sidebar footer widget showing a learner's composite score preview.
- * Decoupled from feature data so it can be reused across student layouts.
+ * Shared sidebar footer widget showing a learner's composite score preview, after the Figma
+ * "Promo Card" of the new dashboard sidebar (66:36434): cyan-to-blue card, navy blob with the
+ * score, bar marks and a round arrow badge on the top edge. Decoupled from feature data so it
+ * can be reused across student layouts.
  */
 export function CompositeScoreCard({ score = 87, label }: CompositeScoreCardProps) {
   const { t } = useTranslation();
   const formattedScore = `${new Intl.NumberFormat().format(score)}%`;
 
   return (
-    <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-white backdrop-blur-sm">
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-onbrand-bright">
-          <Award className="size-3.5 text-accent-soft" aria-hidden="true" />
-          {label ?? t('recruitment.sidebar.compositeScore', 'Composite Score')}
-        </span>
-        <span className="text-sm font-bold text-white">{formattedScore}</span>
+    <div className="relative mt-6 h-[158px] w-full rounded-[24px] bg-[linear-gradient(140deg,#22d3e6_0%,#3394e5_71%)] text-white drop-shadow-[0_12px_13px_rgba(3,13,41,0.4)]">
+      <div className="absolute inset-0 overflow-hidden rounded-[24px]">
+        <div aria-hidden="true" className="absolute -start-[30px] top-[50px] h-[128px] w-[190px] rounded-[56px] bg-[linear-gradient(180deg,#1f4aa3,#0b1f4d)]" />
+        <img src={awardIcon} alt="" aria-hidden="true" className="absolute start-6 top-[76px] size-[18px]" />
+        <p className="absolute start-6 top-[108px] text-sm leading-5">
+          <span className="block font-medium">{label ?? t('recruitment.sidebar.compositeScore', 'Composite Score')}</span>
+          <span className="block font-bold">{formattedScore}</span>
+        </p>
+        <div aria-hidden="true" className="absolute end-[30px] top-[54px] flex w-[30px] flex-col gap-[9px]">
+          <span className="h-1 rounded-[2px] bg-[rgba(11,31,77,0.35)]" />
+          <span className="h-1 rounded-[2px] bg-[rgba(11,31,77,0.35)]" />
+          <span className="h-1 rounded-[2px] bg-[rgba(11,31,77,0.35)]" />
+          <span className="h-4 rounded-[2px] bg-[rgba(11,31,77,0.7)]" />
+        </div>
       </div>
-      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-[#c592fb] to-[#e7aa6f]"
-          style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-        />
-      </div>
+      <span aria-hidden="true" className="absolute -top-6 start-1/2 flex size-12 -translate-x-1/2 items-center justify-center rounded-full border-[1.5px] border-white/70 bg-white shadow-[0_8px_10px_rgba(3,13,41,0.25)] rtl:translate-x-1/2">
+        <img src={arrowUpRight} alt="" className="size-5 rtl:-scale-x-100" />
+      </span>
     </div>
   );
 }
