@@ -9,8 +9,11 @@ import {
 } from '@/features/landing/components/icons/LandingIcons'
 import { LANDING_UI_COPY } from '@/features/landing/constants/landingCopy'
 
+const DEFAULT_WALKTHROUGH_VIDEO_URL =
+  'https://res.cloudinary.com/vgkktvi6/video/upload/v1796572247/Interns_Hub_Video.mp4'
+
 interface VideoShowcaseProps {
-  /** Path or URL to walkthrough video file. Defaults to '/images/InternsHub%20Video.mp4'. */
+  /** Path or URL to walkthrough video file. Defaults to the Cloudinary hosted walkthrough video. */
   videoSrc?: string
   /** Optional poster image shown behind video element. */
   posterSrc?: string
@@ -24,7 +27,7 @@ function formatDuration(seconds: number): string {
 }
 
 export const VideoShowcase: React.FC<VideoShowcaseProps> = ({
-  videoSrc = '/images/InternsHub%20Video.mp4',
+  videoSrc = DEFAULT_WALKTHROUGH_VIDEO_URL,
   posterSrc,
 }) => {
   const { t, i18n } = useTranslation()
