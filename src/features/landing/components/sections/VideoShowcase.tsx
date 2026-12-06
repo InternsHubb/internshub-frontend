@@ -10,7 +10,7 @@ import {
 import { LANDING_UI_COPY } from '@/features/landing/constants/landingCopy'
 
 interface VideoShowcaseProps {
-  /** Path or URL to walkthrough video file. Defaults to '/images/InternHub%20Video.mp4'. */
+  /** Path or URL to walkthrough video file. Defaults to '/images/InternsHub%20Video.mp4'. */
   videoSrc?: string
   /** Optional poster image shown behind video element. */
   posterSrc?: string
@@ -24,7 +24,7 @@ function formatDuration(seconds: number): string {
 }
 
 export const VideoShowcase: React.FC<VideoShowcaseProps> = ({
-  videoSrc = '/images/InternHub%20Video.mp4',
+  videoSrc = '/images/InternsHub%20Video.mp4',
   posterSrc,
 }) => {
   const { t, i18n } = useTranslation()

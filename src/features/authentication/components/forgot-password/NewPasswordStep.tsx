@@ -125,8 +125,8 @@ function PasswordField({
           placeholder={placeholder}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="h-[55px] w-full rounded-[13px] border ps-4 pe-12 text-[12px] outline-none placeholder:text-[#9992A3] focus:border-[#8A48AD] focus:ring-2 focus:ring-purple-100"
-          style={{ background: C.fieldBg, borderColor: error ? C.red : C.border }}
+          className="h-[54px] w-full rounded-[12px] border ps-4 pe-12 text-[13px] text-[#111B33] outline-none transition placeholder:text-[#46536B]/50 focus:border-[#2E6BF0] focus:bg-white focus:ring-4 focus:ring-[#2E6BF0]/12"
+          style={{ background: error ? "#FFF8F7" : C.fieldBg, borderColor: error ? "#E2AAA5" : C.border }}
           {...registration}
         />
         <button
@@ -134,7 +134,7 @@ function PasswordField({
           onClick={() => setShow((s) => !s)}
           aria-label={show ? t.hide : t.show}
           aria-pressed={show}
-          className="absolute end-4 top-1/2 -translate-y-1/2 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
+          className="absolute end-4 top-1/2 -translate-y-1/2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E6BF0]/30"
           style={{ color: C.gray500 }}
         >
           {show ? <EyeOffIcon /> : <EyeIcon />}
@@ -176,7 +176,7 @@ function DoneView({ t, onDone }: { t: T; onDone: () => void }) {
       <button
         type="button"
         onClick={onDone}
-        className="mx-auto mt-8 flex h-[51px] w-full max-w-[280px] items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-300"
+        className="mx-auto mt-8 flex h-[50px] w-full max-w-[280px] cursor-pointer items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#2E6BF0]/30"
         style={{ background: buttonBg, boxShadow: buttonShadow }}
       >
         {t.goToLogin}
@@ -240,8 +240,8 @@ export default function NewPasswordStep({ email, code, lang, onInvalidCode, onDo
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <p
-        className="inline-block rounded-[9px] px-[11px] py-[5px] text-[10px] font-bold leading-[15px]"
-        style={{ background: C.pillBg, color: C.pillText, letterSpacing: "1px" }}
+        className="inline-block rounded-[8px] px-[10px] py-[7px] text-[10px] font-semibold uppercase leading-none tracking-[0.12em]"
+        style={{ background: C.pillBg, color: C.pillText }}
       >
         {t.label}
       </p>
@@ -282,7 +282,7 @@ export default function NewPasswordStep({ email, code, lang, onInvalidCode, onDo
         type="submit"
         disabled={status === "submitting"}
         aria-busy={status === "submitting"}
-        className="mt-6 flex h-[51px] w-full items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-300 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-6 flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#2E6BF0]/30 disabled:cursor-not-allowed disabled:opacity-60"
         style={{ background: buttonBg, boxShadow: buttonShadow }}
       >
         {status === "submitting" ? t.updating : t.update}
@@ -290,14 +290,14 @@ export default function NewPasswordStep({ email, code, lang, onInvalidCode, onDo
       </button>
 
       <div className="mt-6 text-center">
-        <Link to={ROUTES.login} className="inline-flex items-center gap-2 text-[12px] leading-[16px] hover:underline" style={{ color: C.purple }}>
+        <Link to={ROUTES.login} className="inline-flex items-center gap-2 text-[12px] font-medium leading-[16px] hover:underline" style={{ color: C.brand }}>
           <BackArrowIcon />
           {t.back}
         </Link>
       </div>
 
       <div className="mt-6 flex items-center gap-3 rounded-xl border px-4 py-4" style={{ background: C.noteBg, borderColor: C.noteBorder }}>
-        <span style={{ color: C.purple }}><ShieldIcon /></span>
+        <span style={{ color: C.brand }}><ShieldIcon /></span>
         <p className="text-[12px] leading-[16px]" style={{ color: C.gray600 }}>{t.note}</p>
       </div>
     </form>

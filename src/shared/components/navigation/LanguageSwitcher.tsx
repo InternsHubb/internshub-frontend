@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/utils/cn';
 
 export interface LanguageSwitcherProps {
-  variant?: 'pill' | 'subtle';
+  variant?: 'pill' | 'subtle' | 'auth';
   className?: string;
 }
 
@@ -29,11 +29,16 @@ export function LanguageSwitcher({ variant = 'pill', className }: LanguageSwitch
         'focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2',
         variant === 'pill'
           ? 'h-12 rounded-full border border-border-subtle bg-surface px-4 text-sm text-ink shadow-[var(--shadow-card)] hover:bg-lilac/35'
-          : 'h-9 rounded-full border border-border-subtle bg-white/90 px-3 text-xs text-ink-deep shadow-xs hover:bg-surface',
+          : variant === 'auth'
+            ? 'h-9 rounded-[12px] border border-[#E3E9F4] bg-white/95 px-3 text-xs text-[#111B33] shadow-xs hover:border-[#B9CDEE] hover:bg-[#F3F6FC] focus-visible:ring-[#2E6BF0]'
+            : 'h-9 rounded-full border border-border-subtle bg-white/90 px-3 text-xs text-ink-deep shadow-xs hover:bg-surface',
         className,
       )}
     >
-      <Globe className="size-4 shrink-0 text-brand-primary" aria-hidden="true" />
+      <Globe
+        className={cn('size-4 shrink-0', variant === 'auth' ? 'text-[#1B47A0]' : 'text-brand-primary')}
+        aria-hidden="true"
+      />
       <span dir={nextLanguage === 'ar' ? 'rtl' : 'ltr'}>{label}</span>
     </button>
   );

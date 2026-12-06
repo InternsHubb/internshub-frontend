@@ -7,45 +7,22 @@ import { z } from "zod";
 import { ROUTES } from "@/app/routes";
 import { LanguageSwitcher } from "@/shared/components/navigation/LanguageSwitcher";
 import { passwordResetError, requestPasswordReset } from "@/features/authentication/services/authService";
+import { C, buttonBg, buttonShadow } from "@/features/authentication/components/forgot-password/tokens";
 import ResetCodeStep from "@/features/authentication/components/forgot-password/ResetCodeStep";
 import type { ResetCodeError } from "@/features/authentication/components/forgot-password/ResetCodeStep";
 import NewPasswordStep from "@/features/authentication/components/forgot-password/NewPasswordStep";
 
-// ---------- [0] Design tokens (From Figma) ----------
-const C = {
-  ink: "#26083F",
-  purple: "#4B087D",
-  gray700: "#37313D",
-  gray600: "#777184",
-  gray500: "#9992A3",
-  border: "#E7E0EB",
-  fieldBg: "#FFFFFF",
-  noteBg: "#FAF6FC",
-  noteBorder: "#F2EAF6",
-  gold: "#F4AE45",
-  pillBg: "#FFF3E8",
-  pillText: "#C45B0A",
-  red: "#D92D20",
-  redDark: "#B42318",
-  green: "#16834A",
-};
-
-// Layered gradients recreate the deep plum-to-purple Figma background.
+// Layered gradients recreate the deep navy-to-royal-blue Figma background (node 175:50765).
 const leftBg = [
-  "radial-gradient(ellipse at 100% 0%, rgba(116, 29, 77, 0.72) 0%, transparent 48%)",
-  "radial-gradient(ellipse at 5% 70%, rgba(106, 44, 133, 0.68) 0%, transparent 58%)",
-  "radial-gradient(ellipse at 95% 100%, rgba(78, 0, 119, 0.92) 0%, transparent 48%)",
-  "linear-gradient(145deg, #20052F 0%, #310640 43%, #480568 100%)",
+  "radial-gradient(circle 938px at 86% 16%, rgba(34, 211, 230, 0.20) 0%, transparent 37%)",
+  "radial-gradient(circle 905px at 8% 76%, rgba(46, 107, 240, 0.44) 0%, transparent 55%)",
+  "linear-gradient(135.66deg, #0A1C46 6.17%, #143578 62.27%, #1B47A0 93.83%)",
 ].join(", ");
 
 const rightBg = [
-  "radial-gradient(ellipse at 10% 5%, rgba(255,255,255,0.92) 0%, transparent 48%)",
-  "linear-gradient(145deg, #FAF8FB 0%, #F5F0F8 55%, #FFFFFF 100%)",
+  "radial-gradient(circle 614px at 100% 0%, rgba(46, 107, 240, 0.10) 0%, transparent 58%)",
+  "#FFFFFF",
 ].join(", ");
-
-const buttonBg =
-  "linear-gradient(105deg, #500A8A 0%, #400066 52%, #35004E 100%)";
-const buttonShadow = "0 9px 20px rgba(54, 0, 79, 0.20)";
 
 // ---------- [1] Validation Rules ----------
 const forgotSchema = z.object({
@@ -63,11 +40,12 @@ const text = {
     brand: "InternsHub",
     brandTag: "EDTECH",
     heroLabel: "SECURE ACCOUNT RECOVERY",
-    heroTitleLines: ["Get back to building", "your future."],
+    heroTitleLead: "Get back to building",
+    heroTitleAccent: "your future.",
     heroBody:
       "A simple, privacy-safe recovery flow designed to help you return to your InternsHub journey.",
     cardTitle: "Your account stays protected",
-    cardBody: "Reset instructions never reveal whether an account exists.",
+    cardBody: "Reset codes never reveal whether an account exists.",
     footerWords: ["Secure", "Private", "Simple"],
 
     label: "ACCOUNT RECOVERY",
@@ -109,11 +87,12 @@ const text = {
     brand: "InternsHub",
     brandTag: "EDTECH",
     heroLabel: "استعادة آمنة للحساب",
-    heroTitleLines: ["ارجع وكمّل بناء", "مستقبلك."],
+    heroTitleLead: "ارجع وكمّل بناء",
+    heroTitleAccent: "مستقبلك.",
     heroBody:
       "خطوات استعادة بسيطة تحافظ على خصوصيتك، لتعود إلى رحلتك على InternsHub.",
     cardTitle: "حسابك محمي",
-    cardBody: "تعليمات إعادة التعيين لا تكشف أبدًا إن كان الحساب موجودًا.",
+    cardBody: "رموز إعادة التعيين لا تكشف أبدًا إن كان الحساب موجودًا.",
     footerWords: ["آمن", "خاص", "بسيط"],
 
     label: "استعادة الحساب",
@@ -232,82 +211,94 @@ const AlertIcon = () => (
 function BrandPanel({ t }: { t: Text }) {
   return (
     <aside
-      className="relative hidden flex-col justify-between overflow-hidden px-14 py-12 text-white lg:flex"
+      className="relative hidden flex-col justify-between overflow-hidden px-12 pb-8 pt-[34px] text-white lg:flex"
       style={{ background: leftBg }}
     >
-      {/* decorative rings */}
-      <div className="pointer-events-none absolute start-[45%] top-[33%] h-[496px] w-[496px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 rtl:translate-x-1/2" />
-      <div className="pointer-events-none absolute start-[45%] top-[33%] h-[374px] w-[374px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 rtl:translate-x-1/2" />
-      <div className="pointer-events-none absolute start-[80%] top-[69%] h-[586px] w-[586px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-white/5 rtl:translate-x-1/2" />
+      {/* decorative bottom-right concentric ring */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute start-[70%] top-[420px] size-[360px] rounded-full border border-white/10 shadow-[0_0_0_54px_rgba(255,255,255,0.02),0_0_0_108px_rgba(255,255,255,0.02)]"
+      />
 
       {/* logo */}
-      <div className="relative flex items-center gap-3">
-        <span
-          className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[16px] font-extrabold leading-[20px]"
-          style={{ color: C.purple }}
+      <div className="relative z-10 flex items-center gap-3.5">
+        <Link
+          to={ROUTES.home}
+          aria-label="InternsHub Home"
+          dir="ltr"
+          className="group inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#22D3E6]"
         >
-          ih
-        </span>
-        <span
-          className="text-[24px] font-bold leading-[32px]"
-          style={{ letterSpacing: "-1px" }}
-        >
-          {t.brand}
-        </span>
-        <span
-          className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold leading-[16px]"
-          style={{ letterSpacing: "1px" }}
-        >
+          <span
+            className="grid size-[38px] place-items-center rounded-[13px] rounded-bl-[4px] bg-white text-[14px] font-bold tracking-[-0.08em] shadow-[0_10px_12px_rgba(11,31,77,0.18)] transition-transform duration-200 group-hover:scale-[1.03]"
+            style={{ color: C.brandDeep }}
+          >
+            ih
+          </span>
+          <span className="text-[20px] font-bold tracking-[-0.02em] text-white">
+            Interns<span className="text-[#B9CDEE]">Hub</span>
+          </span>
+        </Link>
+        <span className="rounded-full border border-white/15 bg-white/10 px-[11px] py-[6px] text-[10px] font-semibold tracking-[0.12em] text-[#E9F0FB]">
           {t.brandTag}
         </span>
       </div>
 
-      {/* illustration */}
+      {/* illustration matching Figma 175:50781 */}
       <div
-        className="relative mx-auto h-[293px] w-[504px] max-w-full"
+        className="relative z-10 mx-auto my-6 h-[320px] w-[520px] max-w-full"
         dir="ltr"
       >
+        {/* concentric solid & dashed rings */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[80px] top-[-15px] size-[360px] rounded-full border border-white/15"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[30px] top-[-65px] size-[460px] rounded-full border border-dashed border-white/15"
+        />
+
         {/* envelope */}
         <div
-          className="absolute left-0 top-0 h-[232px] w-[336px] rounded-[24px]"
+          className="absolute left-[118px] top-[64px] h-[180px] w-[270px] overflow-hidden rounded-[28px] rounded-bl-[8px] border border-white/35"
           style={{
-            transform: "rotate(-4deg)",
-            background: "linear-gradient(160deg, #FFFFFF 0%, #F1EAFB 100%)",
-            boxShadow: "0 24px 48px rgba(20, 0, 40, 0.35)",
+            transform: "rotate(-3deg)",
+            background: "linear-gradient(155deg, #FFFFFF 6%, #E9F0FB 94%)",
+            boxShadow: "0 30px 65px rgba(11, 31, 77, 0.28)",
           }}
         >
           <svg
             className="absolute inset-0"
-            width="336"
-            height="232"
-            viewBox="0 0 336 232"
+            width="270"
+            height="180"
+            viewBox="0 0 270 180"
             fill="none"
             aria-hidden="true"
           >
             <path
-              d="M16 16 L168 124 L320 16"
-              stroke="#E4D9F4"
-              strokeWidth="2"
+              d="M8 10 L135 104 L262 10"
+              stroke="#B9CDEE"
+              strokeWidth="1.2"
             />
             <path
-              d="M16 216 L130 124 M320 216 L206 124"
-              stroke="#EEE6F8"
-              strokeWidth="2"
+              d="M8 172 L104 94 M262 172 L166 94"
+              stroke="#D6E2F5"
+              strokeWidth="1.2"
             />
           </svg>
-          <div className="absolute left-[49px] top-[37px] h-[10px] w-[222px] rounded-full bg-[#E2D6F3]" />
-          <div className="absolute left-[49px] top-[59px] h-[10px] w-[222px] rounded-full bg-[#E9DFF6]" />
-          <div className="absolute left-[49px] top-[81px] h-[10px] w-[140px] rounded-full bg-[#EEE7F8]" />
+          <div className="absolute left-[43px] top-[24px] h-[9px] w-[184px] rounded-full bg-[#E3E9F4]" />
+          <div className="absolute left-[43px] top-[46px] h-[9px] w-[184px] rounded-full bg-[#E3E9F4]" />
+          <div className="absolute left-[43px] top-[68px] h-[9px] w-[144px] rounded-full bg-[#E3E9F4]" />
           <div
-            className="absolute left-[132px] top-[120px] flex h-[72px] w-[72px] items-center justify-center rounded-[20px] border-2 border-white/70"
+            className="absolute left-[102px] top-[85px] flex size-[66px] items-center justify-center rounded-[22px] rounded-bl-[7px] border-[4.5px] border-[#E9F0FB]"
             style={{
-              background: "linear-gradient(160deg, #6D28D9 0%, #4A0E8A 100%)",
-              boxShadow: "0 10px 20px rgba(74, 14, 138, 0.4)",
+              background: "linear-gradient(145deg, #2E6BF0 6%, #143578 94%)",
+              boxShadow: "0 12px 18px rgba(27, 71, 160, 0.28)",
             }}
           >
             <svg
-              width="28"
-              height="28"
+              width="26"
+              height="26"
               viewBox="0 0 24 24"
               fill="none"
               stroke="#fff"
@@ -322,23 +313,25 @@ function BrandPanel({ t }: { t: Text }) {
 
         {/* floating card */}
         <div
-          className="absolute left-[172px] top-[227px] flex h-[66px] w-[332px] items-center gap-3 rounded-[20px] border border-white/60 px-5"
+          className="absolute left-[245px] top-[244px] flex w-[275px] items-center gap-3 rounded-[15px] border border-white/65 px-4 py-3 backdrop-blur-md"
           style={{
-            background: "rgba(248, 244, 253, 0.95)",
-            boxShadow: "0 16px 32px rgba(20, 0, 40, 0.3)",
+            background: "rgba(255, 255, 255, 0.92)",
+            boxShadow: "0 14px 34px rgba(11, 31, 77, 0.2)",
           }}
         >
-          <ShieldIcon size={20} color={C.green} />
-          <div>
+          <span className="shrink-0">
+            <ShieldIcon size={20} color={C.green} />
+          </span>
+          <div className="min-w-0">
             <p
-              className="text-[13px] font-semibold leading-[18px]"
-              style={{ color: "#1F2937" }}
+              className="text-[11px] font-semibold leading-[15px]"
+              style={{ color: C.ink }}
             >
               {t.cardTitle}
             </p>
             <p
-              className="text-[11px] leading-[16px]"
-              style={{ color: C.gray500 }}
+              className="mt-0.5 text-[9px] leading-[13px]"
+              style={{ color: C.gray600 }}
             >
               {t.cardBody}
             </p>
@@ -347,28 +340,27 @@ function BrandPanel({ t }: { t: Text }) {
       </div>
 
       {/* hero copy */}
-      <div className="relative">
+      <div className="relative z-10">
         <p
-          className="mb-4 text-[12px] font-semibold leading-[16px]"
-          style={{ color: C.gold, letterSpacing: "2px" }}
+          className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em]"
+          style={{ color: C.cyan }}
         >
           {t.heroLabel}
         </p>
-        <h2 className="text-[44px] font-extrabold leading-[1.08] tracking-[-2px]">
-          {t.heroTitleLines[0]}
-          <br />
-          {t.heroTitleLines[1]}
+        <h2 className="max-w-[540px] text-[43px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+          {t.heroTitleLead}{" "}
+          <span style={{ color: C.cyan }}>{t.heroTitleAccent}</span>
         </h2>
-        <p className="mt-4 max-w-[620px] text-[14px] leading-[20px] text-white/75">
+        <p className="mt-3.5 max-w-[530px] text-[13px] leading-[1.7] text-[#C4D1EA]">
           {t.heroBody}
         </p>
 
-        <div className="mt-[56px] flex items-center gap-4 text-[12px] leading-[16px] text-white/70">
+        <div className="mt-10 flex items-center gap-3 text-[11px] leading-[16px] tracking-[0.06em] text-[#C4D1EA]">
           {t.footerWords.map((w, i) => (
-            <span key={w} className="flex items-center gap-4">
+            <span key={w} className="flex items-center gap-3">
               {w}
               {i < t.footerWords.length - 1 && (
-                <span className="h-px w-10 bg-white/30" />
+                <span className="h-px w-[34px] bg-white/20" />
               )}
             </span>
           ))}
@@ -392,7 +384,6 @@ function SuccessView({
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // As soon as the screen appears, move the focus to the title (keyboard + screen reader)
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
@@ -400,22 +391,22 @@ function SuccessView({
   return (
     <div className="text-center">
       <div
-        className="mx-auto flex h-[136px] w-[136px] items-center justify-center rounded-[40px] bg-white"
+        className="mx-auto flex h-[116px] w-[116px] items-center justify-center rounded-[34px] bg-white"
         style={{
-          boxShadow: "0 8px 24px rgba(21, 128, 61, 0.15)",
+          boxShadow: "0 12px 28px rgba(21, 117, 68, 0.14)",
           border: "1px solid #DCF2E4",
         }}
       >
         <div
-          className="flex h-[104px] w-[104px] items-center justify-center rounded-[28px]"
+          className="flex h-[88px] w-[88px] items-center justify-center rounded-[26px] rounded-bl-[8px]"
           style={{
-            background: "linear-gradient(160deg, #22A559 0%, #15803D 100%)",
-            boxShadow: "0 10px 20px rgba(21, 128, 61, 0.3)",
+            background: "linear-gradient(160deg, #1E9E5A 0%, #157544 100%)",
+            boxShadow: "0 10px 20px rgba(21, 117, 68, 0.28)",
           }}
         >
           <svg
-            width="44"
-            height="44"
+            width="40"
+            height="40"
             viewBox="0 0 24 24"
             fill="none"
             stroke="#fff"
@@ -432,8 +423,8 @@ function SuccessView({
       </div>
 
       <p
-        className="mx-auto mt-3 inline-block rounded-full px-3 py-1 text-[11px] font-bold leading-[16px]"
-        style={{ background: "#E6F6EC", color: C.green, letterSpacing: "1px" }}
+        className="mx-auto mt-4 inline-block rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em]"
+        style={{ background: "#E6F6EC", color: C.green }}
       >
         {t.successLabel}
       </p>
@@ -441,18 +432,18 @@ function SuccessView({
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="mt-4 text-[40px] font-extrabold leading-[48px] outline-none"
-        style={{ color: C.ink, letterSpacing: "-1px" }}
+        className="mt-3 text-[34px] font-extrabold leading-[1.15] tracking-[-0.025em] outline-none"
+        style={{ color: C.ink }}
       >
         {t.successTitle}
       </h1>
 
       <p
-        className="mx-auto mt-4 max-w-[520px] text-[14px] leading-[24px]"
+        className="mx-auto mt-3 max-w-[440px] text-[13px] leading-[1.7]"
         style={{ color: C.gray600 }}
       >
         {t.successBefore}
-        <span className="font-medium text-gray-900" dir="ltr">
+        <span className="font-semibold" style={{ color: C.ink }} dir="ltr">
           {email}
         </span>
         {t.successAfter}
@@ -460,7 +451,7 @@ function SuccessView({
       <button
         type="button"
         onClick={onEnterCode}
-        className="mx-auto mt-[88px] flex h-14 w-[252px] items-center justify-center gap-2 rounded-xl text-[14px] font-semibold text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-300"
+        className="mx-auto mt-10 flex h-[50px] w-full max-w-[260px] cursor-pointer items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#2E6BF0]/30"
         style={{ background: buttonBg, boxShadow: buttonShadow }}
       >
         {t.enterCode}
@@ -469,8 +460,8 @@ function SuccessView({
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 text-[12px] leading-[16px] underline underline-offset-2"
-        style={{ color: C.purple }}
+        className="mt-4 cursor-pointer text-[12px] font-medium underline underline-offset-2 hover:opacity-80"
+        style={{ color: C.brand }}
       >
         {t.tryAnother}
       </button>
@@ -549,23 +540,28 @@ export default function ForgotPassword() {
       >
         {/* mobile logo + language switcher */}
         <div className="mb-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 lg:hidden">
+          <Link
+            to={ROUTES.home}
+            aria-label="InternsHub Home"
+            dir="ltr"
+            className="flex items-center gap-2.5 lg:hidden"
+          >
             <span
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[14px] font-extrabold text-white"
-              style={{ background: C.purple }}
+              className="grid size-10 place-items-center rounded-[12px] rounded-bl-[4px] text-[14px] font-bold text-white"
+              style={{ background: C.brandDeep }}
             >
               ih
             </span>
             <span className="text-[20px] font-bold" style={{ color: C.ink }}>
-              {t.brand}
+              Interns<span style={{ color: C.brand }}>Hub</span>
             </span>
-          </div>
+          </Link>
           <div className="ms-auto">
-            <LanguageSwitcher variant="subtle" />
+            <LanguageSwitcher variant="auth" />
           </div>
         </div>
 
-        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col">
+        <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col">
           <div className="flex flex-1 items-center">
             <div className="w-full">
               {step === "code" ? (
@@ -598,23 +594,22 @@ export default function ForgotPassword() {
               ) : (
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
                   <p
-                    className="inline-block rounded-[9px] px-[11px] py-[5px] text-[10px] font-bold leading-[15px] tracking-[1px]"
+                    className="inline-block rounded-[8px] px-[10px] py-[7px] text-[10px] font-semibold uppercase leading-none tracking-[0.12em]"
                     style={{
                       background: C.pillBg,
                       color: C.pillText,
-                      letterSpacing: "1px",
                     }}
                   >
                     {t.label}
                   </p>
                   <h1
-                    className="mt-4 text-[36px] font-extrabold leading-[1.2] tracking-[-1.5px]"
+                    className="mt-3.5 text-[32px] font-extrabold leading-[1.15] tracking-[-0.025em] sm:text-[36px]"
                     style={{ color: C.ink }}
                   >
                     {t.title}
                   </h1>
                   <p
-                    className="mt-3 text-[12px] leading-[20px]"
+                    className="mt-2.5 text-[12px] leading-[1.7]"
                     style={{ color: C.gray600 }}
                   >
                     {t.subtitle}
@@ -633,7 +628,7 @@ export default function ForgotPassword() {
                     >
                       <AlertIcon />
                       <div>
-                        <p className="text-[14px] font-semibold leading-[20px]">
+                        <p className="text-[13px] font-semibold leading-[20px]">
                           {t.submitErrorTitle}
                         </p>
                         <p className="text-[12px] leading-[16px]">
@@ -649,7 +644,7 @@ export default function ForgotPassword() {
 
                   <label
                     htmlFor="email"
-                    className="mb-2 mt-8 block text-[12px] font-medium leading-[20px]"
+                    className="mb-2 mt-7 block text-[12px] font-medium leading-[18px]"
                     style={{ color: C.gray700 }}
                   >
                     {t.emailLabel}
@@ -662,11 +657,10 @@ export default function ForgotPassword() {
                     placeholder={t.emailPlaceholder}
                     aria-invalid={!!errors.email}
                     aria-describedby={errors.email ? "email-error" : undefined}
-                    className="h-[55px] w-full rounded-[13px] border px-4 text-[12px] outline-none placeholder:text-[#9992A3] focus:border-[#8A48AD] focus:ring-2 focus:ring-purple-100 rtl:text-right"
+                    className="h-[54px] w-full rounded-[12px] border px-4 text-[13px] text-[#111B33] outline-none transition placeholder:text-[#46536B]/50 focus:border-[#2E6BF0] focus:bg-white focus:ring-4 focus:ring-[#2E6BF0]/12 rtl:text-right"
                     style={{
-                      background: C.fieldBg,
-                      borderColor: C.border,
-                      boxShadow: "none",
+                      background: errors.email ? "#FFF8F7" : C.fieldBg,
+                      borderColor: errors.email ? "#E2AAA5" : C.border,
                     }}
                     {...register("email")}
                   />
@@ -674,7 +668,7 @@ export default function ForgotPassword() {
                     <p
                       id="email-error"
                       role="alert"
-                      className="mt-[9px] text-[11px] leading-[16px]"
+                      className="mt-2 text-[11px] leading-[16px]"
                       style={{ color: C.red }}
                     >
                       {errorMessage}
@@ -684,18 +678,18 @@ export default function ForgotPassword() {
                   <button
                     type="submit"
                     disabled={status === "submitting"}
-                    className="mt-4 flex h-[51px] w-full items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-300 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-[18px] flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#2E6BF0]/30 disabled:cursor-not-allowed disabled:opacity-60"
                     style={{ background: buttonBg, boxShadow: buttonShadow }}
                   >
                     {status === "submitting" ? t.sending : t.send}
                     {status !== "submitting" && <ArrowIcon />}
                   </button>
 
-                  <div className="mt-6 text-center">
+                  <div className="mt-5 text-center">
                     <Link
                       to={ROUTES.login}
-                      className="inline-flex items-center gap-2 text-[12px] leading-[16px] hover:underline"
-                      style={{ color: C.gray600 }}
+                      className="inline-flex items-center gap-2 text-[12px] font-medium leading-[16px] hover:underline"
+                      style={{ color: C.brand }}
                     >
                       <BackArrowIcon />
                       {t.back}
@@ -703,14 +697,14 @@ export default function ForgotPassword() {
                   </div>
 
                   <div
-                    className="mt-6 flex items-center gap-3 rounded-xl border px-4 py-4"
+                    className="mt-6 flex items-center gap-3 rounded-[13px] border px-4 py-3.5"
                     style={{ background: C.noteBg, borderColor: C.noteBorder }}
                   >
-                    <span style={{ color: C.purple }}>
+                    <span className="shrink-0" style={{ color: C.brand }}>
                       <ShieldIcon size={18} />
                     </span>
                     <p
-                      className="text-[12px] leading-[16px]"
+                      className="text-[11px] leading-[16px]"
                       style={{ color: C.gray600 }}
                     >
                       {t.securityNote}
@@ -722,14 +716,14 @@ export default function ForgotPassword() {
           </div>
 
           <footer
-            className="flex items-center justify-between border-t pb-6 pt-4 text-[12px] leading-[16px]"
-            style={{ borderColor: "#EEEAF5" }}
+            className="flex items-center justify-between border-t pb-2 pt-[18px] text-[11px] leading-[16px]"
+            style={{ borderColor: C.border }}
           >
-            <span style={{ color: C.gray500 }}>{t.trouble}</span>
+            <span style={{ color: C.gray600 }}>{t.trouble}</span>
             <a
               href="/help"
               className="font-medium hover:underline"
-              style={{ color: C.purple }}
+              style={{ color: C.brand }}
             >
               {t.help}
             </a>
