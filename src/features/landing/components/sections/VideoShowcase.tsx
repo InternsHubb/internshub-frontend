@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Play, Sparkles, Users, Award, Volume2, VolumeX } from 'lucide-react'
@@ -8,12 +8,13 @@ import {
   RocketOutlineIcon,
 } from '@/features/landing/components/icons/LandingIcons'
 import { LANDING_UI_COPY } from '@/features/landing/constants/landingCopy'
+import { optimizeCloudinaryVideoUrl } from '@/features/landing/utils/cloudinaryVideo'
 
 const DEFAULT_WALKTHROUGH_VIDEO_URL =
   'https://res.cloudinary.com/vgkktvi6/video/upload/v1796572247/Interns_Hub_Video.mp4'
 
 interface VideoShowcaseProps {
-  /** Path or URL to walkthrough video file. Defaults to the Cloudinary hosted walkthrough video. */
+  /** Path or URL to walkthrough video file. Cloudinary URLs are automatically optimized for smooth playback. */
   videoSrc?: string
   /** Optional poster image shown behind video element. */
   posterSrc?: string
@@ -38,11 +39,27 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
+  const [useRawFallback, setUseRawFallback] = useState(false)
   const [durationText, setDurationText] = useState(copy.video.durationLabel)
 
-  const handleStartPlay = () => {
-    if (!videoRef.current) return
-    videoRef.current
+  const optimizedVideoSrc = useMemo(
+    () => optimizeCloudinaryVideoUrl(videoSrc),
+    [videoSrc],
+  )
+  const activeVideoSrc = useRawFallback ? videoSrc : optimizedVideoSrc
+
+  useEffect(() => {
+    setUseRawFallback(false)
+  }, [videoSrc])
+
+  const handleStartPlay = useCallback(() => {
+    const videoEl = videoRef.current
+    if (!videoEl) return
+    // Upgrade preload only when the user actually initiates playback so nothing downloads upfront.
+    if (videoEl.preload !== 'auto') {
+      videoEl.preload = 'auto'
+    }
+    videoEl
       .play()
       .then(() => {
         setIsPlaying(true)
@@ -51,14 +68,37 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({
       .catch(() => {
         setIsPlaying(false)
       })
-  }
+  }, [])
 
-  const toggleMute = (e: React.MouseEvent) => {
+  const toggleMute = useCallback((e: React.MouseEvent) => {
     e.stopPropagation()
-    if (!videoRef.current) return
-    videoRef.current.muted = !isMuted
-    setIsMuted(!isMuted)
-  }
+    const videoEl = videoRef.current
+    if (!videoEl) return
+    const nextMuted = !videoEl.muted
+    videoEl.muted = nextMuted
+    setIsMuted(nextMuted)
+  }, [])
+
+  const handleLoadedMetadata = useCallback((e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const dur = e.currentTarget.duration
+    if (Number.isFinite(dur) && dur > 0) {
+      const formatted = formatDuration(dur)
+      setDurationText((prev) => (prev === formatted ? prev : formatted))
+    }
+  }, [])
+
+  const handleVideoError = useCallback(() => {
+    if (!useRawFallback && optimizedVideoSrc !== videoSrc) {
+      setUseRawFallback(true)
+    }
+  }, [useRawFallback, optimizedVideoSrc, videoSrc])
+
+  const handlePlay = useCallback(() => setIsPlaying(true), [])
+  const handlePause = useCallback(() => setIsPlaying(false), [])
+  const handleEnded = useCallback(() => {
+    setIsPlaying(false)
+    setHasStarted(false)
+  }, [])
 
   return (
     <section
@@ -85,31 +125,23 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({
       {/* Walkthrough Video Card Stage — exact 16:9 aspect-video matching 1920x1080 video with zero cropping */}
       <div className="max-w-[1040px] mx-auto reveal-on-scroll reveal-scale reveal-delay-150">
         <div className="group relative w-full aspect-video rounded-[24px] sm:rounded-[30px] overflow-hidden bg-[#061436] shadow-[0_26px_64px_-16px_rgba(11,26,59,0.3)] border border-[#1E479E] transition-all duration-300 hover:shadow-[0_32px_74px_-14px_rgba(11,26,59,0.42)]">
-          {/* HTML5 Video Element — object-contain guarantees full uncropped frame regardless of viewport */}
+          {/* HTML5 Video Element — single memoized source prevents duplicate requests; object-contain guarantees uncropped 16:9 frame */}
           <video
             ref={videoRef}
-            src={videoSrc}
+            src={activeVideoSrc}
             poster={posterSrc}
             playsInline
             controls={hasStarted}
-            preload="metadata"
-            onLoadedMetadata={(e) => {
-              const dur = e.currentTarget.duration
-              if (Number.isFinite(dur) && dur > 0) {
-                setDurationText(formatDuration(dur))
-              }
-            }}
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
-            onEnded={() => {
-              setIsPlaying(false)
-              setHasStarted(false)
-            }}
+            preload={hasStarted ? 'auto' : 'metadata'}
+            onLoadedMetadata={handleLoadedMetadata}
+            onPlay={handlePlay}
+            onPause={handlePause}
+            onEnded={handleEnded}
+            onError={handleVideoError}
             className={`w-full h-full object-contain bg-[#061436] transition-opacity duration-300 ${
               hasStarted ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <source src={videoSrc} type="video/mp4" />
             Your browser does not support the video tag.
           </video>
 
