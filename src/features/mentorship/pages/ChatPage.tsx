@@ -86,7 +86,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="mentorship-app w-full space-y-5 pb-6 text-[var(--ms-ink)]">
+    <div data-theme-area="mentorship" className="mentorship-app w-full space-y-5 pb-6 text-[var(--ms-ink)]">
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <div className="flex items-center gap-3.5">

@@ -1,6 +1,5 @@
 import { WAITING_AVATARS, type InternshipStateId, type RequiredCoursesProgress, type SquadMember, type TrackTone } from '@/features/internships/data/internshipDashboard';
-import type { InternshipPlan } from '@/features/internships/data/internshipPackages';
-import type { CourseSummaryDto, InterviewDto, InterviewLevel, SquadDetailsDto, SquadTaskStatus } from '@/features/internships/types/internships.types';
+import type { CourseSummaryDto, InternshipPlan, InterviewDto, InterviewLevel, SquadDetailsDto, SquadTaskStatus } from '@/features/internships/types/internships.types';
 
 // Pure mapping from the enrollments, interviews, courses and squads API to the internship
 // journey screens (which journey frame to show, squad members, task columns).
@@ -36,17 +35,18 @@ type JourneyInput = {
   coursesPercent: number | null;
 };
 
-// Journey frame for the learner's current step. 6- and 12-month packages start with their
+// Journey frame for the learner's current step. The 12-month plan starts with its
 // track courses; then the technical interview, the waiting list, the squad and the project.
 export function journeyStateId({ plan, interview, squad, coursesPercent: percent }: JourneyInput): InternshipStateId {
   if (squad) return squad.status === 'Forming' ? 'squad-ready-check' : 'squad-all-ready';
-  const withCourses = plan !== '3m';
+  // Only the 12-month plan starts with its required courses.
+  const withCourses = plan === '12m';
   if (withCourses && (percent ?? 0) < 100) return 'courses-in-progress';
   if (!interview || !FINISHED.has(interview.status)) return withCourses ? 'courses-completed' : 'interview-review';
-  return interview.result ? 'finding-squad' : 'interview-review';
+  return interview.result ? 'waiting' : 'interview-review';
 }
 
-// Sidebar "Required Courses Progress" card for packages with courses.
+// Required-courses progress (Profile card) for packages with courses.
 export function requiredCoursesFor(stateId: InternshipStateId, percent: number | null): RequiredCoursesProgress {
   const value = percent ?? 0;
   if (stateId === 'courses-in-progress') return { percent: value, status: 'locked' };

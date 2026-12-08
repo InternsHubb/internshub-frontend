@@ -1,14 +1,18 @@
-import { RequiredCoursesCard } from '@/features/internships/components/RequiredCoursesCard';
-import { useInternship } from '@/features/internships/hooks/useInternship';
+import { useTranslation } from 'react-i18next';
 
-// Sidebar footer of the internship and project pages: the "Required Courses Progress" card for
-// the 6- and 12-month packages ("6 and 12 months", 35:9387); 3-month packages have none.
+import { CompositeScoreCard } from '@/shared/components/common/CompositeScoreCard';
+
+// Sidebar footer of the internship and project pages: the Composite Score card (66:36434). The
+// "3D Rocket" under it is drawn by InternshipRocket from the page background and follows this
+// card through `data-rocket-anchor`, so it takes no room in the sidebar.
 export function InternshipSidebarFooter() {
-  const { data } = useInternship();
-  const progress = data?.state.requiredCourses;
-  return progress ? <RequiredCoursesCard progress={progress} /> : null;
+  const { t } = useTranslation();
+  return (
+    <div data-rocket-anchor>
+      {/* Own label: the recruitment translations the card falls back to aren't loaded here. */}
+      <CompositeScoreCard label={t('dashboard.compositeScore')} />
+    </div>
+  );
 }
-
-export const ProjectSidebarFooter = InternshipSidebarFooter;
 
 export default InternshipSidebarFooter;

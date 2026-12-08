@@ -1,5 +1,7 @@
 export type InterviewLevel = 'NotReady' | 'Junior' | 'Mid' | 'Advanced';
 
+export type InternshipPlan = '3m' | '6m' | '12m';
+
 export type EnrollmentDto = {
   id: string;
   userId?: string;

@@ -24,13 +24,15 @@ const MentorshipMainContent: React.FC = () => {
 export const MentorshipLayout: React.FC = () => {
   return (
     <MentorshipProvider>
-      <StudentLayout
-        className="mentorship-app font-sans text-[var(--ms-ink)] antialiased"
-        canvasClassName="bg-[var(--ms-canvas)]"
-        sidebarFooter={<CompositeScoreCard />}
-      >
-        <MentorshipMainContent />
-      </StudentLayout>
+      <div data-theme-area="mentorship">
+        <StudentLayout
+          className="mentorship-app font-sans text-[var(--ms-ink)] antialiased"
+          canvasClassName="bg-[var(--ms-canvas)]"
+          sidebarFooter={<CompositeScoreCard />}
+        >
+          <MentorshipMainContent />
+        </StudentLayout>
+      </div>
     </MentorshipProvider>
   );
 };

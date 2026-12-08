@@ -2,118 +2,88 @@ import { useId, useState, type ReactNode } from 'react';
 import { Dialog } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, matchPath, useLocation } from 'react-router-dom';
-import { ChevronDown, GraduationCap, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 
-import sbRocket from '@/assets/dashboard/sb-rocket.png';
+import logoCap from '@/assets/dashboard/topbar/cap.svg';
 import { ROUTES } from '@/app/routes';
 import { cn } from '@/shared/utils/cn';
 
 import { useSidebar } from '@/shared/components/navigation/Sidebar/SidebarContext';
-import {
-  SIDEBAR_NAV_ITEMS,
-  type SidebarIcon,
-  type SidebarNavItem,
-  type SidebarSubItem,
-} from '@/shared/components/navigation/Sidebar/sidebarNav';
+import { SIDEBAR_NAV_ITEMS, type SidebarNavItem, type SidebarSubItem } from '@/shared/components/navigation/Sidebar/sidebarNav';
 
-function readInternshipPlanQuery(search: string): string | null {
-  const plan = new URLSearchParams(search).get('plan');
-  return plan === '3m' || plan === '6m' || plan === '12m' ? plan : null;
+const INTERNSHIP_PLAN_ROUTES = [ROUTES.dashboardInternship3Months, ROUTES.dashboardInternship6Months, ROUTES.dashboardInternship12Months];
+
+// Internship links keep the plan being viewed: under /dashboard/internship/<plan>/... they point
+// into that plan; elsewhere they use /dashboard/internship, which redirects to the default plan.
+function resolveTarget(to: string, pathname: string): string {
+  if (!to.startsWith(ROUTES.dashboardInternship)) return to;
+  const plan = INTERNSHIP_PLAN_ROUTES.find((base) => pathname === base || pathname.startsWith(`${base}/`));
+  return plan ? plan + to.slice(ROUTES.dashboardInternship.length) : to;
 }
 
-type SidebarProps = { footer?: ReactNode; items?: ReadonlyArray<SidebarNavItem> };
+// Shared sidebar of the student dashboard, mentorship and the student recruitment flow, after
+// the Figma "Sidebar" of the new dashboard design (66:36396): 42px rows, cyan icons, a white pill
+// for the active row. On routes with their own page background (StudentLayout `pageBackground`)
+// it sits straight on the page as in Figma (`isTransparent`); elsewhere, and in the mobile
+// drawer, it keeps a navy panel so the light labels stay readable. The icon-only rail (118px)
+// and the drawer (Radix Dialog, below lg) work as before. `items` defaults to SIDEBAR_NAV_ITEMS;
+// an item with `children` expands into a nested menu. `footer` is an optional slot set per
+// layout or route (the Composite Score card, the internship rocket); hidden while collapsed.
+//
+// Both states render the same elements: only sizes, paddings and opacity change, on the
+// same curve and duration as the <aside> width, so the panel and the page beside it move
+// together instead of the panel content snapping to the new state on the first frame.
+
+type SidebarProps = { footer?: ReactNode; items?: ReadonlyArray<SidebarNavItem>; isTransparent?: boolean };
 
 const SIDEBAR_MOTION = 'duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none';
-const ACTIVE_ITEM = 'bg-white font-semibold text-[#153c96] shadow-[0_6px_16px_rgba(3,10,30,0.24)]';
-const IDLE_ITEM = 'font-medium text-white/85 hover:bg-white/[0.08] hover:text-white';
-const UNAVAILABLE_ITEM = 'cursor-default font-medium text-white/55 hover:bg-white/[0.04]';
-const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-white/80';
+// Figma "Nav/Internship" (active): white pill, primary-blue label and icon.
+const ACTIVE_ITEM = 'bg-panel font-medium text-primary shadow-sm';
+const IDLE_ITEM = 'font-medium text-input hover:bg-white/[0.08] hover:text-white';
+const UNAVAILABLE_ITEM = 'cursor-default font-medium text-input/45';
+const FOCUS_RING = 'outline-none focus-visible:ring-2 focus-visible:ring-white/70';
 
-function matchesPrefixes(pathname: string, prefixes?: ReadonlyArray<string>): boolean {
-  if (!prefixes?.length) return false;
-  return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
-}
+const MASK = { maskSize: 'contain', maskRepeat: 'no-repeat', maskPosition: 'center' } as const;
 
-function renderSidebarIcon(icon: SidebarIcon, className: string) {
-  if (typeof icon === 'string') {
-    return <img src={icon} alt="" aria-hidden="true" className={cn('object-contain', className)} />;
-  }
-  const Icon = icon;
-  return <Icon className={className} aria-hidden={true} />;
-}
-
-function CountPill({ badge }: { badge: string }) {
+// Monochrome SVG drawn as a mask so it takes the row's colour: cyan when idle, blue when active.
+function NavIcon({ src, isActive, className }: { src: string; isActive: boolean; className?: string }) {
   return (
-    <span className="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-[#14c8d8] text-[11px] font-bold leading-none text-[#051838]">
-      {badge}
-    </span>
-  );
-}
-
-/**
- * Launch rocket illustration pinned beneath the sidebar card.
- */
-function SidebarRocket() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none flex justify-center pb-2 pt-1 select-none">
-      <img
-        src={sbRocket}
-        alt=""
-        className="h-[92px] w-auto object-contain drop-shadow-[0_10px_18px_rgba(3,10,30,0.35)] rtl:-scale-x-100"
-      />
-    </div>
+    <span
+      aria-hidden="true"
+      className={cn('shrink-0 bg-current transition-[width,height,opacity]', SIDEBAR_MOTION, isActive ? 'text-primary' : 'text-highlight', className)}
+      style={{ ...MASK, maskImage: `url("${src}")` }}
+    />
   );
 }
 
 function NavItem({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isCollapsed: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation();
-  const location = useLocation();
-  const activePlan = readInternshipPlanQuery(location.search);
-  const target =
-    item.id === 'internship' && location.pathname.startsWith(ROUTES.dashboardInternship) && activePlan
-      ? `${item.to}?plan=${activePlan}`
-      : item.to;
+  const { pathname } = useLocation();
+  const target = item.to && resolveTarget(item.to, pathname);
   const label = t(item.labelKey);
-
   const shape = cn(
-    'relative flex items-center rounded-xl transition-[width,height,padding,gap,background-color,color]',
+    'relative flex items-center rounded-[14px] transition-[width,height,padding,gap,background-color,color]',
     SIDEBAR_MOTION,
-    isCollapsed ? 'mx-auto size-11 justify-center px-0' : 'h-10 w-full gap-3 px-3',
+    // Collapsed: 28px icon centred in a 44px square; expanded: 18px icon + label, full width.
+    isCollapsed ? 'h-11 w-11 gap-0 ps-2' : 'h-[var(--sb-row)] w-full gap-[14px] px-[14px]',
+  );
+  const renderContent = (isActive: boolean) => (
+    <>
+      <NavIcon src={item.icon} isActive={isActive} className={cn(isCollapsed ? 'size-7' : 'size-[18px]', !item.to && 'opacity-50')} />
+      <span
+        className={cn(
+          'truncate text-sm leading-none transition-[opacity,max-width]',
+          SIDEBAR_MOTION,
+          isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[180px] opacity-100',
+        )}
+      >
+        {label}
+      </span>
+    </>
   );
 
-  const renderContent = (isActive: boolean) => {
-    const iconTone = isActive
-      ? 'text-[#153c96]'
-      : item.id === 'notifications'
-        ? 'text-white/80'
-        : 'text-[#22d3ee]';
-
-    return (
-      <>
-        {renderSidebarIcon(
-          item.icon,
-          cn(
-            'shrink-0 transition-[width,height,color,opacity]',
-            SIDEBAR_MOTION,
-            isCollapsed ? 'size-5' : 'size-[17px]',
-            iconTone,
-          ),
-        )}
-        <span
-          className={cn(
-            'truncate text-[13.5px] leading-none transition-[opacity,max-width]',
-            SIDEBAR_MOTION,
-            isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[160px] opacity-100',
-          )}
-        >
-          {label}
-        </span>
-        {!isCollapsed && item.badge && <CountPill badge={item.badge} />}
-      </>
-    );
-  };
-
-  if (!target) {
+  if (!item.to) {
+    // No screen behind this section yet: shown as in Figma, dimmed and not navigable.
     return (
       <li>
         <span aria-disabled="true" title={isCollapsed ? label : undefined} className={cn(shape, UNAVAILABLE_ITEM)}>
@@ -126,55 +96,59 @@ function NavItem({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isCo
   return (
     <li>
       <NavLink
-        to={target}
+        to={target!}
         end={item.end}
         onClick={onNavigate}
         title={isCollapsed ? label : undefined}
-        className={({ isActive }) => {
-          const effectiveActive = !item.hideActiveHighlight && (isActive || matchesPrefixes(location.pathname, item.activePrefixes));
-          return cn(shape, FOCUS_RING, effectiveActive ? ACTIVE_ITEM : IDLE_ITEM);
-        }}
+        className={({ isActive }) => cn(shape, FOCUS_RING, isActive && !item.hideActiveHighlight ? ACTIVE_ITEM : IDLE_ITEM)}
       >
-        {({ isActive }) => {
-          const effectiveActive = !item.hideActiveHighlight && (isActive || matchesPrefixes(location.pathname, item.activePrefixes));
-          return renderContent(effectiveActive);
-        }}
+        {({ isActive }) => renderContent(isActive && !item.hideActiveHighlight)}
       </NavLink>
     </li>
   );
 }
 
+const matchesPrefixes = (pathname: string, prefixes?: ReadonlyArray<string>) =>
+  !!prefixes?.some((prefix) => matchPath({ path: prefix, end: false }, pathname) !== null);
+
+// Row of a nested menu (Figma "Dashboard", "Eligibility", ... under Recruitment/Mentorship): 16px
+// outline icon, 14px label and an optional count pill.
 function NavSubItem({ item, onNavigate }: { item: SidebarSubItem; onNavigate?: () => void }) {
   const { t } = useTranslation();
   const location = useLocation();
   const Icon = item.icon;
   const label = t(item.labelKey);
+  const to = item.to && resolveTarget(item.to, location.pathname);
 
-  if (item.disabled || !item.to) {
+  if (item.disabled || !to) {
     return (
       <li>
         <span
           aria-disabled="true"
-          className="flex h-9 w-full cursor-default select-none items-center gap-2.5 rounded-xl px-3 text-[13px] font-medium text-white/45"
+          className="flex h-8 w-full cursor-default select-none items-center gap-2.5 rounded-[12px] ps-3 pe-2 text-sm font-medium text-input/45"
         >
-          <Icon className="size-4 shrink-0 opacity-60" aria-hidden={true} />
+          <Icon className="size-4 shrink-0 opacity-50" aria-hidden={true} />
           <span className="truncate leading-none">{label}</span>
-          {item.badge && <CountPill badge={item.badge} />}
+          {item.badge && (
+            <span className="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-semibold text-white/50">
+              {item.badge}
+            </span>
+          )}
         </span>
       </li>
     );
   }
 
-  const isHashItem = item.to.includes('#');
-  const [targetPath, targetHash] = item.to.split('#');
-  const isQueryItem = item.to.includes('?');
-  const [pathWithoutQuery, searchPart] = item.to.split('?');
+  const isHashItem = to.includes('#');
+  const [targetPath, targetHash] = to.split('#');
+  const isQueryItem = to.includes('?');
+  const [pathWithoutQuery, searchPart] = to.split('?');
   const targetParams = new URLSearchParams(searchPart || '');
 
   return (
     <li>
       <NavLink
-        to={item.to}
+        to={to}
         end={item.end}
         onClick={() => {
           onNavigate?.();
@@ -201,46 +175,41 @@ function NavSubItem({ item, onNavigate }: { item: SidebarSubItem; onNavigate?: (
                   matchesParams = false;
                 }
               });
-              if (!currentParams.get('step') && targetParams.get('step') === 'technicalInterview') {
-                matchesParams = true;
-              }
             }
             active = matchesParams;
           }
           return cn(
-            'flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-[13px] transition-colors',
+            'flex h-8 w-full items-center gap-2.5 rounded-[12px] ps-3 pe-2 transition-colors',
             FOCUS_RING,
             active ? ACTIVE_ITEM : IDLE_ITEM,
           );
         }}
       >
-        {({ isActive }) => {
-          const active = isActive || matchesPrefixes(location.pathname, item.activePrefixes);
-          return (
-            <>
-              <Icon
-                className={cn('size-4 shrink-0', active ? 'text-[#153c96]' : 'text-white/85')}
-                aria-hidden={true}
-              />
-              <span className="truncate leading-none">{label}</span>
-              {item.badge && <CountPill badge={item.badge} />}
-            </>
-          );
-        }}
+        <Icon className="size-4 shrink-0" aria-hidden={true} />
+        <span className="truncate text-sm leading-none">{label}</span>
+        {item.badge && (
+          <span className="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[11px] font-semibold text-white">
+            {item.badge}
+          </span>
+        )}
       </NavLink>
     </li>
   );
 }
 
+// Item with a nested menu (Recruitment or Internship). Expanded, the row toggles the menu, which opens by
+// itself on any page under the group's route and stays as the user leaves it while on those
+// pages. In the icon-only rail there is no room for the menu, so the icon links to the group's
+// first page instead.
 function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isCollapsed: boolean; onNavigate?: () => void }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const menuId = useId();
-  const isInGroup = Boolean(
-    (item.to && matchPath({ path: item.to, end: false }, pathname) !== null) ||
-      matchesPrefixes(pathname, item.activePrefixes),
-  );
+  const isInGroup =
+    (item.to ? matchPath({ path: item.to, end: false }, pathname) !== null : false) ||
+    matchesPrefixes(pathname, item.activePrefixes);
   const [isOpen, setOpen] = useState(isInGroup);
+  // Entering the group from another page opens the menu (state adjusted during render).
   const [wasInGroup, setWasInGroup] = useState(isInGroup);
   if (isInGroup !== wasInGroup) {
     setWasInGroup(isInGroup);
@@ -251,56 +220,27 @@ function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isC
     return <NavItem item={{ ...item, children: undefined }} isCollapsed onNavigate={onNavigate} />;
   }
 
-  const expandedCard = isOpen;
-
   return (
-    <li
-      className={cn(
-        'transition-colors',
-        expandedCard && 'my-1 rounded-2xl border border-white/15 bg-white/[0.08] p-2 shadow-[0_8px_24px_rgba(3,10,30,0.28)]',
-      )}
-    >
+    <li>
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls={menuId}
         onClick={() => setOpen((open) => !open)}
         className={cn(
-          'relative flex w-full items-center gap-3 rounded-xl text-start transition-colors',
+          'relative flex h-[var(--sb-row)] w-full items-center gap-[14px] rounded-[14px] px-[14px] text-start transition-colors',
           FOCUS_RING,
-          expandedCard
-            ? 'h-10 border border-[#38bdf8]/25 bg-[#102e75]/85 px-2.5 font-semibold text-white'
-            : isInGroup
-              ? cn('h-10 px-3', ACTIVE_ITEM)
-              : cn('h-10 px-3', IDLE_ITEM),
+          isInGroup ? ACTIVE_ITEM : IDLE_ITEM,
         )}
       >
-        {expandedCard ? (
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-[#38bdf8]/40 bg-[#0ea5e9]/20 text-[#38bdf8]">
-            {renderSidebarIcon(item.icon, 'size-4')}
-          </span>
-        ) : (
-          renderSidebarIcon(
-            item.icon,
-            cn('size-[17px] shrink-0', isInGroup ? 'text-[#153c96]' : 'text-[#22d3ee]'),
-          )
-        )}
-
-        <span className="truncate text-[13.5px] leading-none">{t(item.labelKey)}</span>
-
-        <span
-          className={cn(
-            'ms-auto flex size-5 shrink-0 items-center justify-center rounded-full transition-colors',
-            expandedCard ? 'bg-white/15 text-white' : 'text-white/70',
-          )}
-        >
-          <ChevronDown
-            aria-hidden="true"
-            className={cn('size-3.5 transition-transform', SIDEBAR_MOTION, isOpen && 'rotate-180')}
-          />
-        </span>
+        <NavIcon src={item.icon} isActive={isInGroup} className="size-[18px]" />
+        <span className="truncate text-sm leading-none">{t(item.labelKey)}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn('ms-auto size-4 shrink-0 opacity-70 transition-transform', SIDEBAR_MOTION, isOpen && 'rotate-180')}
+        />
       </button>
-
+      {/* Folds open/closed (height + fade); `inert` keeps hidden links out of the tab order. */}
       <div
         id={menuId}
         inert={!isOpen}
@@ -310,7 +250,7 @@ function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isC
           isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
         )}
       >
-        <ul className="flex min-h-0 flex-col gap-1 overflow-hidden pt-2">
+        <ul className="flex min-h-0 flex-col gap-0.5 overflow-hidden ps-4 pt-0.5">
           {item.children?.map((child) => (
             <NavSubItem key={child.id} item={child} onNavigate={onNavigate} />
           ))}
@@ -322,63 +262,67 @@ function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isC
 
 type SidebarPanelProps = {
   isCollapsed: boolean;
+  isTransparent?: boolean;
   items: ReadonlyArray<SidebarNavItem>;
   footer?: ReactNode;
   onNavigate?: () => void;
-  isDrawer?: boolean;
 };
 
-function SidebarPanel({ isCollapsed, items, footer, onNavigate, isDrawer = false }: SidebarPanelProps) {
+function SidebarPanel({ isCollapsed, isTransparent = false, items, footer, onNavigate }: SidebarPanelProps) {
   const { t } = useTranslation();
 
   return (
     <div
       className={cn(
-        'relative flex h-full flex-col overflow-hidden bg-[linear-gradient(180deg,#061330_0%,#0b2256_55%,#1b479e_100%)] text-white shadow-[4px_0_24px_rgba(4,12,38,0.18)]',
-        isDrawer && 'rounded-2xl',
+        // db-sidebar: row/gap/card sizes that compact on short screens (base.css).
+        'db-sidebar relative flex h-full flex-col',
+        isTransparent ? 'overflow-visible' : 'overflow-hidden rounded-[36px] bg-[linear-gradient(180deg,#0c234c_0%,var(--color-primary)_100%)]',
       )}
     >
-      {/* Subtle bottom glow behind rocket */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-[radial-gradient(circle_at_50%_95%,rgba(56,189,248,0.2),transparent_65%)]"
-      />
 
-      {/* Brand lockup: cyan/blue gradient badge + white "Interns" + cyan "HUB" */}
+      {/* Header: Figma "Logo" of the Top Bar (66:36366), drawn here so it stays over the sidebar
+          column, level with the top bar. Links to the dashboard home. Collapsed, the 36px mark is
+          centred in the rail: (118 - 36) / 2. */}
       <Link
         to={ROUTES.dashboard}
         onClick={onNavigate}
         className={cn(
-          'relative flex items-center gap-2.5 px-4 pt-5 pb-3 outline-none focus-visible:ring-2 focus-visible:ring-white/80',
-          isCollapsed && 'justify-center px-0',
+          // Vertically centred on the top bar: the bare 80px bar on the internship background,
+          // or the 80px navy panel that starts 24px down elsewhere.
+          'relative flex items-center self-start rounded-lg transition-[margin,gap]',
+          isTransparent ? 'mt-0' : 'mt-[22px]',
+          FOCUS_RING,
+          SIDEBAR_MOTION,
+          isCollapsed ? 'ms-[41px] gap-0' : 'ms-4 gap-2.5',
         )}
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#2563eb_0%,#22d3ee_100%)] text-white shadow-[0_4px_12px_rgba(34,211,238,0.28)]">
-          <GraduationCap className="size-[18px]" aria-hidden="true" />
+        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-[linear-gradient(90deg,var(--color-highlight)_0%,var(--color-primary-light)_100%)]">
+          <img src={logoCap} alt="" width={22} height={22} />
         </span>
         <span
           dir="ltr"
           className={cn(
-            'overflow-hidden whitespace-nowrap text-[17px] leading-none tracking-tight transition-[opacity,max-width]',
+            'overflow-hidden whitespace-nowrap text-[22px] font-bold text-white transition-[opacity,max-width]',
             SIDEBAR_MOTION,
-            isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[160px] opacity-100',
+            isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[180px] opacity-100',
           )}
         >
-          <span className="font-extrabold text-white">Interns</span>{' '}
-          <span className="font-bold text-[#22d3ee]">HUB</span>
+          Interns <span className="text-highlight">HUB</span>
         </span>
       </Link>
 
-      {/* Primary navigation */}
+      {/* Content: navigation. Collapsed, the 44px items are centred: (118 - 44) / 2 = 37px. */}
       <nav
         aria-label={t('dashboard.sidebar.navLabel')}
         className={cn(
-          'no-scrollbar relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-2 transition-[padding]',
+          // Sized to its items (it only shrinks and scrolls when the screen is too short), so the
+          // footer card follows the menu as in Figma's sidebar "Spacer" (66:36433).
+          'no-scrollbar relative min-h-0 flex-initial overflow-y-auto overflow-x-hidden transition-[margin,padding]',
           SIDEBAR_MOTION,
-          isCollapsed ? 'px-2.5' : 'px-3',
+          isCollapsed ? 'mt-[72px] px-[37px]' : 'mt-[var(--sb-nav-top)] px-3',
         )}
       >
-        <ul className="flex flex-col gap-1">
+        <ul className={cn('flex flex-col transition-[gap]', SIDEBAR_MOTION, isCollapsed ? 'gap-5' : 'gap-[var(--sb-gap)]')}>
           {items.map((item) =>
             item.children ? (
               <NavGroup key={item.id} item={item} isCollapsed={isCollapsed} onNavigate={onNavigate} />
@@ -389,59 +333,60 @@ function SidebarPanel({ isCollapsed, items, footer, onNavigate, isDrawer = false
         </ul>
       </nav>
 
-      {/* Bottom footer card + 3D rocket launch artwork */}
-      <div
-        inert={isCollapsed}
-        className={cn(
-          'relative grid transition-[grid-template-rows,opacity]',
-          SIDEBAR_MOTION,
-          isCollapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
-        )}
-      >
-        <div className="min-h-0 overflow-hidden">
-          {footer && <div className="px-3.5 pt-2">{footer}</div>}
-          <SidebarRocket />
+      {/* Footer slot: folds away (height + fade) while collapsed. Fixed width so the card does
+          not reflow as the rail narrows; `inert` keeps it out of the tab order when hidden. */}
+      {footer && (
+        <div
+          inert={isCollapsed}
+          className={cn(
+            'relative grid transition-[grid-template-rows,opacity]',
+            SIDEBAR_MOTION,
+            isCollapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
+          )}
+        >
+          <div className={cn('min-h-0', isTransparent ? 'overflow-visible' : 'overflow-hidden')}>
+            {/* 24px + the card's own 24px top margin = Figma's 48px between the last item and the
+                card (less on short screens, see .db-sidebar in base.css). */}
+            <div className="w-[256px] max-w-[calc(100vw-24px)] px-3 pb-4 pt-[var(--sb-footer-top)]">{footer}</div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-export function Sidebar({ footer, items = SIDEBAR_NAV_ITEMS }: SidebarProps) {
+export function Sidebar({ footer, items = SIDEBAR_NAV_ITEMS, isTransparent = false }: SidebarProps) {
   const { t } = useTranslation();
   const { isCollapsed, isMobileOpen, setMobileOpen } = useSidebar();
 
   return (
     <>
+      {/* Desktop: docked, collapsible to icons. */}
       <aside
         data-state={isCollapsed ? 'collapsed' : 'expanded'}
         className={cn(
-          'sticky top-0 hidden h-dvh min-h-[560px] shrink-0 transition-[width] lg:block',
+          'sticky top-6 hidden h-[calc(100dvh-48px)] min-h-[560px] shrink-0 transition-[width] lg:block',
           SIDEBAR_MOTION,
-          isCollapsed ? 'w-[84px]' : 'w-[228px]',
+          isCollapsed ? 'w-[118px]' : 'w-[256px]',
         )}
       >
-        <SidebarPanel isCollapsed={isCollapsed} items={items} footer={footer} />
+        <SidebarPanel isCollapsed={isCollapsed} isTransparent={isTransparent} items={items} footer={footer} />
       </aside>
 
+      {/* Mobile / tablet: drawer from the inline-start edge. */}
       <Dialog.Root open={isMobileOpen} onOpenChange={setMobileOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="db-overlay fixed inset-0 z-50 bg-[#061330]/55 backdrop-blur-[2px] lg:hidden" />
-          <Dialog.Content className="db-drawer fixed inset-y-3 start-3 z-50 w-[248px] max-w-[calc(100vw-24px)] outline-none lg:hidden">
+          {/* db-overlay / db-drawer (index.css): fade and slide on open and close. */}
+          <Dialog.Overlay className="db-overlay fixed inset-0 z-50 bg-primary-darker/40 backdrop-blur-[2px] lg:hidden" />
+          <Dialog.Content className="db-drawer fixed inset-y-3 start-3 z-50 w-[256px] max-w-[calc(100vw-24px)] outline-none lg:hidden">
             <Dialog.Title className="sr-only">{t('dashboard.sidebar.navLabel')}</Dialog.Title>
             <Dialog.Description className="sr-only">{t('dashboard.sidebar.drawerDescription')}</Dialog.Description>
-            <SidebarPanel
-              isCollapsed={false}
-              items={items}
-              footer={footer}
-              onNavigate={() => setMobileOpen(false)}
-              isDrawer
-            />
+            <SidebarPanel isCollapsed={false} items={items} footer={footer} onNavigate={() => setMobileOpen(false)} />
             <Dialog.Close
               aria-label={t('dashboard.sidebar.close')}
-              className="absolute end-3 top-3.5 flex size-8 items-center justify-center rounded-full text-white/80 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/80"
+              className="absolute end-3 top-3 flex size-9 items-center justify-center rounded-full text-white/80 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/70"
             >
-              <X className="size-4.5" aria-hidden="true" />
+              <X className="size-5" aria-hidden="true" />
             </Dialog.Close>
           </Dialog.Content>
         </Dialog.Portal>

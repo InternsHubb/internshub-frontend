@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ROUTES } from '@/app/routes';
 import { useTranslation } from 'react-i18next';
 
 import layerIcon from '@/assets/dashboard/ic-layer.svg';
@@ -10,18 +9,17 @@ import timerIcon from '@/assets/dashboard/ic-timer.svg';
 import leaderDivider from '@/assets/dashboard/leader-divider.svg';
 import { JourneyStepper } from '@/features/internships/components/JourneyStepper';
 import { YourProjectPill } from '@/features/internships/components/ProjectSummaryCard';
-import { CARD, IconTile, ProgressBar, PURPLE_GRADIENT } from '@/features/internships/components/primitives';
+import { CARD, IconTile, ProgressBar, PRIMARY_FILL } from '@/features/internships/components/primitives';
 import { ProjectDetailsModal } from '@/features/internships/components/ProjectDetailsModal';
 import { Info } from 'lucide-react';
 import { MemberAvatar, SquadMemberCard, TrackBadge } from '@/features/internships/components/SquadMemberCard';
 import { EMPTY_SEAT_AVATAR, type StepperState } from '@/features/internships/data/internshipDashboard';
 import { useAuth } from '@/shared/auth';
-import { useInternship } from '@/features/internships/hooks/useInternship';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import type { SprintBoardDto, SprintSummaryDto, SquadDetailsDto, SquadTaskStatus } from '@/features/internships/types/internships.types';
 import { cn } from '@/shared/utils/cn';
 import { daysLeft, toSquadMembers } from '@/features/internships/utils/internship';
 
-import { InternshipError, InternshipLoading } from '@/features/internships/components/InternshipStates';
 import { MyTasks, ProjectLinks } from '@/features/internships/components/ProjectWork';
 import { SprintSelect } from '@/features/internships/components/SprintSelect';
 import { TaskBoard } from '@/features/internships/components/TaskBoard';
@@ -33,6 +31,7 @@ import { useSquadBoard } from '@/features/internships/hooks/useSquadBoard';
 
 function ProjectHeader({ squad }: { squad: SquadDetailsDto }) {
   const { t } = useTranslation();
+  const { paths } = useInternshipPlan();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const isCompleted = squad.status === 'Completed';
   return (
@@ -50,7 +49,7 @@ function ProjectHeader({ squad }: { squad: SquadDetailsDto }) {
         <h1 id="project-title" className="text-2xl font-medium leading-tight text-black sm:text-[32px]">
           <bdi>{t('dashboard.project.squadProject', { track: squad.trackName })}</bdi>
         </h1>
-        <span className={cn('rounded-full px-3 py-1 text-[11px] font-bold', isCompleted ? 'bg-[#f6ebff] text-[#3b0454]' : 'bg-[#e3fbe5] text-[#068f2f]')}>
+        <span className={cn('rounded-full px-3 py-1 text-[11px] font-bold', isCompleted ? 'bg-background-subtle text-primary-darker' : 'bg-[#e3fbe5] text-[#068f2f]')}>
           {t(isCompleted ? 'dashboard.project.completed' : 'dashboard.project.active')}
         </span>
       </div>
@@ -60,11 +59,11 @@ function ProjectHeader({ squad }: { squad: SquadDetailsDto }) {
         {/* Project Details Button */}
         <div className="shrink-0 self-start md:self-center">
           <Link
-            to={ROUTES.dashboardProjectDetails}
+            to={paths.details}
             aria-label={t('dashboard.project.details', 'Project Details')}
             className={cn(
-              PURPLE_GRADIENT,
-              'inline-flex items-center justify-center gap-2 rounded-[13px] px-5 py-3 text-center text-[13px] font-bold tracking-[0.13px] text-white shadow-[0_10px_22px_rgba(58,3,83,0.2)] transition-all hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5a198f] focus-visible:ring-offset-2'
+              PRIMARY_FILL,
+              'inline-flex items-center justify-center gap-2 rounded-[13px] px-5 py-3 text-center text-[13px] font-bold tracking-[0.13px] text-white shadow-[0_10px_22px_rgba(13,36,84,0.2)] transition-all hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2'
             )}
           >
             <Info className="size-4 shrink-0" />
@@ -121,7 +120,7 @@ function SprintOverview({ sprints, board, onSelect, isSwitching }: SprintOvervie
   const completed = board.tasks.filter((task) => task.status === 'Done').length;
   const percent = total ? Math.round((completed / total) * 100) : 0;
   const stats = [
-    { key: 'total', icon: layerIcon, value: total, tileClass: 'bg-[#f6ebff]', labelClass: 'text-[#3b0454]', valueClass: 'text-[#3b0454]' },
+    { key: 'total', icon: layerIcon, value: total, tileClass: 'bg-background-subtle', labelClass: 'text-primary-darker', valueClass: 'text-primary-darker' },
     { key: 'completed', icon: completedIcon, value: completed, tileClass: 'bg-[#d4fadc]', labelClass: 'text-[#15d04d]', valueClass: 'text-[#068f2f]' },
     { key: 'remaining', icon: timerIcon, value: total - completed, tileClass: 'bg-[#ffe3e3]', labelClass: 'text-[#f21620]', valueClass: 'text-[#f21620]' },
   ] as const;
@@ -363,22 +362,15 @@ export function ProjectWorkspace({ squad }: { squad: SquadDetailsDto }) {
 }
 
 export default function ProjectPage() {
-  const { status, data, errorKey, reload } = useInternship();
+  const { plan, data } = useInternshipPlan();
 
-  if (status === 'loading' && !data) return <InternshipLoading />;
-  if (status === 'error' && !data) return <InternshipError errorKey={errorKey} onRetry={reload} />;
+  // Once the Senior starts it, the plan's mock squad is the active project squad.
+  const squad: SquadDetailsDto = { ...data.squad, status: 'Active', startedAt: data.squad.startedAt ?? data.waitingSince };
 
-  const squad: SquadDetailsDto = {
-    ...(data?.squad || sampleActiveSquad),
-    status: data?.squad?.status && data.squad.status !== 'Forming' ? data.squad.status : 'Active',
-    repositoryUrl: data?.squad?.repositoryUrl || 'https://github.com/internshub/frontend-squad-project',
-  };
-
-  const withCourses = data?.plan ? data.plan !== '3m' : false;
   const stepperState: StepperState = {
     firstNumber: 1,
-    currentIndex: withCourses ? 4 : 3,
-    withCourses,
+    currentIndex: plan.withCourses ? 4 : 3,
+    withCourses: plan.withCourses,
   };
 
   return (

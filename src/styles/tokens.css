@@ -5,25 +5,41 @@
   --font-arabic:
     'Cairo', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand & Surface Color Tokens (New Navy / Royal-Blue & Ice-Cyan System) */
-  --color-ink: #0f172a;
-  --color-ink-deep: #0b2256;
-  --color-brand: #113075;
-  --color-brand-primary: #173d94;
-  --color-brand-link: #1e40af;
-  --color-glow: #38bdf8;
-  --color-glow-warm: #14c8d8;
-  --color-lilac: #bfdbfe;
-  --color-surface: #eef3ff;
-  --color-surface-subtle: #f4f7fc;
-  --color-border-subtle: #dbe4f3;
-  --color-accent: #0ea5e9;
-  --color-accent-soft: #7dd3fc;
-  --color-muted: #64748b;
-  --color-label: #334155;
-  --color-onbrand: #cbd5e1;
-  --color-onbrand-soft: #94a3b8;
-  --color-onbrand-bright: #e2e8f0;
+  /* Brand & Surface Color Tokens */
+  --color-ink: #22023c;
+  --color-ink-deep: #3a0353;
+  --color-brand: #4c0585;
+  --color-brand-primary: #5a198f;
+  --color-brand-link: #5c1d87;
+  --color-glow: #8b5db0;
+  --color-glow-warm: #dd6f0d;
+  --color-lilac: #d2c1e1;
+  --color-surface: #f4f0f8;
+  --color-surface-subtle: #f8f6fa;
+  --color-border-subtle: #e9dcf8;
+  --color-accent: #dc6e0d;
+  --color-accent-soft: #e7aa6f;
+  --color-muted: #6b7280;
+  --color-label: #34303a;
+  --color-onbrand: #d8c9df;
+  --color-onbrand-soft: #cfbdd9;
+  --color-onbrand-bright: #e9d9f2;
+
+  /* Blue palette of the new dashboard design (Figma "internship 6 and 12 months" / "3 months",
+     66:35097, 66:46461). Shares the navy / cyan design-system tokens below (primary, primary-darker,
+     background-subtle, gray-*); these are the extra Figma variables it needs. */
+  --color-primary-soft: #c8d9fa;
+  --color-input: #f3f6fc;
+  --color-panel: #fbfcff;
+  --color-hairline: #edf0f5;
+  --color-heading: #111b33;
+  --color-text-secondary: #46536b;
+  --color-text-muted: #7c8aa3;
+  --color-highlight: #22d3e6;
+  --color-error: #d93a3a;
+  --color-error-border: #f4b6b6;
+  --color-positive: #1f9d5c;
+  --color-positive-border: #a9e2c4;
 
   /* Semantic Status Colors */
   --color-success: #16794a;
@@ -32,8 +48,8 @@
   --color-warning-soft: #fff3e8;
   --color-danger: #b42318;
   --color-danger-soft: #fef0ef;
-  --color-info: #173d94;
-  --color-info-soft: #eef4ff;
+  --color-info: #4c0585;
+  --color-info-soft: #f5eaf9;
 
   /* Design System (design.md) — navy / cyan palette */
   --color-primary: #1b47a0;
@@ -114,9 +130,9 @@
 
   /* Spacing Conventions (layout & container rhythm) */
   --spacing-container: 80rem;
-  --spacing-sidebar-expanded: 14.25rem;
-  --spacing-sidebar-collapsed: 5.25rem;
-  --spacing-topbar: 4.25rem;
+  --spacing-sidebar-expanded: 16rem;
+  --spacing-sidebar-collapsed: 7.375rem;
+  --spacing-topbar: 5rem;
 
   /* Border-Radius Tokens */
   --radius-card: 1rem;
@@ -126,12 +142,56 @@
   --radius-pill: 9999px;
 
   /* Shadow Tokens */
-  --shadow-card: 0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
-  --shadow-elevated: 0 14px 32px -10px rgba(11, 34, 86, 0.16);
-  --shadow-popover: 0 16px 40px rgba(11, 34, 86, 0.16);
+  --shadow-card: 0 2px 10px rgba(59, 4, 84, 0.08);
+  --shadow-elevated: 0 12px 32px -12px rgba(59, 4, 84, 0.25);
+  --shadow-popover: 0 16px 40px rgba(59, 4, 84, 0.16);
 }
 
 :root {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-arabic: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Mentorship pages (MentorshipShell, ChatPage) use the navy / ice-cyan values of the mentorship
+   design; the rest of the site keeps the tokens above. None of these values exist in the palettes above. */
+[data-theme-area='mentorship'] {
+  --color-ink: #0f172a;
+  --color-ink-deep: #0b2256;
+  --color-brand: #113075;
+  --color-brand-primary: #173d94;
+  --color-brand-link: #1e40af;
+  --color-glow: #38bdf8;
+  --color-glow-warm: #14c8d8;
+  --color-lilac: #bfdbfe;
+  --color-surface: #eef3ff;
+  --color-surface-subtle: #f4f7fc;
+  --color-border-subtle: #dbe4f3;
+  --color-accent: #0ea5e9;
+  --color-accent-soft: #7dd3fc;
+  --color-muted: #64748b;
+  --color-label: #334155;
+  --color-onbrand: #cbd5e1;
+  --color-onbrand-soft: #94a3b8;
+  --color-onbrand-bright: #e2e8f0;
+  --color-info: #173d94;
+  --color-info-soft: #eef4ff;
+  --spacing-sidebar-expanded: 14.25rem;
+  --spacing-sidebar-collapsed: 5.25rem;
+  --spacing-topbar: 4.25rem;
+  --shadow-card: 0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 14px 32px -10px rgba(11, 34, 86, 0.16);
+  --shadow-popover: 0 16px 40px rgba(11, 34, 86, 0.16);
+}
+
+/* Tailwind compiles shadow-* utilities with the shadow value inlined (not var(--shadow-*)),
+   so the scoped shadow tokens above need the utilities re-pointed as well. */
+[data-theme-area='mentorship'] .shadow-card {
+  --tw-shadow: 0 2px 10px -2px var(--tw-shadow-color, rgba(15, 23, 42, 0.06)),
+    0 1px 3px -1px var(--tw-shadow-color, rgba(15, 23, 42, 0.04));
+}
+[data-theme-area='mentorship'] .shadow-elevated {
+  --tw-shadow: 0 14px 32px -10px var(--tw-shadow-color, rgba(11, 34, 86, 0.16));
+}
+[data-theme-area='mentorship'] .shadow-popover {
+  --tw-shadow: 0 16px 40px var(--tw-shadow-color, rgba(11, 34, 86, 0.16));
 }

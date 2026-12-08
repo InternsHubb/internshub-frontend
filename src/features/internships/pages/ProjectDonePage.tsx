@@ -10,8 +10,7 @@ import githubIcon from '@/assets/dashboard/ic-github.svg';
 import scrollIcon from '@/assets/dashboard/ic-scroll.svg';
 import simcardIcon from '@/assets/dashboard/ic-simcard.svg';
 import { CARD } from '@/features/internships/components/primitives';
-import { ROUTES } from '@/app/routes';
-import { useInternship } from '@/features/internships/hooks/useInternship';
+import { useInternshipPlan } from '@/features/internships/hooks/useInternshipPlan';
 import { cn } from '@/shared/utils/cn';
 
 type LinkItem = {
@@ -70,7 +69,7 @@ const INITIAL_PROJECT_LINKS: LinkItem[] = [
 export default function ProjectDonePage() {
   const { t } = useTranslation();
   const location = useLocation();
-  const { data: internship } = useInternship();
+  const { data: internship, paths } = useInternshipPlan();
   const squad = internship?.squad;
 
   // PR Link and submission time from navigation state or Figma defaults
@@ -130,12 +129,12 @@ export default function ProjectDonePage() {
       {/* Top Back Navigation Bar */}
       <header className="flex items-center gap-3">
         <Link
-          to={ROUTES.dashboardProject}
-          className="group inline-flex items-center gap-3 text-gray-900 transition-colors hover:text-[#430A5D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] rounded-lg p-1 -ml-1"
+          to={paths.project}
+          className="group inline-flex items-center gap-3 text-input transition-colors hover:text-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-highlight rounded-lg p-1 -ml-1"
           aria-label={t('dashboard.taskDetails.backToProject', 'Back to Project Workspace')}
         >
-          <ArrowLeft className="size-7 shrink-0 text-gray-900 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
-          <h1 className="text-2xl font-bold tracking-tight text-gray-950 sm:text-[32px]">
+          <ArrowLeft className="size-7 shrink-0 text-input transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
+          <h1 className="text-2xl font-bold tracking-tight text-input sm:text-[32px]">
             {t('dashboard.taskDetails.viewTaskDetails', 'View Task Details')}
           </h1>
         </Link>
@@ -149,14 +148,14 @@ export default function ProjectDonePage() {
         <div className="flex w-full max-w-[650px] items-center justify-between">
           {/* Step 1: 01 To Do (Completed) */}
           <Link
-            to={ROUTES.dashboardProjectDetails}
+            to={paths.details}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View In Progress Stage"
           >
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white shadow-xs">
               01
             </div>
-            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-[#430A5D]">
+            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.todo', 'To Do')}
             </span>
           </Link>
@@ -166,14 +165,14 @@ export default function ProjectDonePage() {
 
           {/* Step 2: 02 In Progress (Completed) */}
           <Link
-            to={ROUTES.dashboardProjectDetails}
+            to={paths.details}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View In Progress Stage"
           >
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white shadow-xs">
               02
             </div>
-            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-[#430A5D]">
+            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.inProgress', 'In Progress')}
             </span>
           </Link>
@@ -183,7 +182,7 @@ export default function ProjectDonePage() {
 
           {/* Step 3: 03 In Review (Completed) */}
           <Link
-            to={ROUTES.dashboardProjectReview}
+            to={paths.review}
             state={{ submittedLink: currentPrLink, submittedTime }}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View In Review Stage"
@@ -191,7 +190,7 @@ export default function ProjectDonePage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white shadow-xs">
               03
             </div>
-            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-[#430A5D]">
+            <span className="mt-2 text-center text-xs font-semibold text-gray-900 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.inReview', 'In Review')}
             </span>
           </Link>
@@ -201,7 +200,7 @@ export default function ProjectDonePage() {
 
           {/* Step 4: 04 Done (Green & Active in Figma 921:16662) */}
           <Link
-            to={ROUTES.dashboardProjectCompleted}
+            to={paths.completed}
             state={{ submittedLink: currentPrLink, submittedTime }}
             className="flex flex-col items-center group transition-transform hover:scale-105"
             title="View Read Only Final Stage"
@@ -209,7 +208,7 @@ export default function ProjectDonePage() {
             <div className="flex size-9 items-center justify-center rounded-full bg-[#00BA88] text-xs font-bold text-white ring-4 ring-emerald-100 shadow-sm">
               04
             </div>
-            <span className="mt-2 text-center text-xs font-bold text-gray-950 group-hover:text-[#430A5D]">
+            <span className="mt-2 text-center text-xs font-bold text-gray-950 group-hover:text-primary">
               {t('dashboard.taskDetails.steps.done', 'Done')}
             </span>
           </Link>
@@ -258,7 +257,7 @@ export default function ProjectDonePage() {
         {/* Task Header: Icon, Title, Badges (Done, UI/UX, 2 Story Points) & Sprint */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#f6ebff] p-2">
+            <div className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-background-subtle p-2">
               <img src={simcardIcon} alt="" aria-hidden="true" className="size-7" />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -270,7 +269,7 @@ export default function ProjectDonePage() {
                 <span className="rounded-full bg-[#e3fbe5] px-3 py-0.5 text-xs font-semibold text-[#068f2f] border border-[#d0f2dd]">
                   {t('dashboard.taskDetails.steps.done', 'Done')}
                 </span>
-                <span className="rounded-full bg-[#f6ebff] px-3 py-0.5 text-xs font-semibold text-[#430A5D] border border-[#e9d5ff]">
+                <span className="rounded-full bg-background-subtle px-3 py-0.5 text-xs font-semibold text-primary border border-[#e9d5ff]">
                   {t('dashboard.taskDetails.uiUx', 'UI/UX')}
                 </span>
                 <span className="rounded-full bg-[#fff4de] px-3 py-0.5 text-xs font-semibold text-[#d06f15] border border-[#fde68a]">
@@ -332,7 +331,7 @@ export default function ProjectDonePage() {
               href={currentPrLink.startsWith('http') ? currentPrLink : `https://${currentPrLink}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-black hover:text-[#430A5D] transition-colors"
+              className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-black hover:text-primary transition-colors"
             >
               <span>{t('dashboard.taskDetails.openInGithub', 'Open in github')}</span>
               <img
@@ -351,7 +350,7 @@ export default function ProjectDonePage() {
             </p>
             <div className="flex items-center gap-3">
               <Link
-                to={ROUTES.dashboardProjectReview}
+                to={paths.review}
                 state={{ submittedLink: currentPrLink, submittedTime }}
                 className="text-xs font-semibold text-[#8037BE] hover:underline"
               >
@@ -359,7 +358,7 @@ export default function ProjectDonePage() {
               </Link>
               <span className="text-gray-300">·</span>
               <Link
-                to={ROUTES.dashboardProjectCompleted}
+                to={paths.completed}
                 state={{ submittedLink: currentPrLink, submittedTime }}
                 className="text-xs font-semibold text-[#0FAF50] hover:underline"
               >
@@ -377,7 +376,7 @@ export default function ProjectDonePage() {
               href={currentPrLink.startsWith('http') ? currentPrLink : `https://${currentPrLink}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs sm:text-sm font-medium text-gray-700 hover:text-[#430A5D] hover:underline truncate max-w-[280px] sm:max-w-md"
+              className="text-xs sm:text-sm font-medium text-gray-700 hover:text-primary hover:underline truncate max-w-[280px] sm:max-w-md"
               dir="ltr"
             >
               {currentPrLink}
@@ -391,15 +390,15 @@ export default function ProjectDonePage() {
               setNewPrUrl(currentPrLink);
               setIsReplaceModalOpen(true);
             }}
-            className="w-full rounded-[13px] border border-[#430A5D] bg-white py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-[#430A5D] shadow-xs transition-all hover:bg-purple-50/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2"
+            className="w-full rounded-[13px] border border-primary bg-white py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-primary shadow-xs transition-all hover:bg-purple-50/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t('dashboard.taskDetails.replaceLink', 'Replace Link')}
           </button>
 
           {/* Go to Project Final Review Button (Figma 921:21336) */}
           <Link
-            to={ROUTES.dashboardProjectFinalReview}
-            className="w-full flex items-center justify-center gap-2 rounded-[13px] bg-gradient-to-r from-[#430A5D] to-[#5F0F82] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.25)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D] focus-visible:ring-offset-2"
+            to={paths.finalReview}
+            className="w-full flex items-center justify-center gap-2 rounded-[13px] bg-gradient-to-r from-primary to-[#5F0F82] py-3.5 px-6 text-center text-xs sm:text-sm font-bold text-white shadow-[0_10px_22px_rgba(67,10,93,0.25)] transition-all hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <span>{t('dashboard.taskDetails.viewFinalReview', 'View Final Project Review')}</span>
             <ArrowRight className="size-4 shrink-0 rtl:rotate-180" />
@@ -424,7 +423,7 @@ export default function ProjectDonePage() {
           <button
             type="button"
             onClick={() => setIsEditModalOpen(true)}
-            className="rounded-full border border-[#d9d9d9] bg-white px-4 py-1.5 text-xs font-semibold text-[#666] shadow-sm transition-all hover:border-[#430A5D] hover:text-[#430A5D] hover:bg-purple-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#430A5D]"
+            className="rounded-full border border-[#d9d9d9] bg-white px-4 py-1.5 text-xs font-semibold text-[#666] shadow-sm transition-all hover:border-primary hover:text-primary hover:bg-purple-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t('dashboard.taskDetails.editMyLink', 'Edit my link')}
           </button>
@@ -434,7 +433,7 @@ export default function ProjectDonePage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {projectLinks.map((item) => (
             <div key={item.id} className="flex items-center gap-3.5">
-              <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-[#f6ebff] text-xl font-medium text-black">
+              <span className="flex size-[55px] shrink-0 items-center justify-center rounded-2xl bg-background-subtle text-xl font-medium text-black">
                 {item.id}
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
@@ -442,7 +441,7 @@ export default function ProjectDonePage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-1 text-sm sm:text-base font-normal text-black transition-colors hover:text-[#430A5D]"
+                  className="group inline-flex items-center gap-1 text-sm sm:text-base font-normal text-black transition-colors hover:text-primary"
                 >
                   <span className="truncate">{item.labelPrefix}</span>
                   <span className="font-bold underline underline-offset-2">
@@ -509,7 +508,7 @@ export default function ProjectDonePage() {
                     if (replaceError) setReplaceError(null);
                   }}
                   placeholder={t('dashboard.taskDetails.newPrPlaceholder', 'Enter new GitHub PR link')}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-[#430A5D] focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-primary focus:ring-2 focus:ring-purple-100"
                 />
                 {replaceError && (
                   <p className="mt-1 text-xs font-medium text-rose-600">{replaceError}</p>
@@ -533,7 +532,7 @@ export default function ProjectDonePage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#430A5D] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
                 >
                   {t('dashboard.taskDetails.updatePrBtn', 'Update PR Link')}
                 </button>
@@ -587,7 +586,7 @@ export default function ProjectDonePage() {
                   value={editUrl}
                   onChange={(e) => setEditUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-[#430A5D] focus:ring-2 focus:ring-purple-100"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-950 outline-none focus:border-primary focus:ring-2 focus:ring-purple-100"
                 />
               </div>
 
@@ -608,7 +607,7 @@ export default function ProjectDonePage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#430A5D] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
+                  className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#340748] transition"
                 >
                   {t('dashboard.taskDetails.saveLink', 'Save Changes')}
                 </button>

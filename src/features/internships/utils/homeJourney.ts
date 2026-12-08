@@ -21,10 +21,8 @@ export function nextKeyFor(data: InternshipData): NextKey {
     case 'courses-completed':
       return 'technicalInterview';
     case 'interview-review':
-    case 'courses-interview-review':
       return 'review';
-    case 'finding-squad':
-    case 'courses-finding-squad':
+    case 'waiting':
       return 'findingSquad';
     case 'squad-ready-check':
       return 'squadForming';
