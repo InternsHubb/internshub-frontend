@@ -54,6 +54,7 @@
     "menuLabel": "قائمة حساب {{name}}",
     "loading": "جارٍ تحميل حسابك…",
     "fallbackName": "حسابك",
+    "welcome": "مرحبًا،",
     "signOut": "تسجيل الخروج"
   },
   "notifications": {

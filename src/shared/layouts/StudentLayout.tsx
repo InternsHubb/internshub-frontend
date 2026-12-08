@@ -4,6 +4,7 @@ import { Outlet, useLocation, useMatches } from 'react-router-dom';
 import { Sidebar } from '@/shared/components/navigation/Sidebar/Sidebar';
 import { SidebarProvider } from '@/shared/components/navigation/Sidebar/SidebarProvider';
 import { TopNav } from '@/shared/components/navigation/Topbar';
+import { cn } from '@/shared/utils/cn';
 
 /**
  * Route handle contract for customizing the shared StudentLayout per route.
@@ -25,8 +26,7 @@ function useStudentHandle(): StudentRouteHandle {
   }, {});
 }
 
-const PAGE_BACKGROUND =
-  'bg-[radial-gradient(circle_at_8%_2%,rgba(139,93,176,0.12),rgba(139,93,176,0)_26%),radial-gradient(circle_at_96%_20%,rgba(221,111,13,0.06),rgba(221,111,13,0)_25%),linear-gradient(#f8f6fa,#f8f6fa)]';
+const DEFAULT_CANVAS = 'bg-[#f4f7fc]';
 
 function ContentFallback() {
   const { t } = useTranslation();
@@ -44,6 +44,9 @@ function ContentFallback() {
 export interface StudentLayoutProps {
   sidebarFooter?: ReactNode;
   topbar?: ReactNode;
+  className?: string;
+  canvasClassName?: string;
+  mainClassName?: string;
   children?: ReactNode;
 }
 
@@ -51,7 +54,14 @@ export interface StudentLayoutProps {
  * Unified structural shell for all student workspace features
  * (Internships/Dashboard, Courses, Mentorship, Student Recruitment, Chat).
  */
-export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayoutProps) {
+export function StudentLayout({
+  sidebarFooter,
+  topbar,
+  className,
+  canvasClassName,
+  mainClassName,
+  children,
+}: StudentLayoutProps) {
   const {
     sidebarFooter: HandleSidebarFooter,
     topNavSearch: HandleTopNavSearch,
@@ -64,14 +74,14 @@ export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayout
 
   return (
     <SidebarProvider>
-      <div className={`min-h-screen ${PAGE_BACKGROUND}`}>
-        <div className="flex gap-0 px-4 sm:px-6 lg:gap-[52px] lg:pt-6">
+      <div className={cn('min-h-screen', canvasClassName ?? DEFAULT_CANVAS, className)}>
+        <div className="flex min-h-screen">
           {!hideSidebar && <Sidebar footer={resolvedFooter} />}
-          <div className="flex min-w-0 flex-1 flex-col lg:-mt-6">
+          <div className="flex min-w-0 flex-1 flex-col">
             {topbar ?? (
               <TopNav search={HandleTopNavSearch ? <HandleTopNavSearch /> : undefined} />
             )}
-            <main className="min-w-0 pb-10 pt-6 lg:ps-6">
+            <main className={cn('min-w-0 flex-1 px-4 pb-10 pt-6 sm:px-6 lg:px-8', mainClassName)}>
               <Suspense fallback={<ContentFallback />}>
                 <div key={pathname} className="db-page-enter">
                   {children ?? <Outlet />}

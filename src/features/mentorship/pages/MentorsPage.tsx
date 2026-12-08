@@ -1,214 +1,280 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import backIcon from '@/assets/mentorship/directory-back.svg';
-import trackIcon from '@/assets/mentorship/directory-track.svg';
-import calendarIcon from '@/assets/mentorship/directory-calendar.svg';
-import arrowIcon from '@/assets/mentorship/directory-arrow.svg';
-import mutedArrowIcon from '@/assets/mentorship/directory-arrow-muted.svg';
-import infoIcon from '@/assets/mentorship/directory-info.svg';
 import { useTranslation } from 'react-i18next';
-import { MentorAvatar } from '@/features/mentorship/components/MentorshipParts';
+import {
+  ArrowRight,
+  Calendar,
+  CalendarOff,
+  Check,
+  GraduationCap,
+  Search,
+  Users,
+} from 'lucide-react';
+
 import { ROUTES } from '@/app/routes';
+import { Button, Card, EmptyState, Input } from '@/shared/components/ui';
+import {
+  MentorAvatar,
+  MentorshipPrimaryButton,
+} from '@/features/mentorship/components/MentorshipParts';
 import { useMentorship } from '@/features/mentorship/context/MentorshipContext';
+import { PREVIEW_DIRECTORY_MENTORS } from '@/features/mentorship/data/mentorshipFixtures';
 
 export const MentorsPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { mentors, trackName } = useMentorship();
+  const { mentors, isBackendPreviewMode, trackName } = useMentorship();
+
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const resolvedTrack = trackName ?? 'Frontend Development';
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  // In preview mode, display the exact 6 cards matching Screen 2 ("5 mentors available" + 1 no-slots)
+  const directoryMentors = useMemo(() => {
+    if (!isBackendPreviewMode) return mentors;
+    const directoryIds = new Set(PREVIEW_DIRECTORY_MENTORS.map((m) => m.userId));
+    const filtered = mentors.filter((m) => directoryIds.has(m.id));
+    return filtered.length > 0 ? filtered : mentors;
+  }, [isBackendPreviewMode, mentors]);
+
+  const availableMentorsCount = useMemo(
+    () => directoryMentors.filter((mentor) => mentor.slots.some((slot) => slot.available)).length,
+    [directoryMentors],
+  );
+
+  const filteredMentors = useMemo(() => {
+    return directoryMentors.filter((mentor) => {
+      const hasOpenSlot = mentor.slots.some((slot) => slot.available);
+      if (availableOnly && !hasOpenSlot) return false;
+      if (!normalizedQuery) return true;
+      return (
+        mentor.name.toLowerCase().includes(normalizedQuery) ||
+        mentor.title.toLowerCase().includes(normalizedQuery) ||
+        mentor.company.toLowerCase().includes(normalizedQuery) ||
+        mentor.bio.toLowerCase().includes(normalizedQuery) ||
+        mentor.expertise.some((item) => item.toLowerCase().includes(normalizedQuery))
+      );
+    });
+  }, [availableOnly, directoryMentors, normalizedQuery]);
+
+  const clearFilters = () => {
+    setAvailableOnly(false);
+    setSearchQuery('');
+  };
 
   return (
-    <div className="mentor-directory space-y-6 animate-in fade-in duration-300">
-      {/* Breadcrumb Navigation */}
-      <div>
-        <Link
-          to={ROUTES.mentorship}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#3a0353] hover:text-[#5d198f] transition-colors"
-        >
-          <img src={backIcon} alt="" />
-          <span>Back to Mentorship</span>
-        </Link>
-      </div>
+    <div className="space-y-6 pb-8">
+      {/* Hero Card */}
+      <section className="ms-hero-soft relative overflow-hidden rounded-[20px] border border-[var(--ms-border-tint)] p-6 shadow-[var(--ms-shadow-card)] sm:p-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div className="max-w-lg space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ms-border-tint)] bg-[var(--ms-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--ms-primary)]">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--ms-primary)]" />
+              <span>{t('mentorship.explore.trackChip', { track: resolvedTrack })}</span>
+            </span>
 
-      {/* Header Row */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-[#e7dbe9] pb-[25px]">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl md:text-[40px] font-bold text-[#3b0454] tracking-tight">
-            Mentors
-          </h1>
-          <p className="text-[#4d444f] text-base mt-1 leading-[26px]">
-            Available vetted engineering mentors allocated to your current learning curriculum and sprint milestones.
-          </p>
-        </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ms-ink)] sm:text-[32px]">
+              {t('mentorship.explore.title')}
+            </h1>
 
-        {/* Track Context Badge & Pill (Figma 142:9393) */}
-        {trackName && (
-          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#fbf0fe] self-start lg:self-auto shrink-0 shadow-sm">
-            <div className="size-8 rounded-lg bg-[#f3e8ff] flex items-center justify-center text-[#5d198f] shrink-0">
-              <img src={trackIcon} alt="" />
+            <p className="text-sm text-[var(--ms-ink-body)]">{t('mentorship.explore.subtitle')}</p>
+          </div>
+
+          {/* Decorative Mentor Node Card matching screenshot */}
+          <div
+            aria-hidden="true"
+            className="hidden items-center gap-3 rounded-2xl border border-[var(--ms-border-tint)] bg-[var(--ms-surface)]/90 px-5 py-4 shadow-sm md:flex"
+          >
+            <div className="flex size-12 items-center justify-center rounded-xl bg-[var(--ms-primary)] text-white shadow-sm">
+              <GraduationCap className="size-6" />
             </div>
-            <div>
-              <div className="text-[11px] font-bold text-[#7e44a3] ">
-                YOUR TRACK <span className="text-slate-400">•</span> <bdi>{trackName}</bdi>
-              </div>
-              <div className="text-[11px] text-[#64748b] ">
-                You're viewing mentors for your current track.
+            <div className="space-y-1.5 text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ms-primary)] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                <span className="size-1.5 rounded-full bg-[var(--ms-online-dot)]" />
+                <span>Mentor Node</span>
+              </span>
+              <div className="flex items-center gap-1.5 rounded-lg border border-[var(--ms-border)] bg-[var(--ms-surface-muted)] px-2.5 py-1 text-[10px] font-semibold text-[var(--ms-muted)]">
+                <Users className="size-3" />
+                <span>Mentee</span>
               </div>
             </div>
           </div>
-        )}
+        </div>
+      </section>
+
+      {/* Filter & Search Row */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            aria-pressed={availableOnly}
+            onClick={() => setAvailableOnly((prev) => !prev)}
+            className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ms-primary)] ${
+              availableOnly
+                ? 'border-[var(--ms-primary)] bg-[var(--ms-surface-tint)] text-[var(--ms-primary)]'
+                : 'border-[var(--ms-border)] bg-[var(--ms-surface)] text-[var(--ms-ink-body)] hover:bg-[var(--ms-surface-muted)]'
+            }`}
+          >
+            {availableOnly ? (
+              <Check className="size-3.5" aria-hidden="true" />
+            ) : (
+              <Calendar className="size-3.5 text-[var(--ms-muted)]" aria-hidden="true" />
+            )}
+            <span>{t('mentorship.explore.availableThisWeek')}</span>
+          </button>
+
+          <span className="text-xs font-medium text-[var(--ms-muted)]">
+            {t('mentorship.explore.mentorsCount', {
+              count: availableOnly || normalizedQuery ? filteredMentors.length : availableMentorsCount,
+            })}
+          </span>
+        </div>
+
+        <div className="relative w-full sm:max-w-xs">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-[var(--ms-subtle)]"
+          />
+          <Input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder={t('mentorship.explore.searchPlaceholder')}
+            aria-label={t('mentorship.explore.searchPlaceholder')}
+            className="!h-9 !rounded-xl !border-[var(--ms-border)] !ps-9 !text-xs"
+          />
+        </div>
       </div>
 
-      {mentors.length === 0 && (
-        <div className="rounded-xl bg-white border border-[#f1ecf7] p-8 text-center shadow-sm">
-          <h2 className="text-base font-bold text-[#0f172a]">{t('mentorship.live.noMentorsTitle')}</h2>
-          <p className="mt-1 text-xs text-[#64748b]">{t('mentorship.live.noMentorsBody')}</p>
-        </div>
-      )}
+      {/* Empty States or Mentor Grid */}
+      {mentors.length === 0 ? (
+        <EmptyState
+          icon={<Users className="size-5" />}
+          title={t('mentorship.live.noMentorsTitle')}
+          description={t('mentorship.live.noMentorsBody')}
+        />
+      ) : filteredMentors.length === 0 ? (
+        <EmptyState
+          icon={<Search className="size-5" />}
+          title={t('mentorship.explore.emptyTitle')}
+          description={t('mentorship.explore.emptyBody')}
+          action={
+            <Button variant="outline" size="sm" onClick={clearFilters}>
+              {t('mentorship.explore.clearFilters')}
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filteredMentors.map((mentor) => {
+            const firstAvailable = mentor.slots.find((slot) => slot.available);
+            const isAvailable = Boolean(firstAvailable);
+            const subtitle = [mentor.title, mentor.company].filter(Boolean).join(' • ');
+            const slotLabel =
+              mentor.nextAvailableLabel ??
+              (firstAvailable
+                ? `${firstAvailable.weekday}, ${firstAvailable.shortTime}`
+                : t('mentorship.explore.noSlots'));
 
-      {/* Mentors Grid (Figma 142:9401) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 py-2">
-        {mentors.map((mentor) => {
-          const isAvailable = mentor.slots.length > 0;
-          const firstSlot = mentor.slots[0];
-          const schedule = firstSlot
-            ? `${firstSlot.weekday}, ${firstSlot.time}`
-            : t(mentor.slotsError ? 'mentorship.live.slotsError' : 'mentorship.live.noOpenSlots');
-
-          return (
-            <div
-              key={mentor.id}
-              className="mentor-directory-card bg-[#f7f1f9] rounded-xl p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)] flex flex-col justify-between"
-            >
-              <div>
-                {/* Top Avatar & Badges */}
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div className="relative">
-                    <MentorAvatar name={mentor.name} className="size-20 rounded-xl text-2xl shadow-sm" />
-                    <span
-                      className={`absolute -bottom-1 -right-1 size-4 rounded-full border-2 border-white ${
-                        isAvailable ? 'bg-[#16a34a]' : 'bg-[#817184]'
-                      }`}
-                      title={isAvailable ? 'Online / Available' : 'Offline'}
+            return (
+              <Card
+                key={mentor.id}
+                padded={false}
+                className="mentor-directory-card flex flex-col justify-between rounded-[18px] border-[var(--ms-border)] bg-[var(--ms-surface)] p-5 shadow-[var(--ms-shadow-card)] transition hover:border-[var(--ms-border-tint)]"
+              >
+                <div>
+                  <div className="flex items-start gap-3.5">
+                    <MentorAvatar
+                      name={mentor.name}
+                      avatarUrl={mentor.avatarUrl}
+                      online={isAvailable}
+                      className="size-12 rounded-2xl text-sm"
                     />
+                    <div className="min-w-0 flex-1">
+                      <h2 className="truncate text-base font-bold text-[var(--ms-ink)]">
+                        <bdi>{mentor.name}</bdi>
+                      </h2>
+                      {subtitle && (
+                        <p className="mt-0.5 line-clamp-2 text-xs text-[var(--ms-muted)]">
+                          <bdi>{subtitle}</bdi>
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex flex-col items-end gap-1.5">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
-                        isAvailable
-                          ? 'bg-[#ecfdf5] text-[#047857]'
-                          : 'bg-[#f1f5f9] text-[#64748b]'
-                      }`}
-                    >
-                      <span
-                        className={`size-1.5 rounded-full ${
-                          isAvailable ? 'bg-[#10b981]' : 'bg-[#94a3b8]'
-                        }`}
-                      />
-                      {isAvailable ? 'Available Slots' : 'No available slots'}
+                  {mentor.bio && (
+                    <p className="mt-4 line-clamp-3 text-xs leading-relaxed text-[var(--ms-ink-body)]">
+                      <bdi>{mentor.bio}</bdi>
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-5 space-y-3 border-t border-[var(--ms-border-soft)] pt-4">
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--ms-surface-muted)] px-3.5 py-2.5">
+                    <div className="min-w-0">
+                      {isAvailable ? (
+                        <>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-[var(--ms-subtle)]">
+                            {t('mentorship.explore.nextAvailable')}
+                          </p>
+                          <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs font-semibold text-[var(--ms-ink)]">
+                            <Calendar
+                              className="size-3.5 shrink-0 text-[var(--ms-primary)]"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">{slotLabel}</span>
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ms-ink-body)]">
+                            <CalendarOff
+                              className="size-3.5 shrink-0 text-[var(--ms-muted)]"
+                              aria-hidden="true"
+                            />
+                            <span>{t('mentorship.explore.noSlots')}</span>
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[var(--ms-muted)]">
+                            {t('mentorship.explore.checkAgainLater')}
+                          </p>
+                        </>
+                      )}
+                    </div>
+
+                    <span className="shrink-0 rounded-full border border-[var(--ms-border)] bg-[var(--ms-surface)] px-2.5 py-1 text-[10px] font-semibold text-[var(--ms-muted)]">
+                      {firstAvailable?.duration ??
+                        t('mentorship.common.minutesShort', { count: 45 })}
                     </span>
-
-                    {mentor.trackNames.map((name) => (
-                      <span key={name} className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#f4ecfa] text-[#5d198f] ">
-                        <bdi>{name}</bdi>
-                      </span>
-                    ))}
                   </div>
+
+                  {isAvailable ? (
+                    <MentorshipPrimaryButton
+                      size="sm"
+                      onClick={() =>
+                        navigate(ROUTES.mentorshipMentorProfile.replace(':id', mentor.id))
+                      }
+                      rightIcon={<ArrowRight className="size-3.5 rtl:rotate-180" />}
+                      className="w-full !h-10 !text-xs"
+                    >
+                      {t('mentorship.explore.viewProfileArrow')}
+                    </MentorshipPrimaryButton>
+                  ) : (
+                    <Link
+                      to={ROUTES.mentorshipMentorProfile.replace(':id', mentor.id)}
+                      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] bg-[var(--ms-primary)] text-xs font-semibold text-white opacity-85 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ms-primary)]"
+                    >
+                      <span>{t('mentorship.explore.viewProfileArrow')}</span>
+                      <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+                    </Link>
+                  )}
                 </div>
-
-                {/* Name */}
-                <h2 className="text-[22px] font-semibold tracking-[-0.55px] text-[#1f1a23] leading-snug">
-                  <bdi>{mentor.name}</bdi>
-                </h2>
-
-                {/* Bio / Description */}
-                {mentor.bio && (
-                  <p className="text-sm text-[#4d444f] mt-2 leading-[22px] line-clamp-4">
-                    <bdi>{mentor.bio}</bdi>
-                  </p>
-                )}
-              </div>
-
-              {/* Bottom Schedule & CTA */}
-              <div className="pt-3 mt-6 border-t border-[#e7dbe9]/50 space-y-4">
-                <div className="bg-[#f2eaf5]/60 rounded-lg px-2.5 py-2.5 flex items-center justify-between text-xs text-[#64748b] font-medium">
-                  <div className="flex items-center gap-2">
-                    <img src={calendarIcon} alt="" />
-                    <span>{isAvailable ? 'Next Available:' : 'Schedule:'}</span>
-                  </div>
-                  <strong className="text-[#0f172a] font-semibold">
-                    {schedule}
-                  </strong>
-                </div>
-
-                {isAvailable ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        ROUTES.mentorshipMentorProfile.replace(':id', mentor.id)
-                      )
-                    }
-                    className="w-full py-3 px-4 rounded-lg text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95 transition-opacity group"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(162.62deg, rgba(106, 42, 138, 0.92) 0%, rgba(59, 4, 84, 0.96) 71.43%)',
-                    }}
-                  >
-                    <span>View Profile</span>
-                    <img src={arrowIcon} alt="" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full py-3 px-4 rounded-lg bg-[#f2eaf5] text-[#804a8a] font-semibold text-xs flex items-center justify-center gap-2 cursor-not-allowed"
-                  >
-                    <span>View Profile</span>
-                    <img src={mutedArrowIcon} alt="" />
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Info Notice Banner */}
-      {trackName && (
-        <div className="rounded-xl px-6 py-4 bg-[#fbf0fe] border border-[#e7dbe9] flex items-center gap-3 text-xs text-[#4c0585] ">
-          <div className="size-6 rounded-full bg-[#f3e8ff] flex items-center justify-center text-[#5d198f] shrink-0">
-            <img src={infoIcon} alt="" />
-          </div>
-          <p>
-            <strong className="font-semibold text-[#3b0454] ">
-              You're viewing mentors for <bdi>{trackName}</bdi> only.
-            </strong>{' '}
-            • Mentors are shown based on your current track.
-          </p>
+              </Card>
+            );
+          })}
         </div>
       )}
-
-      {/* Page Footer */}
-      <footer className="pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-        <div>
-          © 2024 EdTech. All rights reserved.
-        </div>
-        <div className="flex items-center gap-6">
-          <button type="button" className="hover:text-[#5d198f] transition-colors">
-            Help Center
-          </button>
-          <button type="button" className="hover:text-[#5d198f] transition-colors">
-            Mentor Directory
-          </button>
-          <button type="button" className="hover:text-[#5d198f] transition-colors">
-            Privacy Policy
-          </button>
-          <button type="button" className="hover:text-[#5d198f] transition-colors">
-            Terms of Service
-          </button>
-        </div>
-      </footer>
     </div>
   );
 };

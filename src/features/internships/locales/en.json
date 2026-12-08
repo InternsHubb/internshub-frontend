@@ -147,11 +147,12 @@
       "sprints": "Sprints",
       "progress": "Progress",
       "chat": "Chat",
+      "notifications": "Notifications",
       "certificate": "Certificate"
     },
     "topNav": {
       "search": "Search",
-      "searchPlaceholder": "Search...",
+      "searchPlaceholder": "Search opportunities, mentors, courses...",
       "darkMode": "Dark",
       "darkModeLabel": "Dark mode",
       "darkModeUnavailable": "Dark mode is not available yet."

@@ -12,6 +12,7 @@ export interface NotificationItem {
 
 type NotificationsMenuProps = {
   buttonClassName: string;
+  badgeClassName?: string;
   icon: ReactNode;
   items?: ReadonlyArray<NotificationItem>;
   unreadCount?: number;
@@ -25,6 +26,7 @@ type NotificationsMenuProps = {
  */
 export function NotificationsMenu({
   buttonClassName,
+  badgeClassName = 'bg-[#ef4444]',
   icon,
   items = [],
   unreadCount = 0,
@@ -72,7 +74,7 @@ export function NotificationsMenu({
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-brand-primary px-1 text-[10px] font-bold leading-none text-white"
+            className={`absolute -end-0.5 -top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full border-2 border-white px-1 text-[10px] font-bold leading-none text-white ${badgeClassName}`}
           >
             {badge}
           </span>
