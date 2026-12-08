@@ -52,6 +52,7 @@ export const ROUTES = {
   mentorship: '/mentorship',
   mentorshipMentors: '/mentorship/mentors',
   mentorshipMentorProfile: '/mentorship/mentors/:id',
+  mentorshipSessions: '/mentorship/sessions',
   mentorshipBookSession: '/mentorship/book/:id',
   mentorshipConfirmBooking: '/mentorship/book/confirm',
   mentorshipBookingSuccess: '/mentorship/book/success',

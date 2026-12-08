@@ -1,36 +1,37 @@
 import type { ComponentType } from 'react';
 import {
+  Activity,
+  Award,
   Bell,
+  BookOpen,
   BriefcaseBusiness,
-  CalendarDays,
   CheckCircle2,
   ClipboardCheck,
-  ClipboardList,
   Clock,
   FileText,
   FolderKanban,
   House,
+  ListChecks,
+  MessageCircle,
+  MessageSquarePlus,
+  MonitorCheck,
   Star,
+  UserCheck,
   UserRound,
   Users,
+  Zap,
+  CalendarDays,
+  ClipboardList,
 } from 'lucide-react';
 
-import certificateIcon from '@/assets/dashboard/sb-certificate.svg';
-import chatIcon from '@/assets/dashboard/sb-chat.svg';
-import coursesIcon from '@/assets/dashboard/sb-courses.svg';
-import dashboardIcon from '@/assets/dashboard/sb-dashboard.svg';
-import internshipIcon from '@/assets/dashboard/sb-internship.svg';
-import mentorshipIcon from '@/assets/dashboard/nav-mentorship.svg';
-import progressIcon from '@/assets/dashboard/sb-progress.svg';
-import recruitmentIcon from '@/assets/dashboard/sb-recruitment.svg';
-import sprintsIcon from '@/assets/dashboard/sb-sprints.svg';
-import squadIcon from '@/assets/dashboard/sb-squad.svg';
 import { ROUTES } from '@/app/routes';
 
-// Items of the shared sidebar (Figma component "Sidebar", "Nav (compact)"), used by the
-// student dashboard, student recruitment flow, and mentorship flow. `to` is omitted for sections
-// that have no screen yet: they render as disabled items. Add a route here when a section is
-// built; every page using the sidebar picks it up.
+export type SidebarIcon =
+  | string
+  | ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+
+// Items of the shared student workspace sidebar across internships, courses,
+// mentorship, chat, and recruitment workflows.
 export type SidebarSubItem = {
   id: string;
   labelKey: string;
@@ -38,20 +39,19 @@ export type SidebarSubItem = {
   to?: string;
   disabled?: boolean;
   end?: boolean;
-  // Count pill shown at the end of the row (Figma "Opportunities 4", "Interview 1", ...).
+  activePrefixes?: ReadonlyArray<string>;
   badge?: string;
 };
 
 export type SidebarNavItem = {
   id: string;
   labelKey: string;
-  icon: string;
+  icon: SidebarIcon;
   to?: string;
-  // Match the path exactly (the Dashboard home would otherwise be active on every page).
   end?: boolean;
-  // Nested menu that expands inside the sidebar (Figma recruitment/mentorship frames, e.g.
-  // "01 - Recruitment Dashboard", 50:47444 or Figma 160:9593). `to` is then the group's root: it is where the
-  // icon-only rail links to, and any path under it opens the group.
+  activePrefixes?: ReadonlyArray<string>;
+  hideActiveHighlight?: boolean;
+  badge?: string;
   children?: ReadonlyArray<SidebarSubItem>;
 };
 
@@ -83,85 +83,107 @@ export const INTERNSHIP_ITEMS: ReadonlyArray<SidebarSubItem> = [
   },
 ];
 
-// Sample counts carried over from the recruitment flow's sidebar (PR #31); there is no
-// notifications API yet.
+// Student recruitment submenu items
 export const RECRUITMENT_ITEMS: ReadonlyArray<SidebarSubItem> = [
   { id: 'recruitment-dashboard', labelKey: 'recruitment.nav.dashboard', icon: House, to: ROUTES.recruitment, end: true },
   { id: 'recruitment-eligibility', labelKey: 'recruitment.nav.eligibility', icon: Star, to: ROUTES.recruitmentEligibility },
-  { id: 'recruitment-profile', labelKey: 'recruitment.nav.talentProfile', icon: UserRound, to: `${ROUTES.recruitment}/profile` },
+  { id: 'recruitment-profile', labelKey: 'recruitment.nav.talentProfile', icon: UserRound, to: ROUTES.recruitmentProfile },
   {
     id: 'recruitment-opportunities',
     labelKey: 'recruitment.nav.opportunities',
     icon: BriefcaseBusiness,
-    to: `${ROUTES.recruitment}/opportunities`,
+    to: ROUTES.recruitmentOpportunities,
     badge: '4',
   },
   { id: 'recruitment-applications', labelKey: 'recruitment.nav.applications', icon: FileText, to: ROUTES.recruitmentApplications },
-  { id: 'recruitment-interview', labelKey: 'recruitment.nav.interview', icon: CalendarDays, to: `${ROUTES.recruitment}/interview`, badge: '1' },
+  { id: 'recruitment-interview', labelKey: 'recruitment.nav.interview', icon: CalendarDays, to: ROUTES.recruitmentInterview, badge: '1' },
   { id: 'recruitment-agreement', labelKey: 'recruitment.nav.agreement', icon: ClipboardList, to: ROUTES.recruitmentAgreements },
   {
     id: 'recruitment-notifications',
     labelKey: 'recruitment.nav.notifications',
     icon: Bell,
-    to: `${ROUTES.recruitment}/notifications`,
+    to: ROUTES.recruitmentNotifications,
     badge: '2',
   },
 ];
 
-// Preserves all navigation items and behaviors from the Figma mentorship sidebar (160:9593),
-// with full route support for the Mentorship Dashboard (/mentorship) and Mentors directory (/mentorship/mentors).
-// Remaining items (Eligibility through Notifications) are disabled and non-interactive.
+// Mentorship expandable submenu matching the Mentorship Flow design:
+// Dashboard, Mentors, Sessions, and Messages (with unread count pill).
 export const MENTORSHIP_ITEMS: ReadonlyArray<SidebarSubItem> = [
-  { id: 'mentorship-dashboard', labelKey: 'mentorship.nav.dashboard', icon: House, to: ROUTES.mentorship, end: true },
-  { id: 'mentorship-mentors', labelKey: 'mentorship.nav.mentors', icon: Users, to: ROUTES.mentorshipMentors },
-  { id: 'mentorship-eligibility', labelKey: 'mentorship.nav.eligibility', icon: Star, disabled: true },
-  { id: 'mentorship-profile', labelKey: 'mentorship.nav.talentProfile', icon: UserRound, disabled: true },
   {
-    id: 'mentorship-opportunities',
-    labelKey: 'mentorship.nav.opportunities',
-    icon: BriefcaseBusiness,
-    disabled: true,
-    badge: '4',
+    id: 'mentorship-dashboard',
+    labelKey: 'mentorship.nav.dashboard',
+    icon: House,
+    to: ROUTES.mentorship,
+    end: true,
   },
-  { id: 'mentorship-applications', labelKey: 'mentorship.nav.applications', icon: FileText, disabled: true },
-  { id: 'mentorship-interview', labelKey: 'mentorship.nav.interview', icon: CalendarDays, disabled: true, badge: '1' },
-  { id: 'mentorship-agreement', labelKey: 'mentorship.nav.agreement', icon: ClipboardList, disabled: true },
   {
-    id: 'mentorship-notifications',
-    labelKey: 'mentorship.nav.notifications',
-    icon: Bell,
-    disabled: true,
-    badge: '2',
+    id: 'mentorship-mentors',
+    labelKey: 'mentorship.nav.mentors',
+    icon: Users,
+    to: ROUTES.mentorshipMentors,
+    activePrefixes: [ROUTES.mentorshipMentors],
+  },
+  {
+    id: 'mentorship-sessions',
+    labelKey: 'mentorship.nav.sessions',
+    icon: MonitorCheck,
+    to: ROUTES.mentorshipSessions,
+    activePrefixes: ['/mentorship/sessions', '/mentorship/book'],
+  },
+  {
+    id: 'mentorship-messages',
+    labelKey: 'mentorship.nav.messages',
+    icon: MessageSquarePlus,
+    to: ROUTES.chat,
+    badge: '4',
   },
 ];
 
 export const SIDEBAR_NAV_ITEMS: ReadonlyArray<SidebarNavItem> = [
-  { id: 'dashboard', labelKey: 'dashboard.sidebar.dashboard', icon: dashboardIcon, to: ROUTES.dashboard, end: true },
   {
     id: 'internship',
     labelKey: 'dashboard.sidebar.internship',
-    icon: internshipIcon,
+    icon: ListChecks,
     to: ROUTES.dashboardInternship,
     children: INTERNSHIP_ITEMS,
   },
-  { id: 'squad', labelKey: 'dashboard.sidebar.mySquad', icon: squadIcon },
-  { id: 'courses', labelKey: 'dashboard.sidebar.courses', icon: coursesIcon, to: ROUTES.dashboardCourses },
+  { id: 'squad', labelKey: 'dashboard.sidebar.mySquad', icon: Users },
   {
-    id: 'mentorship',
-    labelKey: 'dashboard.sidebar.mentorship',
-    icon: mentorshipIcon,
-    to: ROUTES.mentorship,
-    children: MENTORSHIP_ITEMS,
+    id: 'courses',
+    labelKey: 'dashboard.sidebar.courses',
+    icon: BookOpen,
+    to: ROUTES.dashboardCourses,
   },
   {
     id: 'recruitment',
     labelKey: 'dashboard.sidebar.recruitment',
-    icon: recruitmentIcon,
+    icon: BriefcaseBusiness,
     to: ROUTES.recruitment,
     children: RECRUITMENT_ITEMS,
   },
-  { id: 'sprints', labelKey: 'dashboard.sidebar.sprints', icon: sprintsIcon },
-  { id: 'progress', labelKey: 'dashboard.sidebar.progress', icon: progressIcon },
-  { id: 'chat', labelKey: 'dashboard.sidebar.chat', icon: chatIcon, to: ROUTES.chat },
-  { id: 'certificate', labelKey: 'dashboard.sidebar.certificate', icon: certificateIcon },
+  {
+    id: 'mentorship',
+    labelKey: 'dashboard.sidebar.mentorship',
+    icon: UserCheck,
+    to: ROUTES.mentorship,
+    activePrefixes: [ROUTES.mentorship, ROUTES.chat],
+    children: MENTORSHIP_ITEMS,
+  },
+  { id: 'sprints', labelKey: 'dashboard.sidebar.sprints', icon: Zap },
+  { id: 'progress', labelKey: 'dashboard.sidebar.progress', icon: Activity },
+  {
+    id: 'chat',
+    labelKey: 'dashboard.sidebar.chat',
+    icon: MessageCircle,
+    to: ROUTES.chat,
+    hideActiveHighlight: true,
+  },
+  {
+    id: 'notifications',
+    labelKey: 'dashboard.sidebar.notifications',
+    icon: Bell,
+    badge: '2',
+  },
+  { id: 'certificate', labelKey: 'dashboard.sidebar.certificate', icon: Award },
 ];

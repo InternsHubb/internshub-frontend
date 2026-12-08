@@ -147,11 +147,12 @@
       "sprints": "دورات العمل",
       "progress": "التقدم",
       "chat": "المحادثات",
+      "notifications": "الإشعارات",
       "certificate": "الشهادة"
     },
     "topNav": {
       "search": "بحث",
-      "searchPlaceholder": "ابحث...",
+      "searchPlaceholder": "ابحث عن فرص أو مرشدين أو دورات...",
       "darkMode": "داكن",
       "darkModeLabel": "الوضع الداكن",
       "darkModeUnavailable": "الوضع الداكن غير متاح بعد."

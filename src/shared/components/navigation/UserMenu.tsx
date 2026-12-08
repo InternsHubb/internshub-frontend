@@ -4,26 +4,22 @@ import { useNavigate } from 'react-router-dom';
 import { LogOut, UserRound } from 'lucide-react';
 
 import { ROUTES } from '@/app/routes';
-import { useAuth } from '@/shared/auth';
-import { identityOf } from '@/shared/auth';
-
-// Signed-in user's avatar (initials) and name in the dashboard, mentorship and recruitment top
-// bars. It opens a small menu with the name, email and "Sign out". While /api/me loads it shows
-// a placeholder; if /api/me fails it shows a neutral "Your account" (never a sample person).
+import { identityOf, useAuth } from '@/shared/auth';
+import { isDevAuthBypassEnabled } from '@/shared/routing';
 
 type NameBreakpoint = 'sm' | 'lg';
 
-// Literal classes per breakpoint so Tailwind generates them.
 const NAME_VISIBLE: Record<NameBreakpoint, string> = { sm: 'hidden sm:flex', lg: 'hidden lg:flex' };
 
 type UserMenuProps = {
-  // Size and shape of the avatar circle; each top bar keeps its Figma size.
   avatarClassName?: string;
-  // From which breakpoint the name is shown next to the avatar.
   showNameFrom?: NameBreakpoint;
 };
 
-export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: UserMenuProps) {
+/**
+ * Shared account trigger and popover menu rendered in the workspace top bar.
+ */
+export function UserMenu({ avatarClassName = 'size-10 text-xs', showNameFrom = 'sm' }: UserMenuProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { status, user, signOut } = useAuth();
@@ -31,6 +27,7 @@ export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: U
   const container = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menuId = useId();
+  const isPreviewBypass = isDevAuthBypassEnabled();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -50,11 +47,21 @@ export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: U
     };
   }, [isOpen]);
 
-  if (status === 'anonymous') return null;
+  if (status === 'anonymous' && !isPreviewBypass) return null;
 
   const isLoading = status === 'loading';
-  const identity = identityOf(user);
+  const identity =
+    identityOf(user) ??
+    (status === 'anonymous' && isPreviewBypass
+      ? {
+          primary: 'Enjy',
+          secondary: 'Local preview mode',
+          initials: 'MA',
+        }
+      : null);
+
   const primary = identity?.primary ?? (isLoading ? t('account.loading') : t('account.fallbackName'));
+  const firstName = primary.split(/\s+/)[0] || primary;
 
   const handleSignOut = () => {
     setIsOpen(false);
@@ -65,9 +72,9 @@ export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: U
   const avatar = (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#925DA8_0%,#C592FB_100%)] text-base font-bold leading-4 text-white ${avatarClassName} ${isLoading ? 'animate-pulse opacity-60' : ''}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-[#153c96] font-bold leading-none text-white ${avatarClassName} ${isLoading ? 'animate-pulse opacity-60' : ''}`}
     >
-      {identity ? identity.initials : !isLoading && <UserRound className="size-5" />}
+      {identity ? identity.initials : !isLoading && <UserRound className="size-4" />}
     </span>
   );
 
@@ -81,21 +88,23 @@ export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: U
         aria-controls={menuId}
         aria-label={t('account.menuLabel', { name: primary })}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex min-w-0 items-center gap-3 rounded-full text-start outline-none focus-visible:ring-2 focus-visible:ring-[#5a198f] focus-visible:ring-offset-2"
+        className="flex min-w-0 items-center gap-2.5 rounded-full text-start outline-none focus-visible:ring-2 focus-visible:ring-[#173d94] focus-visible:ring-offset-2"
       >
         {avatar}
-        <span className={`${NAME_VISIBLE[showNameFrom]} min-w-0 max-w-[220px] flex-col gap-0.5`}>
+        <span className={`${NAME_VISIBLE[showNameFrom]} min-w-0 max-w-[160px] flex-col`}>
           {isLoading && !identity ? (
             <>
-              <span className="h-3.5 w-28 animate-pulse rounded bg-[#e9dcf8]" />
-              <span className="h-3 w-36 animate-pulse rounded bg-[#f1ecf7]" />
+              <span className="h-3 w-14 animate-pulse rounded bg-[#dbe3f3]" />
+              <span className="mt-1 h-3.5 w-20 animate-pulse rounded bg-[#e8eef8]" />
             </>
           ) : (
             <>
-              <span className="truncate text-sm font-semibold leading-5 text-[#111827]"><bdi>{primary}</bdi></span>
-              {identity?.secondary && (
-                <span className="truncate text-xs leading-4 text-[#334155]"><bdi>{identity.secondary}</bdi></span>
-              )}
+              <span className="text-[11px] font-medium leading-3.5 text-[#64748b]">
+                {t('account.welcome', 'Welcome,')}
+              </span>
+              <span className="truncate text-[13px] font-bold leading-4 text-[#0f172a]">
+                <bdi>{firstName}</bdi>
+              </span>
             </>
           )}
         </span>
@@ -104,15 +113,15 @@ export function UserMenu({ avatarClassName = 'size-12', showNameFrom = 'lg' }: U
       {isOpen && (
         <div
           id={menuId}
-          className="absolute end-0 top-full z-50 mt-2 w-[min(260px,calc(100vw-2rem))] rounded-2xl border border-[#f1ecf7] bg-white p-2 shadow-[0_12px_32px_-12px_rgba(59,4,84,0.35)]"
+          className="absolute end-0 top-full z-50 mt-2 w-[min(260px,calc(100vw-2rem))] rounded-2xl border border-[#dce4f2] bg-white p-2 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.22)]"
         >
           <div className="px-3 py-2.5">
-            <p className="truncate text-sm font-semibold text-[#111827]"><bdi>{primary}</bdi></p>
+            <p className="truncate text-sm font-semibold text-[#0f172a]"><bdi>{primary}</bdi></p>
             {identity?.secondary && (
               <p className="mt-0.5 truncate text-xs text-[#64748b]"><bdi>{identity.secondary}</bdi></p>
             )}
           </div>
-          <div className="my-1 h-px bg-[#f1ecf7]" />
+          <div className="my-1 h-px bg-[#e7edf8]" />
           <button
             type="button"
             onClick={handleSignOut}

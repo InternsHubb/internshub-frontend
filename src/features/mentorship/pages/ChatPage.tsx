@@ -1,381 +1,462 @@
-import { useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar,
   Check,
   CheckCheck,
-  Edit3,
-  ExternalLink,
   MessageSquare,
   MoreVertical,
   Paperclip,
+  Plus,
   Search,
   Send,
   ShieldCheck,
 } from 'lucide-react';
+
+import { ROUTES } from '@/app/routes';
+import { Badge, Card, EmptyState, Input } from '@/shared/components/ui';
+import {
+  MentorAvatar,
+  MentorshipPrimaryButton,
+} from '@/features/mentorship/components/MentorshipParts';
 import { MOCK_CONVERSATIONS, type Conversation, type Message } from '@/features/mentorship/data/chatData';
+import '@/features/mentorship/styles/mentorship.css';
 
 export default function ChatPage() {
+  const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+
   const [conversations, setConversations] = useState<Conversation[]>(MOCK_CONVERSATIONS);
-  const [activeConversationId, setActiveConversationId] = useState<string>('alex-rivera');
+  const [activeConversationId, setActiveConversationId] = useState<string>(
+    MOCK_CONVERSATIONS[0]?.id ?? '',
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [inputText, setInputText] = useState('');
+  const [isSending, setIsSending] = useState(false);
+
+  const filteredConversations = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return conversations;
+    return conversations.filter(
+      (c) =>
+        c.mentorName.toLowerCase().includes(query) ||
+        c.mentorRole.toLowerCase().includes(query) ||
+        c.tags.some((tag) => tag.toLowerCase().includes(query)),
+    );
+  }, [conversations, searchQuery]);
 
   const activeConversation =
-    conversations.find((c) => c.id === activeConversationId) || conversations[0];
+    conversations.find((c) => c.id === activeConversationId) ?? filteredConversations[0] ?? null;
 
-  const filteredConversations = conversations.filter((c) =>
-    c.mentorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.mentorRole.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const activeTrack = activeConversation?.mentorTrack ?? 'Frontend Development';
 
-  function handleSendMessage(e: React.FormEvent) {
+  function handleSendMessage(e: FormEvent) {
     e.preventDefault();
-    if (!inputText.trim()) return;
+    if (!activeConversation || !inputText.trim() || isSending) return;
 
+    setIsSending(true);
+    const trimmed = inputText.trim();
     const newMessage: Message = {
       id: String(Date.now()),
       sender: 'student',
-      text: inputText.trim(),
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: trimmed,
+      time: new Intl.DateTimeFormat(i18n.language, {
+        hour: 'numeric',
+        minute: '2-digit',
+      }).format(new Date()),
       read: false,
     };
 
     setConversations((prev) =>
       prev.map((c) => {
-        if (c.id === activeConversationId) {
-          return {
-            ...c,
-            lastMessage: newMessage.text,
-            lastMessageTime: 'Just now',
-            messages: [...c.messages, newMessage],
-          };
-        }
-        return c;
-      })
+        if (c.id !== activeConversation.id) return c;
+        return {
+          ...c,
+          lastMessage: trimmed,
+          lastMessageTime: t('mentorship.chat.todayDivider'),
+          unreadCount: 0,
+          messages: [...c.messages, newMessage],
+        };
+      }),
     );
 
     setInputText('');
+    setIsSending(false);
   }
 
   return (
-    <div className="w-full space-y-4 text-slate-800">
-      
-      {/* 1. Header: Messages Title & Subtitle */}
-      <div className="flex items-center gap-3 pt-1">
-        <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2D0643] to-[#591077] text-white shadow-md">
-          <MessageSquare size={22} className="text-white" />
+    <div className="mentorship-app w-full space-y-5 pb-6 text-[var(--ms-ink)]">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <div className="flex items-center gap-3.5">
+          <div className="flex size-11 items-center justify-center rounded-2xl bg-[var(--ms-primary)] text-white shadow-[var(--ms-shadow-card)]">
+            <MessageSquare className="size-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ms-ink)]">
+              {t('mentorship.chat.title')}
+            </h1>
+            <p className="text-xs text-[var(--ms-muted)]">{t('mentorship.chat.subtitle')}</p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 leading-tight">
-            Messages
-          </h1>
-          <p className="text-xs font-normal text-slate-400 mt-0.5">
-            Stay connected with your mentors.
-          </p>
-        </div>
+
+        <Badge tone="brand">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--ms-primary)]" />
+          <span>{t('mentorship.chat.activeTrack', { track: activeTrack })}</span>
+        </Badge>
       </div>
 
-      {/* 2. Main 3-Column Layout */}
-      <div className="flex h-[calc(100vh-185px)] min-h-[620px] w-full gap-4">
-        
-        {/* ================= COLUMN 1: CONVERSATIONS LIST ================= */}
-        <section className="flex w-[310px] shrink-0 flex-col overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-          {/* Header */}
-          <div className="flex items-center justify-between p-4 pb-3">
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900">Conversations</h2>
-              <span className="flex size-5 items-center justify-center rounded-full bg-purple-50 text-[11px] font-bold text-[#551072]">
-                {conversations.length}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              className="flex size-8 items-center justify-center rounded-xl bg-[#2D0643] text-white shadow-sm transition hover:bg-[#430963]"
-              title="New Conversation"
-            >
-              <Edit3 size={15} />
-            </button>
-          </div>
-
-          {/* Search Input */}
-          <div className="px-4 pb-3">
-            <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search conversations..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-100 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-purple-300 focus:bg-white"
-              />
-            </div>
-          </div>
-
-          {/* Conversations Items */}
-          <div className="flex-1 overflow-y-auto px-2 space-y-1">
-            {filteredConversations.map((conv) => {
-              const isSelected = conv.id === activeConversationId;
-
-              return (
-                <div
-                  key={conv.id}
-                  onClick={() => setActiveConversationId(conv.id)}
-                  className={`group relative flex cursor-pointer items-start gap-3 rounded-2xl p-3 transition-all ${
-                    isSelected
-                      ? 'bg-[#FAF6FD] shadow-xs'
-                      : 'hover:bg-slate-50/80'
-                  }`}
-                >
-                  {/* Left Indicator for active item */}
-                  {isSelected && (
-                    <span className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-[#7C3AED]" />
-                  )}
-
-                  {/* Avatar with Online Dot */}
-                  <div className="relative shrink-0">
-                    <img
-                      src={conv.avatarUrl}
-                      alt={conv.mentorName}
-                      className="size-10 rounded-full object-cover ring-2 ring-white"
-                    />
-                    {conv.isOnline && (
-                      <span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-[#22C55E] ring-2 ring-white" />
-                    )}
-                  </div>
-
-                  {/* Details */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="truncate text-xs font-bold text-slate-900 leading-tight">
-                        {conv.mentorName}
-                      </h3>
-                      <span className="text-[10px] font-medium text-slate-400 shrink-0">
-                        {conv.lastMessageTime}
-                      </span>
-                    </div>
-
-                    <p className="mt-1 line-clamp-1 text-[11px] font-normal text-slate-500 leading-tight">
-                      "{conv.lastMessage}"
-                    </p>
-
-                    {/* Tags */}
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {conv.tags.map((tag, idx) => (
-                        <span
-                          key={tag}
-                          className={`rounded-md px-2 py-0.5 text-[9.5px] font-semibold leading-none ${
-                            idx === 0
-                              ? 'bg-purple-100/60 text-[#6B21A8]'
-                              : 'bg-slate-100 text-slate-500'
-                          }`}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Footer Note */}
-          <div className="mt-auto flex items-center justify-between border-t border-slate-100 px-4 py-3 text-[10.5px] text-slate-400">
-            <span>Direct Student → Mentor messaging</span>
-            <ShieldCheck size={14} className="text-purple-600/70" />
-          </div>
-        </section>
-
-        {/* ================= COLUMN 2: ACTIVE CHAT CONVERSATION ================= */}
-        <section className="flex flex-1 flex-col overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-          {/* Chat Header */}
-          <div className="flex items-center justify-between border-b border-slate-100 p-4">
-            <div className="flex items-center gap-3">
-              <img
-                src={activeConversation.avatarUrl}
-                alt={activeConversation.mentorName}
-                className="size-9 rounded-full object-cover ring-2 ring-purple-100"
-              />
-              <div>
-                <h2 className="text-sm font-bold leading-tight text-slate-900">
-                  {activeConversation.mentorName}
+      {/* 3-Column Chat Workspace */}
+      {conversations.length === 0 ? (
+        <EmptyState
+          icon={<MessageSquare className="size-5" />}
+          title={t('mentorship.chat.noConversationsTitle')}
+          description={t('mentorship.chat.noConversationsBody')}
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:min-h-[620px] lg:grid-cols-12">
+          {/* Column 1: Conversations List */}
+          <Card
+            padded={false}
+            className="flex flex-col overflow-hidden rounded-[20px] border-[var(--ms-border)] bg-[var(--ms-surface)] shadow-[var(--ms-shadow-card)] lg:col-span-4 xl:col-span-3"
+          >
+            <div className="flex items-center justify-between px-4 pb-3 pt-4">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold text-[var(--ms-ink)]">
+                  {t('mentorship.chat.conversationsTitle')}
                 </h2>
-                <p className="text-[11px] font-normal leading-tight text-slate-400 mt-0.5">
-                  {activeConversation.mentorRole}
-                </p>
+                <span className="flex size-5 items-center justify-center rounded-full bg-[var(--ms-surface-tint)] text-[11px] font-bold text-[var(--ms-primary)]">
+                  {conversations.length}
+                </span>
+              </div>
+
+              <Link
+                to={ROUTES.mentorshipMentors}
+                aria-label={t('mentorship.chat.newConversation')}
+                className="flex size-8 items-center justify-center rounded-xl border border-[var(--ms-border)] bg-[var(--ms-surface-muted)] text-[var(--ms-ink)] transition hover:border-[var(--ms-border-tint)] hover:bg-[var(--ms-surface-tint)] hover:text-[var(--ms-primary)]"
+              >
+                <Plus className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="px-4 pb-3">
+              <div className="relative">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--ms-subtle)]"
+                />
+                <Input
+                  type="search"
+                  placeholder={t('mentorship.chat.searchPlaceholder')}
+                  aria-label={t('mentorship.chat.searchPlaceholder')}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="!h-9 !rounded-xl !border-[var(--ms-border-soft)] !bg-[var(--ms-surface-muted)] !ps-8 !text-xs"
+                />
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              {/* Session Button/Badge */}
-              <button
-                type="button"
-                className="flex items-center gap-1.5 rounded-xl border border-purple-100 bg-[#F5EEFB] px-3 py-1.5 text-xs font-semibold text-[#7C3AED] transition hover:bg-[#EDE1F7]"
-              >
-                <Calendar size={13} strokeWidth={2} />
-                <span>Session Wed • 4:30 PM</span>
-              </button>
+            <div className="flex-1 space-y-1 overflow-y-auto px-2 pb-2">
+              {filteredConversations.length === 0 ? (
+                <div className="px-3 py-8 text-center text-xs text-[var(--ms-muted)]">
+                  {t('mentorship.chat.noConversationsTitle')}
+                </div>
+              ) : (
+                filteredConversations.map((conv) => {
+                  const isSelected = conv.id === activeConversation?.id;
+                  return (
+                    <button
+                      key={conv.id}
+                      type="button"
+                      onClick={() => setActiveConversationId(conv.id)}
+                      className={`group relative flex w-full items-start gap-3 rounded-2xl p-3 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ms-primary)] ${
+                        isSelected
+                          ? 'border-s-4 border-s-[var(--ms-primary)] bg-[var(--ms-surface-tint)]'
+                          : 'hover:bg-[var(--ms-surface-muted)]'
+                      }`}
+                    >
+                      <MentorAvatar
+                        name={conv.mentorName}
+                        avatarUrl={conv.avatarUrl}
+                        online={conv.isOnline}
+                        className="size-10 rounded-full text-xs"
+                      />
 
-              <button
-                type="button"
-                className="p-1 text-slate-400 transition hover:text-slate-600"
-              >
-                <MoreVertical size={16} />
-              </button>
-            </div>
-          </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="truncate text-xs font-bold text-[var(--ms-ink)]">
+                            <bdi>{conv.mentorName}</bdi>
+                          </h3>
+                          <span className="shrink-0 text-[10px] font-medium text-[var(--ms-subtle)]">
+                            {conv.lastMessageTime}
+                          </span>
+                        </div>
 
-          {/* Messages Feed */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-4">
-            {/* Date Separator */}
-            <div className="flex justify-center">
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-[10.5px] font-semibold text-slate-400 shadow-2xs">
-                Today • Oct 23
-              </span>
-            </div>
+                        {conv.tags[0] && (
+                          <span className="mt-1 inline-block rounded-md bg-[var(--ms-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ms-primary)]">
+                            {conv.tags[0]}
+                          </span>
+                        )}
 
-            {/* Render Messages */}
-            {activeConversation.messages.map((msg) => {
-              const isMentor = msg.sender === 'mentor';
-
-              if (isMentor) {
-                return (
-                  <div key={msg.id} className="flex items-start gap-2.5">
-                    <img
-                      src={activeConversation.avatarUrl}
-                      alt={activeConversation.mentorName}
-                      className="size-7 rounded-full object-cover shrink-0 mt-0.5"
-                    />
-                    <div className="max-w-[70%]">
-                      <div className="rounded-2xl rounded-tl-xs border border-slate-100 bg-white p-3.5 text-xs font-normal leading-relaxed text-slate-700 shadow-sm">
-                        {msg.text}
+                        <p className="mt-1 line-clamp-2 text-[11px] text-[var(--ms-muted)]">
+                          <bdi>{conv.lastMessage}</bdi>
+                        </p>
                       </div>
-                      <span className="mt-1 block text-[10px] text-slate-400 px-1">
-                        {msg.time}
-                      </span>
+
+                      {Boolean(conv.unreadCount) && (
+                        <span
+                          aria-hidden="true"
+                          className="mt-1 size-2 shrink-0 rounded-full bg-[var(--ms-primary)]"
+                        />
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="mt-auto flex items-center gap-2 border-t border-[var(--ms-border-soft)] px-4 py-3 text-[11px] text-[var(--ms-muted)]">
+              <ShieldCheck
+                className="size-3.5 shrink-0 text-[var(--ms-primary)]"
+                aria-hidden="true"
+              />
+              <span className="truncate">{t('mentorship.chat.privacyNote')}</span>
+            </div>
+          </Card>
+
+          {/* Column 2: Active Message Thread */}
+          <Card
+            padded={false}
+            className="flex min-h-[520px] flex-col overflow-hidden rounded-[20px] border-[var(--ms-border)] bg-[var(--ms-surface)] shadow-[var(--ms-shadow-card)] lg:col-span-8 xl:col-span-6"
+          >
+            {activeConversation ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ms-border-soft)] p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <MentorAvatar
+                      name={activeConversation.mentorName}
+                      avatarUrl={activeConversation.avatarUrl}
+                      online={activeConversation.isOnline}
+                      className="size-9 rounded-full text-xs"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h2 className="truncate text-sm font-bold text-[var(--ms-ink)]">
+                          <bdi>{activeConversation.mentorName}</bdi>
+                        </h2>
+                        <Badge tone="brand">{activeConversation.mentorTrack}</Badge>
+                      </div>
+                      <p className="truncate text-[11px] text-[var(--ms-muted)]">
+                        <bdi>{activeConversation.mentorRole}</bdi>
+                      </p>
                     </div>
                   </div>
-                );
-              }
 
-              // Student message (Right aligned, dark purple)
-              return (
-                <div key={msg.id} className="flex flex-col items-end">
-                  <div className="max-w-[70%]">
-                    <div className="rounded-2xl rounded-tr-xs bg-[#2D0643] p-3.5 text-xs font-normal leading-relaxed text-white shadow-md">
-                      {msg.text}
-                    </div>
-                    <div className="mt-1 flex items-center justify-end gap-1 px-1 text-[10px] text-slate-400">
-                      <span>{msg.time}</span>
-                      {msg.read ? (
-                        <CheckCheck size={12} className="text-purple-600" />
-                      ) : (
-                        <Check size={12} className="text-slate-400" />
-                      )}
-                    </div>
+                  <div className="flex items-center gap-2">
+                    {activeConversation.sessionChipLabel && (
+                      <Link
+                        to={ROUTES.mentorshipSessionDetails.replace(
+                          ':id',
+                          activeConversation.sessionId ?? 'session-tariq-1',
+                        )}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ms-border-tint)] bg-[var(--ms-surface-tint)] px-3 py-1.5 text-[11px] font-semibold text-[var(--ms-primary)] transition hover:bg-[var(--ms-surface-tint-hover)]"
+                      >
+                        <Calendar className="size-3.5" aria-hidden="true" />
+                        <span>{activeConversation.sessionChipLabel}</span>
+                      </Link>
+                    )}
+
+                    <button
+                      type="button"
+                      aria-label={t('mentorship.chat.moreOptions')}
+                      className="rounded-lg p-1.5 text-[var(--ms-muted)] transition hover:bg-[var(--ms-surface-muted)] hover:text-[var(--ms-ink)]"
+                    >
+                      <MoreVertical className="size-4" aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
-              );
-            })}
-          </div>
 
-          {/* Chat Input Bar */}
-          <div className="p-4 pt-2">
-            <form
-              onSubmit={handleSendMessage}
-              className="flex items-center gap-2 rounded-full border border-slate-200/90 bg-white p-1.5 pl-4 shadow-sm focus-within:border-purple-300"
+                {/* Messages Feed */}
+                <div className="flex-1 space-y-4 overflow-y-auto bg-[var(--ms-surface-muted)]/60 p-5">
+                  <div className="flex justify-center">
+                    <span className="rounded-full border border-[var(--ms-border-soft)] bg-[var(--ms-surface)] px-3 py-1 text-[10px] font-semibold text-[var(--ms-muted)]">
+                      {t('mentorship.chat.todayDivider')}
+                    </span>
+                  </div>
+
+                  {activeConversation.messages.length === 0 ? (
+                    <EmptyState
+                      title={t('mentorship.chat.emptyThreadTitle')}
+                      description={t('mentorship.chat.emptyThreadBody')}
+                    />
+                  ) : (
+                    activeConversation.messages.map((msg) => {
+                      const isMentor = msg.sender === 'mentor';
+                      if (isMentor) {
+                        return (
+                          <div key={msg.id} className="flex items-start gap-2.5">
+                            <MentorAvatar
+                              name={activeConversation.mentorName}
+                              avatarUrl={activeConversation.avatarUrl}
+                              className="mt-0.5 size-7 rounded-full text-[10px]"
+                            />
+                            <div className="max-w-[75%]">
+                              <div className="rounded-2xl rounded-ss-xs border border-[var(--ms-border-soft)] bg-[var(--ms-surface)] px-4 py-3 text-xs leading-relaxed text-[var(--ms-ink-body)] shadow-2xs">
+                                <bdi>{msg.text}</bdi>
+                              </div>
+                              <span className="mt-1 block px-1 text-[10px] text-[var(--ms-subtle)]">
+                                {msg.time}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div key={msg.id} className="flex flex-col items-end">
+                          <div className="max-w-[75%]">
+                            <div className="rounded-2xl rounded-se-xs border border-[var(--ms-border-tint)] bg-[var(--ms-surface-tint)] px-4 py-3 text-xs leading-relaxed text-[var(--ms-ink)] shadow-2xs">
+                              <bdi>{msg.text}</bdi>
+                            </div>
+                            <div className="mt-1 flex items-center justify-end gap-1 px-1 text-[10px] text-[var(--ms-subtle)]">
+                              <span>{msg.time}</span>
+                              {msg.read ? (
+                                <CheckCheck
+                                  className="size-3 text-[var(--ms-primary)]"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Check className="size-3" aria-hidden="true" />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Composer */}
+                <div className="border-t border-[var(--ms-border-soft)] bg-[var(--ms-surface)] p-4">
+                  <form
+                    onSubmit={handleSendMessage}
+                    className="flex items-center gap-2 rounded-full border border-[var(--ms-border)] bg-[var(--ms-surface)] p-1.5 ps-3.5 shadow-2xs focus-within:border-[var(--ms-primary)]"
+                  >
+                    <button
+                      type="button"
+                      aria-label={t('mentorship.chat.attachFile')}
+                      className="rounded-full p-1.5 text-[var(--ms-muted)] transition hover:bg-[var(--ms-surface-muted)] hover:text-[var(--ms-primary)]"
+                    >
+                      <Paperclip className="size-4" aria-hidden="true" />
+                    </button>
+
+                    <input
+                      type="text"
+                      value={inputText}
+                      onChange={(e) => setInputText(e.target.value)}
+                      placeholder={t('mentorship.chat.composerPlaceholder')}
+                      aria-label={t('mentorship.chat.composerPlaceholder')}
+                      className="min-w-0 flex-1 bg-transparent text-xs text-[var(--ms-ink)] placeholder:text-[var(--ms-subtle)] outline-none"
+                    />
+
+                    <MentorshipPrimaryButton
+                      type="submit"
+                      size="sm"
+                      isLoading={isSending}
+                      disabled={!inputText.trim() || isSending}
+                      aria-label={t('mentorship.chat.send')}
+                      className="!h-8 !rounded-full !px-4 !text-xs"
+                    >
+                      <Send className="size-3.5 rtl:-scale-x-100" aria-hidden="true" />
+                    </MentorshipPrimaryButton>
+                  </form>
+                </div>
+              </>
+            ) : null}
+          </Card>
+
+          {/* Column 3: Mentor Profile & Upcoming Session Rail */}
+          {activeConversation && (
+            <Card
+              padded={false}
+              className="flex flex-col items-center rounded-[20px] border-[var(--ms-border)] bg-[var(--ms-surface)] p-5 shadow-[var(--ms-shadow-card)] lg:col-span-12 xl:col-span-3"
             >
-              <button
-                type="button"
-                className="text-slate-400 transition hover:text-slate-600"
-                title="Attach file"
-              >
-                <Paperclip size={17} />
-              </button>
+              <div className="mt-2">
+                <MentorAvatar
+                  name={activeConversation.mentorName}
+                  avatarUrl={activeConversation.avatarUrl}
+                  online={activeConversation.isOnline}
+                  verified
+                  className="size-20 rounded-2xl text-xl shadow-sm"
+                />
+              </div>
 
-              <input
-                type="text"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                placeholder="Type a message..."
-                className="flex-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-none"
-              />
+              <h3 className="mt-3 text-center text-sm font-extrabold text-[var(--ms-ink)]">
+                <bdi>{activeConversation.mentorName}</bdi>
+              </h3>
+              <p className="mt-0.5 text-center text-xs text-[var(--ms-muted)]">
+                <bdi>{activeConversation.mentorRole}</bdi>
+              </p>
 
-              <button
-                type="submit"
-                className="flex items-center gap-1.5 rounded-full bg-[#2D0643] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#430963]"
-              >
-                <span>Send</span>
-                <Send size={13} strokeWidth={2.2} />
-              </button>
-            </form>
-          </div>
-        </section>
+              <Badge tone="brand" className="mt-2.5">
+                {activeConversation.mentorTrack}
+              </Badge>
 
-        {/* ================= COLUMN 3: MENTOR PROFILE & SESSION SIDEBAR ================= */}
-        <section className="flex w-[275px] shrink-0 flex-col items-center overflow-y-auto rounded-[24px] border border-slate-100 bg-white p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-          {/* Avatar with Online Ring */}
-          <div className="relative mt-2">
-            <img
-              src={activeConversation.avatarUrl}
-              alt={activeConversation.mentorName}
-              className="size-20 rounded-full object-cover ring-4 ring-purple-50 shadow-sm"
-            />
-            {activeConversation.isOnline && (
-              <span className="absolute bottom-1 right-1 size-3.5 rounded-full bg-[#22C55E] ring-2 ring-white" />
-            )}
-          </div>
+              <div className="mt-6 w-full space-y-3 rounded-2xl border border-[var(--ms-border-soft)] bg-[var(--ms-surface-muted)] p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ms-subtle)]">
+                    {t('mentorship.chat.upcomingSessionLabel')}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="size-2 rounded-full bg-[var(--ms-primary)]"
+                  />
+                </div>
 
-          {/* Name & Title */}
-          <h3 className="mt-3 text-sm font-bold text-slate-900 leading-tight">
-            {activeConversation.mentorName}
-          </h3>
-          <p className="mt-0.5 text-center text-xs font-normal text-slate-400">
-            {activeConversation.mentorRole}
-          </p>
+                <div className="flex items-start gap-2.5">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--ms-primary)] text-white">
+                    <Calendar className="size-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[var(--ms-ink)]">
+                      {activeConversation.upcomingSession?.date ?? 'Wednesday, Oct 25'}
+                    </p>
+                    <p className="text-[11px] text-[var(--ms-muted)]">
+                      {activeConversation.upcomingSession?.time ?? '4:30 PM – 5:15 PM'}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-[var(--ms-subtle)]">
+                      {activeConversation.upcomingSession?.subtitle ?? '45 min 1:1 Video Review'}
+                    </p>
+                  </div>
+                </div>
 
-          {/* Track Tag */}
-          <span className="mt-2.5 rounded-lg bg-[#F5EEFB] px-3 py-1 text-[11px] font-semibold text-[#7C3AED]">
-            {activeConversation.mentorTrack}
-          </span>
+                <MentorshipPrimaryButton
+                  size="sm"
+                  onClick={() =>
+                    navigate(
+                      ROUTES.mentorshipSessionDetails.replace(
+                        ':id',
+                        activeConversation.sessionId ?? 'session-tariq-1',
+                      ),
+                    )
+                  }
+                  className="w-full !h-9 !text-xs"
+                >
+                  {t('mentorship.chat.viewSession')}
+                </MentorshipPrimaryButton>
 
-          {/* Upcoming Session Card */}
-          <div className="mt-7 w-full rounded-2xl border border-purple-100/80 bg-gradient-to-b from-purple-50/30 to-transparent p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold tracking-[0.16em] text-purple-700 uppercase">
-                UPCOMING SESSION
-              </span>
-              <span className="size-2 rounded-full bg-[#7C3AED] shadow-[0_0_6px_#7C3AED]" />
-            </div>
-
-            <p className="mt-2 text-xs font-bold text-slate-900">
-              {activeConversation.upcomingSession?.date || 'Wednesday, Oct 25'}
-            </p>
-            <p className="mt-0.5 text-[11px] font-medium text-slate-400">
-              {activeConversation.upcomingSession?.time || '4:30 PM – 5:15 PM'}
-            </p>
-
-            {/* View Session Button */}
-            <button
-              type="button"
-              className="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#2D0643] text-xs font-semibold text-white shadow-xs transition hover:bg-[#430963]"
-            >
-              <ExternalLink size={13} />
-              <span>View Session</span>
-            </button>
-
-            {/* View Mentor Profile Button */}
-            <button
-              type="button"
-              className="mt-2 flex h-10 w-full items-center justify-center rounded-xl border border-slate-200/90 bg-white text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
-            >
-              View Mentor Profile
-            </button>
-          </div>
-        </section>
-
-      </div>
+                <Link
+                  to={ROUTES.mentorshipMentorProfile.replace(':id', activeConversation.mentorId)}
+                  className="flex h-9 w-full items-center justify-center rounded-[10px] border border-[var(--ms-border)] bg-[var(--ms-surface)] text-xs font-semibold text-[var(--ms-ink)] transition hover:border-[var(--ms-border-tint)] hover:text-[var(--ms-primary)]"
+                >
+                  {t('mentorship.chat.viewMentorProfile')}
+                </Link>
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
     </div>
   );
 }
