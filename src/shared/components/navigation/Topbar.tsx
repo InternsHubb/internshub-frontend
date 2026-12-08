@@ -89,7 +89,7 @@ export function TopNav({ search, isTransparent = false }: TopNavProps) {
         <ThemeToggleButton />
         <NotificationsMenu
           buttonClassName={ICON_ACTION}
-          badgeClassName="absolute end-0 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[9px] bg-highlight px-1 text-[11px] font-bold leading-none text-primary-dark"
+          badgeClassName="absolute end-0 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[9px] bg-highlight px-1 text-[11px] font-bold leading-none text-primary-darker"
           icon={<img src={bellIcon} alt="" aria-hidden="true" width={24} height={24} />}
         />
         <Link to={ROUTES.chat} aria-label={t('dashboard.topNav.messages')} title={t('dashboard.topNav.messages')} className={ICON_ACTION}>

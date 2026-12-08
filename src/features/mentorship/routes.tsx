@@ -40,6 +40,7 @@ export const mentorshipRoutes: RouteObject[] = [
       { path: 'book/:id', element: <BookSessionPage /> },
       { path: 'book/confirm', element: <ConfirmBookingPage /> },
       { path: 'book/success', element: <BookingSuccessPage /> },
+      { path: 'sessions', element: <MentorshipDashboardPage /> },
       { path: 'sessions/:id', element: <SessionDetailsPage /> },
       { path: 'sessions/:id/cancelled', element: <SessionCancelledPage /> },
       { path: 'sessions/:id/feedback', element: <SessionFeedbackPage /> },

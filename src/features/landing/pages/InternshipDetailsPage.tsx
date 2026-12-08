@@ -8,6 +8,7 @@ import {
   getInternshipById,
 } from '@/features/landing/data/landingInternshipsData';
 import { ROUTES, internshipDetailsPath } from '@/app/routes';
+import { copyTextToClipboard } from '@/shared/utils';
 import {
   ArrowLeft,
   ArrowRight,
@@ -60,11 +61,11 @@ export const InternshipDetailsPage: React.FC = () => {
   }, [id]);
 
   const handleShare = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
+    void copyTextToClipboard(window.location.href).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    }
+    });
   };
 
   // Not Found State

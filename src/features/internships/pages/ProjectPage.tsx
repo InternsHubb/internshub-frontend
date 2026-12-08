@@ -49,7 +49,7 @@ function ProjectHeader({ squad }: { squad: SquadDetailsDto }) {
         <h1 id="project-title" className="text-2xl font-medium leading-tight text-black sm:text-[32px]">
           <bdi>{t('dashboard.project.squadProject', { track: squad.trackName })}</bdi>
         </h1>
-        <span className={cn('rounded-full px-3 py-1 text-[11px] font-bold', isCompleted ? 'bg-background-subtle text-primary-dark' : 'bg-[#e3fbe5] text-[#068f2f]')}>
+        <span className={cn('rounded-full px-3 py-1 text-[11px] font-bold', isCompleted ? 'bg-background-subtle text-primary-darker' : 'bg-[#e3fbe5] text-[#068f2f]')}>
           {t(isCompleted ? 'dashboard.project.completed' : 'dashboard.project.active')}
         </span>
       </div>
@@ -120,7 +120,7 @@ function SprintOverview({ sprints, board, onSelect, isSwitching }: SprintOvervie
   const completed = board.tasks.filter((task) => task.status === 'Done').length;
   const percent = total ? Math.round((completed / total) * 100) : 0;
   const stats = [
-    { key: 'total', icon: layerIcon, value: total, tileClass: 'bg-background-subtle', labelClass: 'text-primary-dark', valueClass: 'text-primary-dark' },
+    { key: 'total', icon: layerIcon, value: total, tileClass: 'bg-background-subtle', labelClass: 'text-primary-darker', valueClass: 'text-primary-darker' },
     { key: 'completed', icon: completedIcon, value: completed, tileClass: 'bg-[#d4fadc]', labelClass: 'text-[#15d04d]', valueClass: 'text-[#068f2f]' },
     { key: 'remaining', icon: timerIcon, value: total - completed, tileClass: 'bg-[#ffe3e3]', labelClass: 'text-[#f21620]', valueClass: 'text-[#f21620]' },
   ] as const;

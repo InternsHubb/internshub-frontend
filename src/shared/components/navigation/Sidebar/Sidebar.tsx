@@ -100,13 +100,16 @@ function NavItem({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isCo
         end={item.end}
         onClick={onNavigate}
         title={isCollapsed ? label : undefined}
-        className={({ isActive }) => cn(shape, FOCUS_RING, isActive ? ACTIVE_ITEM : IDLE_ITEM)}
+        className={({ isActive }) => cn(shape, FOCUS_RING, isActive && !item.hideActiveHighlight ? ACTIVE_ITEM : IDLE_ITEM)}
       >
-        {({ isActive }) => renderContent(isActive)}
+        {({ isActive }) => renderContent(isActive && !item.hideActiveHighlight)}
       </NavLink>
     </li>
   );
 }
+
+const matchesPrefixes = (pathname: string, prefixes?: ReadonlyArray<string>) =>
+  !!prefixes?.some((prefix) => matchPath({ path: prefix, end: false }, pathname) !== null);
 
 // Row of a nested menu (Figma "Dashboard", "Eligibility", ... under Recruitment/Mentorship): 16px
 // outline icon, 14px label and an optional count pill.
@@ -159,7 +162,7 @@ function NavSubItem({ item, onNavigate }: { item: SidebarSubItem; onNavigate?: (
           }
         }}
         className={({ isActive }) => {
-          let active = isActive;
+          let active = isActive || matchesPrefixes(location.pathname, item.activePrefixes);
           if (isHashItem) {
             active = location.pathname === targetPath && location.hash === `#${targetHash}`;
           } else if (isQueryItem) {
@@ -202,7 +205,9 @@ function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isC
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const menuId = useId();
-  const isInGroup = item.to ? matchPath({ path: item.to, end: false }, pathname) !== null : false;
+  const isInGroup =
+    (item.to ? matchPath({ path: item.to, end: false }, pathname) !== null : false) ||
+    matchesPrefixes(pathname, item.activePrefixes);
   const [isOpen, setOpen] = useState(isInGroup);
   // Entering the group from another page opens the menu (state adjusted during render).
   const [wasInGroup, setWasInGroup] = useState(isInGroup);
@@ -372,7 +377,7 @@ export function Sidebar({ footer, items = SIDEBAR_NAV_ITEMS, isTransparent = fal
       <Dialog.Root open={isMobileOpen} onOpenChange={setMobileOpen}>
         <Dialog.Portal>
           {/* db-overlay / db-drawer (index.css): fade and slide on open and close. */}
-          <Dialog.Overlay className="db-overlay fixed inset-0 z-50 bg-primary-dark/40 backdrop-blur-[2px] lg:hidden" />
+          <Dialog.Overlay className="db-overlay fixed inset-0 z-50 bg-primary-darker/40 backdrop-blur-[2px] lg:hidden" />
           <Dialog.Content className="db-drawer fixed inset-y-3 start-3 z-50 w-[256px] max-w-[calc(100vw-24px)] outline-none lg:hidden">
             <Dialog.Title className="sr-only">{t('dashboard.sidebar.navLabel')}</Dialog.Title>
             <Dialog.Description className="sr-only">{t('dashboard.sidebar.drawerDescription')}</Dialog.Description>

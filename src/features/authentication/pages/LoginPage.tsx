@@ -5,13 +5,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import microsoftIcon from '@/assets/auth/microsoft.svg';
-import phoneIcon from '@/assets/auth/phone-purple.svg';
+import phoneIcon from '@/assets/auth/phone-blue.svg';
 import {
   AuthDivider,
   FIELD_INPUT,
   FIELD_LABEL,
   FieldError,
+  FieldFocusAccent,
   FormAlert,
   GoogleButton,
   PasswordToggle,
@@ -23,10 +23,12 @@ import {
 import LoginLayout from '@/features/authentication/components/LoginLayout';
 import ResendConfirmation from '@/features/authentication/components/ResendConfirmation';
 import { ROUTES } from '@/app/routes';
-import { useAuth } from '@/shared/auth';
-import { useGoogleSignIn, MicrosoftSignInError, startMicrosoftSignIn } from '@/features/authentication/hooks/useSocialSignIn';
+import { useAuth, postSignInPath, redirectFromState } from '@/shared/auth';
+import { useGoogleSignIn } from '@/features/authentication/hooks/useSocialSignIn';
+import { useAuthPageTransition } from '@/features/authentication/hooks/useAuthPageTransition';
 import { isEmailNotConfirmedError, login, loginErrorKey } from '@/features/authentication/services/authService';
-import { postSignInPath, redirectFromState } from '@/shared/auth';
+import { revealDelay } from '@/shared/utils/motion';
+import type { AuthTransitionDirection } from '@/shared/layouts/AuthLayout';
 
 // Messages are translation keys, resolved at render time so they follow the active language.
 const loginSchema = z.object({
@@ -39,10 +41,12 @@ const loginSchema = z.object({
 });
 type LoginForm = z.infer<typeof loginSchema>;
 
-// Shown when the Microsoft callback page sends the user back here with a failure.
+// Shown when the Microsoft callback page sends the user back here with a failure, or when
+// transitioning smoothly from the Register page.
 export type LoginLocationState = {
   from?: string;
   errorKey?: string;
+  authTransition?: AuthTransitionDirection;
 };
 
 export default function Login() {
@@ -50,6 +54,8 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { status, user, reloadUser } = useAuth();
+  const { exitDirection, handleSwitch, preloadSibling } = useAuthPageTransition('register');
+  const locationState = location.state as LoginLocationState | null;
 
   useEffect(() => {
     if (status === 'authenticated' && user) {
@@ -58,12 +64,16 @@ export default function Login() {
   }, [status, user, navigate, location.state]);
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [formErrorKey, setFormErrorKey] = useState<string | null>(
-    () => (location.state as LoginLocationState | null)?.errorKey ?? null,
-  );
-  // Set when the login was refused because this address is not confirmed yet, so the user can ask
-  // for a new confirmation email from here instead of only after sign-up.
+  const [formErrorKey, setFormErrorKey] = useState<string | null>(() => locationState?.errorKey ?? null);
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
+  const [alertVersion, setAlertVersion] = useState(0);
+  const [isShaking, setIsShaking] = useState(false);
+
+  useEffect(() => {
+    if (!isShaking) return undefined;
+    const timer = window.setTimeout(() => setIsShaking(false), 360);
+    return () => window.clearTimeout(timer);
+  }, [isShaking]);
 
   const {
     register,
@@ -78,20 +88,6 @@ export default function Login() {
 
   const google = useGoogleSignIn({ onError: setFormErrorKey, onSignedIn: finishSignIn });
 
-  // Leaves the app for the Microsoft sign-in page; MicrosoftCallback finishes the sign-in.
-  const handleMicrosoft = () => {
-    setFormErrorKey(null);
-    try {
-      startMicrosoftSignIn(redirectFromState(location.state));
-    } catch (error) {
-      setFormErrorKey(
-        error instanceof MicrosoftSignInError && error.reason === 'unavailable'
-          ? 'auth.login.errors.microsoftUnavailable'
-          : 'auth.login.errors.microsoftFailed',
-      );
-    }
-  };
-
   const onSubmit = async (values: LoginForm) => {
     setFormErrorKey(null);
     setUnconfirmedEmail(null);
@@ -99,10 +95,16 @@ export default function Login() {
       await login({ email: values.email, password: values.password });
     } catch (error) {
       setFormErrorKey(loginErrorKey(error));
+      setAlertVersion((v) => v + 1);
       if (isEmailNotConfirmedError(error)) setUnconfirmedEmail(values.email);
       return;
     }
     await finishSignIn();
+  };
+
+  const onInvalid = () => {
+    setIsShaking(false);
+    window.requestAnimationFrame(() => setIsShaking(true));
   };
 
   const handleGoogle = () => {
@@ -115,62 +117,77 @@ export default function Login() {
   const passwordError = errors.password?.message;
 
   return (
-    <LoginLayout>
-      {formErrorKey ? <FormAlert title={t('auth.login.errorTitle')} message={t(formErrorKey)} /> : null}
+    <LoginLayout enterDirection={locationState?.authTransition} exitDirection={exitDirection}>
+      {formErrorKey ? (
+        <FormAlert key={`${formErrorKey}-${alertVersion}`} title={t('auth.login.errorTitle')} message={t(formErrorKey)} />
+      ) : null}
       {unconfirmedEmail ? (
-        <div className="mb-4">
+        <div className="auth-alert-enter mb-4">
           <ResendConfirmation key={unconfirmedEmail} email={unconfirmedEmail} />
         </div>
       ) : null}
 
-      <form className="flex flex-col" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <label htmlFor="login-email" className={FIELD_LABEL}>
-          {t('auth.common.emailLabel')}
-        </label>
-        <div className={fieldShellClass(Boolean(emailError))}>
-          <input
-            id="login-email"
-            type="email"
-            dir="ltr"
-            autoComplete="username"
-            placeholder={t('auth.common.emailPlaceholder')}
-            aria-invalid={Boolean(emailError)}
-            aria-describedby={emailError ? 'login-email-error' : undefined}
-            className={`${FIELD_INPUT} rtl:text-right`}
-            {...register('email')}
-          />
-        </div>
-        <FieldError id="login-email-error" message={emailError ? t(emailError) : undefined} />
-
-        <div className="mt-[15px] mb-2 flex items-center justify-between gap-3">
-          <label htmlFor="login-password" className="text-xs text-[#111827]">
-            {t('auth.common.passwordLabel')}
+      <form className="flex flex-col" onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
+        <div className="auth-stagger group" style={revealDelay(190)}>
+          <label htmlFor="login-email" className={FIELD_LABEL}>
+            {t('auth.common.emailLabel')}
           </label>
-          <Link to={ROUTES.forgotPassword} className={`${TEXT_LINK} text-[11px]`}>
-            {t('auth.login.forgotPassword')}
-          </Link>
+          <div
+            className={`${fieldShellClass(Boolean(emailError), 'h-[54px]')} ${emailError && isShaking ? 'auth-field-shake' : ''}`}
+          >
+            <input
+              id="login-email"
+              type="email"
+              dir="ltr"
+              autoComplete="username"
+              placeholder={t('auth.common.emailPlaceholder')}
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? 'login-email-error' : undefined}
+              className={`${FIELD_INPUT} rtl:text-right`}
+              {...register('email')}
+            />
+            <FieldFocusAccent hasError={Boolean(emailError)} />
+          </div>
+          <FieldError id="login-email-error" message={emailError ? t(emailError) : undefined} />
         </div>
-        <div className={fieldShellClass(Boolean(passwordError))}>
-          <input
-            id="login-password"
-            type={isPasswordVisible ? 'text' : 'password'}
-            autoComplete="current-password"
-            placeholder={t('auth.login.passwordPlaceholder')}
-            aria-invalid={Boolean(passwordError)}
-            aria-describedby={passwordError ? 'login-password-error' : undefined}
-            className={FIELD_INPUT}
-            {...register('password')}
-          />
-          <PasswordToggle
-            isVisible={isPasswordVisible}
-            onToggle={() => setIsPasswordVisible((visible) => !visible)}
-            showLabel={t('auth.common.showPassword')}
-            hideLabel={t('auth.common.hidePassword')}
-          />
-        </div>
-        <FieldError id="login-password-error" message={passwordError ? t(passwordError) : undefined} />
 
-        <div className="mt-5">
+        <div className="auth-stagger group mt-[15px]" style={revealDelay(245)}>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <label
+              htmlFor="login-password"
+              className="text-xs font-medium text-[#111b33] transition-colors duration-200 group-focus-within:text-[#1b47a0]"
+            >
+              {t('auth.common.passwordLabel')}
+            </label>
+            <Link to={ROUTES.forgotPassword} className={`${TEXT_LINK} text-[11px]`}>
+              {t('auth.login.forgotPassword')}
+            </Link>
+          </div>
+          <div
+            className={`${fieldShellClass(Boolean(passwordError), 'h-[54px]')} ${passwordError && isShaking ? 'auth-field-shake' : ''}`}
+          >
+            <input
+              id="login-password"
+              type={isPasswordVisible ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder={t('auth.login.passwordPlaceholder')}
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby={passwordError ? 'login-password-error' : undefined}
+              className={FIELD_INPUT}
+              {...register('password')}
+            />
+            <PasswordToggle
+              isVisible={isPasswordVisible}
+              onToggle={() => setIsPasswordVisible((visible) => !visible)}
+              showLabel={t('auth.common.showPassword')}
+              hideLabel={t('auth.common.hidePassword')}
+            />
+            <FieldFocusAccent hasError={Boolean(passwordError)} />
+          </div>
+          <FieldError id="login-password-error" message={passwordError ? t(passwordError) : undefined} />
+        </div>
+
+        <div className="auth-stagger mt-5" style={revealDelay(300)}>
           <SubmitButton
             isSubmitting={isSubmitting}
             label={t('auth.login.submit')}
@@ -179,9 +196,11 @@ export default function Login() {
         </div>
       </form>
 
-      <AuthDivider label={t('auth.login.divider')} className="pt-[23px]" />
+      <div className="auth-stagger" style={revealDelay(345)}>
+        <AuthDivider label={t('auth.login.divider')} className="pt-[23px]" />
+      </div>
 
-      <div className="grid grid-cols-1 gap-2.5 pt-[17px] sm:grid-cols-2">
+      <div className="auth-stagger grid grid-cols-1 gap-2.5 pt-[17px] sm:grid-cols-2" style={revealDelay(385)}>
         <GoogleButton
           label={t('auth.login.google')}
           isBusy={google.isBusy}
@@ -194,15 +213,32 @@ export default function Login() {
         </Link>
       </div>
 
-      {/* Figma's full-width Microsoft row, enabled with the same treatment as the Google button. */}
-      <button type="button" onClick={handleMicrosoft} disabled={isBusy} className={`${SOCIAL_BUTTON} mt-2.5 w-full`}>
-        <img alt="" src={microsoftIcon} className="size-4" />
-        {t('auth.login.microsoft')}
-      </button>
+      {/* Figma "Login · Default" (175:50422): dashed unavailable Microsoft row */}
+      <div className="auth-stagger mt-2.5" style={revealDelay(415)}>
+        <button
+          type="button"
+          disabled
+          className="flex min-h-[50px] w-full cursor-not-allowed items-center gap-[11px] rounded-[13px] border border-dashed border-[#c4d1ea] bg-[#f3f6fc] px-[15px] text-start"
+        >
+          <span className="grid size-[28px] shrink-0 place-items-center rounded-[7px] bg-[#e3e9f4] text-[10px] font-semibold text-[#7c8aa3]">
+            MS
+          </span>
+          <span className="text-[11px] font-medium text-[#7c8aa3]">{t('auth.login.microsoft')}</span>
+          <span className="ms-auto rounded-[6px] bg-[#e3e9f4] px-2 py-1 text-[10px] font-medium text-[#7c8aa3]">
+            {t('auth.login.notAvailableYet')}
+          </span>
+        </button>
+      </div>
 
-      <p className="pt-[22px] text-center text-[11px] text-muted">
+      <p className="auth-stagger pt-[22px] text-center text-[11px] text-[#46536b]" style={revealDelay(445)}>
         {t('auth.login.newHere')}{' '}
-        <Link to={ROUTES.register} className={TEXT_LINK}>
+        <Link
+          to={ROUTES.register}
+          onMouseEnter={preloadSibling}
+          onFocus={preloadSibling}
+          onClick={(event) => handleSwitch(event, ROUTES.register, 'to-register')}
+          className={TEXT_LINK}
+        >
           {t('auth.login.createAccount')}
         </Link>
       </p>

@@ -9,13 +9,22 @@ const CourseDetailsPage = lazy(() => import('@/features/courses/pages/CourseDeta
 const CourseVideoPage = lazy(() => import('@/features/courses/pages/CourseVideoPage'));
 const CourseQuizPage = lazy(() => import('@/features/courses/pages/CourseQuizPage'));
 
-export const coursesDashboardChildren: RouteObject[] = [
+export const coursesDashboardRoutes: RouteObject[] = [
   {
-    path: 'courses',
-    children: [
-      { index: true, element: <CoursesPage /> },
-      { path: 'plans', element: <PlansPage /> },
-    ],
+    path: ROUTES.dashboardCourses,
+    element: (
+      <ProtectedRoute>
+        <CoursesPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: ROUTES.dashboardPlans,
+    element: (
+      <ProtectedRoute>
+        <PlansPage />
+      </ProtectedRoute>
+    ),
   },
 ];
 

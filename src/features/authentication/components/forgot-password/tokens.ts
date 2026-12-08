@@ -1,19 +1,22 @@
 export const C = {
-  ink: "#26083F",
-  purple: "#4B087D",
-  gray700: "#37313D",
-  gray600: "#777184",
-  gray500: "#9992A3",
-  border: "#E7E0EB",
-  fieldBg: "#FFFFFF",
-  noteBg: "#FAF6FC",
-  noteBorder: "#F2EAF6",
-  pillBg: "#FFF3E8",
-  pillText: "#C45B0A",
+  ink: "#111B33",
+  brand: "#1B47A0",
+  brandDeep: "#143578",
+  purple: "#1B47A0",
+  gray700: "#46536B",
+  gray600: "#46536B",
+  gray500: "#7C8AA3",
+  border: "#E3E9F4",
+  fieldBg: "#F3F6FC",
+  noteBg: "#F3F6FC",
+  noteBorder: "#E3E9F4",
+  cyan: "#22D3E6",
+  pillBg: "#E0FAFD",
+  pillText: "#0B7F8E",
   red: "#D92D20",
   redDark: "#B42318",
-  green: "#16834A",
+  green: "#157544",
 };
 
-export const buttonBg = "linear-gradient(105deg, #500A8A 0%, #400066 52%, #35004E 100%)";
-export const buttonShadow = "0 9px 20px rgba(54, 0, 79, 0.20)";
+export const buttonBg = "linear-gradient(173deg, #1B47A0 0%, #143578 100%)";
+export const buttonShadow = "0 10px 20px rgba(27, 71, 160, 0.22)";

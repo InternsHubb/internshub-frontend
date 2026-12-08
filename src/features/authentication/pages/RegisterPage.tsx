@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useForm, type UseFormRegisterReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import chevronDown from '@/assets/auth/chevron-down-purple.svg';
-import phoneIcon from '@/assets/auth/phone-purple.svg';
+import chevronDown from '@/assets/auth/chevron-down-navy.svg';
+import phoneIcon from '@/assets/auth/phone-blue.svg';
 import {
   AuthDivider,
   FIELD_INPUT,
   FIELD_LABEL,
   FieldError,
+  FieldFocusAccent,
   FormAlert,
   GoogleButton,
   PasswordToggle,
@@ -20,14 +21,17 @@ import {
   TEXT_LINK,
   fieldShellClass,
 } from '@/features/authentication/components/AuthFormParts';
+import PasswordStrengthMeter from '@/features/authentication/components/PasswordStrengthMeter';
 import RegisterCheckEmail, { type RegisterCheckEmailReason } from '@/features/authentication/components/RegisterCheckEmail';
 import RegisterLayout from '@/features/authentication/components/RegisterLayout';
 import { ROUTES } from '@/app/routes';
-import { useAuth } from '@/shared/auth';
+import { useAuth, postSignInPath } from '@/shared/auth';
 import { useGoogleSignIn } from '@/features/authentication/hooks/useSocialSignIn';
+import { useAuthPageTransition } from '@/features/authentication/hooks/useAuthPageTransition';
 import { isEmailNotConfirmedError, login, register as registerAccount, registerErrorResult } from '@/features/authentication/services/authService';
-import { postSignInPath } from '@/shared/auth';
-import LegalModal from '@/features/authentication/components/LegalModal';
+import LegalModal, { type LegalDocKind } from '@/features/authentication/components/LegalModal';
+import { revealDelay } from '@/shared/utils/motion';
+import type { AuthTransitionDirection } from '@/shared/layouts/AuthLayout';
 
 const NATIONAL_ID_LENGTH = 14;
 const PASSWORD_MIN_LENGTH = 8;
@@ -79,23 +83,30 @@ const registerSchema = z
   });
 type RegisterForm = z.infer<typeof registerSchema>;
 
-type LegalDoc = 'terms' | 'privacy';
+type RegisterLocationState = {
+  authTransition?: AuthTransitionDirection;
+};
 
 type FieldProps = {
   id: string;
   label: string;
   error?: string;
+  isShaking?: boolean;
   className?: string;
   children: ReactNode;
 };
 
-function Field({ id, label, error, className = '', children }: FieldProps) {
+function Field({ id, label, error, isShaking = false, className = '', children }: FieldProps) {
+  const hasError = Boolean(error);
   return (
-    <div className={className}>
+    <div className={`group ${className}`}>
       <label htmlFor={id} className={FIELD_LABEL}>
         {label}
       </label>
-      <div className={fieldShellClass(Boolean(error))}>{children}</div>
+      <div className={`${fieldShellClass(hasError)} ${hasError && isShaking ? 'auth-field-shake' : ''}`}>
+        {children}
+        <FieldFocusAccent hasError={hasError} />
+      </div>
       <FieldError id={`${id}-error`} message={error} />
     </div>
   );
@@ -128,7 +139,10 @@ type CompletedRegistration = {
 export default function RegisterScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, reloadUser } = useAuth();
+  const { exitDirection, handleSwitch, preloadSibling } = useAuthPageTransition('login');
+  const locationState = location.state as RegisterLocationState | null;
 
   useEffect(() => {
     if (user) {
@@ -139,28 +153,43 @@ export default function RegisterScreen() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmVisible, setIsConfirmVisible] = useState(false);
   const [formErrorKey, setFormErrorKey] = useState<string | null>(null);
-  const [openDoc, setOpenDoc] = useState<LegalDoc | null>(null);
+  const [alertVersion, setAlertVersion] = useState(0);
+  const [isShaking, setIsShaking] = useState(false);
+  const [openDoc, setOpenDoc] = useState<LegalDocKind | null>(null);
   const [completed, setCompleted] = useState<CompletedRegistration | null>(null);
   const closeDoc = useCallback(() => setOpenDoc(null), []);
+
+  useEffect(() => {
+    if (!isShaking) return undefined;
+    const timer = window.setTimeout(() => setIsShaking(false), 360);
+    return () => window.clearTimeout(timer);
+  }, [isShaking]);
 
   const {
     register,
     handleSubmit,
     setError,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     mode: 'onSubmit',
     reValidateMode: 'onChange',
-    defaultValues: { agreeTerms: false },
+    defaultValues: { agreeTerms: false, password: '' },
   });
+
+  const watchedPassword = watch('password') ?? '';
+  const watchedAgreeTerms = watch('agreeTerms');
 
   // Same Google flow as Login: the backend signs in an existing account or creates a new one.
   const google = useGoogleSignIn({
-    onError: setFormErrorKey,
+    onError: (key) => {
+      setFormErrorKey(key);
+      setAlertVersion((v) => v + 1);
+    },
     onSignedIn: async () => {
-      const user = await reloadUser();
-      navigate(postSignInPath(user), { replace: true });
+      const signedUser = await reloadUser();
+      navigate(postSignInPath(signedUser), { replace: true });
     },
   });
 
@@ -179,7 +208,10 @@ export default function RegisterScreen() {
       await registerAccount(credentials);
     } catch (error) {
       const result = registerErrorResult(error);
-      if (result.formKey) setFormErrorKey(result.formKey);
+      if (result.formKey) {
+        setFormErrorKey(result.formKey);
+        setAlertVersion((v) => v + 1);
+      }
       for (const [field, key] of Object.entries(result.fieldKeys)) {
         setError(field as 'email' | 'password', { message: key });
       }
@@ -198,9 +230,14 @@ export default function RegisterScreen() {
     navigate(postSignInPath(loggedUser), { replace: true });
   };
 
+  const onInvalid = () => {
+    setIsShaking(false);
+    window.requestAnimationFrame(() => setIsShaking(true));
+  };
+
   if (completed) {
     return (
-      <RegisterLayout>
+      <RegisterLayout enterDirection={locationState?.authTransition} exitDirection={exitDirection}>
         <RegisterCheckEmail email={completed.email} reason={completed.reason} />
       </RegisterLayout>
     );
@@ -210,12 +247,19 @@ export default function RegisterScreen() {
   const errorText = (key?: string) => (key ? t(key) : undefined);
 
   return (
-    <RegisterLayout>
-      {formErrorKey ? <FormAlert title={t('auth.register.errorTitle')} message={t(formErrorKey)} /> : null}
+    <RegisterLayout enterDirection={locationState?.authTransition} exitDirection={exitDirection}>
+      {formErrorKey ? (
+        <FormAlert key={`${formErrorKey}-${alertVersion}`} title={t('auth.register.errorTitle')} message={t(formErrorKey)} />
+      ) : null}
 
-      <form className="flex flex-col gap-3.5" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-3">
-          <Field id="register-full-name" label={t('auth.register.fullNameLabel')} error={errorText(errors.fullName?.message)}>
+      <form className="flex flex-col gap-3.5" onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
+        <div className="auth-stagger grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-3" style={revealDelay(175)}>
+          <Field
+            id="register-full-name"
+            label={t('auth.register.fullNameLabel')}
+            error={errorText(errors.fullName?.message)}
+            isShaking={isShaking}
+          >
             <TextInput
               id="register-full-name"
               type="text"
@@ -225,7 +269,12 @@ export default function RegisterScreen() {
               registration={register('fullName')}
             />
           </Field>
-          <Field id="register-email" label={t('auth.register.emailLabel')} error={errorText(errors.email?.message)}>
+          <Field
+            id="register-email"
+            label={t('auth.register.emailLabel')}
+            error={errorText(errors.email?.message)}
+            isShaking={isShaking}
+          >
             <TextInput
               id="register-email"
               type="email"
@@ -239,150 +288,225 @@ export default function RegisterScreen() {
           </Field>
         </div>
 
-        <Field id="register-phone" label={t('auth.register.phoneLabel')} error={errorText(errors.phone?.message)}>
-          {/* Egypt is the only supported country in the design; the code is shown, not selectable. */}
-          <span className="flex h-full shrink-0 items-center gap-2 ps-4 pe-3 text-[11px] whitespace-nowrap text-ink-deep">
-            {t('auth.register.phoneCountry')}
-            <img alt="" src={chevronDown} className="h-1.5 w-2.5" />
-          </span>
-          <span aria-hidden="true" className="h-[27px] w-px shrink-0 bg-[#e8e2ec]" />
-          <TextInput
+        <div className="auth-stagger" style={revealDelay(220)}>
+          <Field
             id="register-phone"
-            type="tel"
-            dir="ltr"
-            inputMode="tel"
-            autoComplete="tel-national"
-            placeholder={t('auth.register.phonePlaceholder')}
-            hasError={Boolean(errors.phone)}
-            registration={register('phone')}
-            className="px-3.5 rtl:text-right"
-          />
-        </Field>
-
-        <Field id="register-national-id" label={t('auth.register.nationalIdLabel')} error={errorText(errors.nationalId?.message)}>
-          <TextInput
-            id="register-national-id"
-            type="text"
-            dir="ltr"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={NATIONAL_ID_LENGTH}
-            placeholder={t('auth.register.nationalIdPlaceholder')}
-            hasError={Boolean(errors.nationalId)}
-            registration={register('nationalId')}
-            className="rtl:text-right"
-          />
-        </Field>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-3">
-          <Field id="register-password" label={t('auth.common.passwordLabel')} error={errorText(errors.password?.message)}>
+            label={t('auth.register.phoneLabel')}
+            error={errorText(errors.phone?.message)}
+            isShaking={isShaking}
+          >
+            {/* Egypt is the only supported country in the design; the code is shown, not selectable. */}
+            <span className="flex h-full shrink-0 items-center gap-2 ps-4 pe-3 text-[11px] font-medium whitespace-nowrap text-[#111b33]">
+              {t('auth.register.phoneCountry')}
+              <img alt="" src={chevronDown} className="h-1.5 w-2.5" />
+            </span>
+            <span aria-hidden="true" className="h-[26px] w-px shrink-0 bg-[#e3e9f4]" />
             <TextInput
-              id="register-password"
-              type={isPasswordVisible ? 'text' : 'password'}
-              autoComplete="new-password"
-              placeholder={t('auth.register.passwordPlaceholder')}
-              hasError={Boolean(errors.password)}
-              registration={register('password')}
-            />
-            <PasswordToggle
-              isVisible={isPasswordVisible}
-              onToggle={() => setIsPasswordVisible((visible) => !visible)}
-              showLabel={t('auth.common.showPassword')}
-              hideLabel={t('auth.common.hidePassword')}
+              id="register-phone"
+              type="tel"
+              dir="ltr"
+              inputMode="tel"
+              autoComplete="tel-national"
+              placeholder={t('auth.register.phonePlaceholder')}
+              hasError={Boolean(errors.phone)}
+              registration={register('phone')}
+              className="px-3.5 rtl:text-right"
             />
           </Field>
+        </div>
+
+        <div className="auth-stagger" style={revealDelay(265)}>
           <Field
-            id="register-confirm-password"
-            label={t('auth.register.confirmPasswordLabel')}
-            error={errorText(errors.confirmPassword?.message)}
+            id="register-national-id"
+            label={t('auth.register.nationalIdLabel')}
+            error={errorText(errors.nationalId?.message)}
+            isShaking={isShaking}
           >
             <TextInput
-              id="register-confirm-password"
-              type={isConfirmVisible ? 'text' : 'password'}
-              autoComplete="new-password"
-              placeholder={t('auth.register.confirmPasswordPlaceholder')}
-              hasError={Boolean(errors.confirmPassword)}
-              registration={register('confirmPassword')}
-            />
-            <PasswordToggle
-              isVisible={isConfirmVisible}
-              onToggle={() => setIsConfirmVisible((visible) => !visible)}
-              showLabel={t('auth.register.showConfirmPassword')}
-              hideLabel={t('auth.register.hideConfirmPassword')}
+              id="register-national-id"
+              type="text"
+              dir="ltr"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={NATIONAL_ID_LENGTH}
+              placeholder={t('auth.register.nationalIdPlaceholder')}
+              hasError={Boolean(errors.nationalId)}
+              registration={register('nationalId')}
+              className="rtl:text-right"
             />
           </Field>
         </div>
 
-        {/* Figma "All Required Errors": the terms message sits inside the tinted box. */}
-        <div
-          className={`rounded-xl border px-[13px] py-3 ${
-            termsError ? 'border-[#e2aaa5] bg-[#fff8f7]' : 'border-[#e8e2ec] bg-[#faf9fb]'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            <input
-              id="register-terms"
-              type="checkbox"
-              aria-invalid={Boolean(termsError)}
-              aria-describedby={termsError ? 'register-terms-error' : undefined}
-              className="size-[17px] shrink-0 cursor-pointer accent-ink-deep"
-              {...register('agreeTerms')}
-            />
-            <p className="text-[11px] leading-[15.5px] text-[#5c5c5c]">
-              <label htmlFor="register-terms" className="cursor-pointer">
-                {t('auth.register.agreePrefix')}
-              </label>
-              <button type="button" onClick={() => setOpenDoc('terms')} className={TEXT_LINK}>
-                {t('auth.register.terms')}
-              </button>
-              {t('auth.register.agreeJoin')}
-              <button type="button" onClick={() => setOpenDoc('privacy')} className={TEXT_LINK}>
-                {t('auth.register.privacy')}
-              </button>
-              {t('auth.register.agreeSuffix')}
-            </p>
+        <div className="auth-stagger flex flex-col gap-2" style={revealDelay(310)}>
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-3">
+            <Field
+              id="register-password"
+              label={t('auth.common.passwordLabel')}
+              error={errorText(errors.password?.message)}
+              isShaking={isShaking}
+            >
+              <TextInput
+                id="register-password"
+                type={isPasswordVisible ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder={t('auth.register.passwordPlaceholder')}
+                hasError={Boolean(errors.password)}
+                registration={register('password')}
+              />
+              <PasswordToggle
+                isVisible={isPasswordVisible}
+                onToggle={() => setIsPasswordVisible((visible) => !visible)}
+                showLabel={t('auth.common.showPassword')}
+                hideLabel={t('auth.common.hidePassword')}
+              />
+            </Field>
+            <Field
+              id="register-confirm-password"
+              label={t('auth.register.confirmPasswordLabel')}
+              error={errorText(errors.confirmPassword?.message)}
+              isShaking={isShaking}
+            >
+              <TextInput
+                id="register-confirm-password"
+                type={isConfirmVisible ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder={t('auth.register.confirmPasswordPlaceholder')}
+                hasError={Boolean(errors.confirmPassword)}
+                registration={register('confirmPassword')}
+              />
+              <PasswordToggle
+                isVisible={isConfirmVisible}
+                onToggle={() => setIsConfirmVisible((visible) => !visible)}
+                showLabel={t('auth.register.showConfirmPassword')}
+                hideLabel={t('auth.register.hideConfirmPassword')}
+              />
+            </Field>
           </div>
-          {termsError ? (
-            <p id="register-terms-error" className="mt-2 text-xs leading-[1.4] text-[#b42318]">
-              {t(termsError)}
-            </p>
-          ) : null}
+
+          {/* Animated live password strength meter */}
+          <PasswordStrengthMeter password={watchedPassword} />
         </div>
 
-        <SubmitButton
-          isSubmitting={isSubmitting}
-          label={t('auth.register.submit')}
-          submittingLabel={t('auth.register.submitting')}
-        />
+        {/* Figma "All Required Errors": animated terms checkbox & collapsible message */}
+        <div className="auth-stagger" style={revealDelay(355)}>
+          <div
+            className={`rounded-xl border px-[13px] py-3 transition-[border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              termsError
+                ? `border-[#e2aaa5] bg-[#fff8f7] ${isShaking ? 'auth-field-shake' : ''}`
+                : watchedAgreeTerms
+                  ? 'border-[#93b4eb] bg-[#edf4fd]/75 shadow-[0_4px_14px_-8px_rgba(27,71,160,0.22)]'
+                  : 'border-[#e3e9f4] bg-[#f3f6fc] hover:border-[#c8d6ee]'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <label
+                htmlFor="register-terms"
+                className="relative inline-flex size-[18px] shrink-0 cursor-pointer items-center justify-center"
+              >
+                <input
+                  id="register-terms"
+                  type="checkbox"
+                  aria-invalid={Boolean(termsError)}
+                  aria-describedby={termsError ? 'register-terms-error' : undefined}
+                  className="peer sr-only"
+                  {...register('agreeTerms')}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`grid size-[18px] place-items-center rounded-[5px] border transition-[background-color,border-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#2e6bf0] peer-focus-visible:ring-offset-2 active:scale-90 ${
+                    watchedAgreeTerms
+                      ? 'border-[#1b47a0] bg-[#1b47a0] text-white shadow-[0_2px_6px_rgba(27,71,160,0.28)]'
+                      : termsError
+                        ? 'border-[#d92d20] bg-white'
+                        : 'border-[#9fb2d4] bg-white hover:border-[#1b47a0]'
+                  }`}
+                >
+                  {watchedAgreeTerms ? (
+                    <svg viewBox="0 0 14 14" fill="none" className="size-3">
+                      <path
+                        d="M2.5 7.2L5.5 10.2L11.5 3.8"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="auth-check-draw"
+                      />
+                    </svg>
+                  ) : null}
+                </span>
+              </label>
+              <p className="text-[11px] leading-[15.5px] text-[#46536b]">
+                <label htmlFor="register-terms" className="cursor-pointer select-none">
+                  {t('auth.register.agreePrefix')}
+                </label>
+                <button type="button" onClick={() => setOpenDoc('terms')} className={`${TEXT_LINK} cursor-pointer`}>
+                  {t('auth.register.terms')}
+                </button>
+                {t('auth.register.agreeJoin')}
+                <button type="button" onClick={() => setOpenDoc('privacy')} className={`${TEXT_LINK} cursor-pointer`}>
+                  {t('auth.register.privacy')}
+                </button>
+                {t('auth.register.agreeSuffix')}
+              </p>
+            </div>
+            <div
+              className={`auth-collapse ${termsError ? 'mt-2' : 'mt-0'}`}
+              data-open={termsError ? 'true' : 'false'}
+            >
+              <div>
+                {termsError ? (
+                  <p id="register-terms-error" role="alert" className="text-xs leading-[1.4] text-[#b42318]">
+                    {t(termsError)}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="auth-stagger" style={revealDelay(395)}>
+          <SubmitButton
+            isSubmitting={isSubmitting}
+            label={t('auth.register.submit')}
+            submittingLabel={t('auth.register.submitting')}
+          />
+        </div>
       </form>
 
-      {/* Figma "Register · Default": alternative sign-up below the form, Google and phone side by
-          side. The phone button opens the existing Phone OTP page, the same entry point as Login. */}
-      <AuthDivider label={t('auth.register.divider')} className="mt-3.5" />
-      <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {/* Figma "Register · Default": alternative sign-up below the form, Google and phone side by side. */}
+      <div className="auth-stagger" style={revealDelay(425)}>
+        <AuthDivider label={t('auth.register.divider')} className="mt-3.5" />
+      </div>
+      <div className="auth-stagger mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2" style={revealDelay(455)}>
         <GoogleButton
           label={t('auth.register.google')}
           isBusy={google.isBusy}
           disabled={isSubmitting || google.isBusy}
           onClick={handleGoogle}
         />
-        <Link to={ROUTES.phoneOtp} className={SOCIAL_BUTTON}>
+        <Link to={`${ROUTES.phoneOtp}?mode=signup`} className={SOCIAL_BUTTON}>
           <img alt="" src={phoneIcon} className="size-4" />
           {t('auth.register.phoneOtp')}
         </Link>
       </div>
 
-      <p className="mt-[15px] text-center text-[11px] text-muted">
+      <p className="auth-stagger mt-[15px] text-center text-[11px] text-[#46536b]" style={revealDelay(485)}>
         {t('auth.register.haveAccount')}{' '}
-        <Link to={ROUTES.login} className={TEXT_LINK}>
+        <Link
+          to={ROUTES.login}
+          onMouseEnter={preloadSibling}
+          onFocus={preloadSibling}
+          onClick={(event) => handleSwitch(event, ROUTES.login, 'to-login')}
+          className={TEXT_LINK}
+        >
           {t('auth.register.login')}
         </Link>
       </p>
 
       <LegalModal
         isOpen={openDoc !== null}
-        title={openDoc === 'privacy' ? t('auth.register.privacy') : t('auth.register.terms')}
-        content={openDoc === 'privacy' ? t('auth.register.privacyContent') : t('auth.register.termsContent')}
+        activeDoc={openDoc ?? 'terms'}
+        onSelectDoc={setOpenDoc}
         onClose={closeDoc}
       />
     </RegisterLayout>

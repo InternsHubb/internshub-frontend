@@ -4,6 +4,7 @@ import { Outlet, useLocation, useMatches } from 'react-router-dom';
 import { Sidebar } from '@/shared/components/navigation/Sidebar/Sidebar';
 import { SidebarProvider } from '@/shared/components/navigation/Sidebar/SidebarProvider';
 import { TopNav } from '@/shared/components/navigation/Topbar';
+import { cn } from '@/shared/utils/cn';
 
 /**
  * Route handle contract for customizing the shared StudentLayout per route.
@@ -46,6 +47,10 @@ function ContentFallback() {
 export interface StudentLayoutProps {
   sidebarFooter?: ReactNode;
   topbar?: ReactNode;
+  // Extra classes on the root (e.g. the mentorship app's font/ink scope).
+  className?: string;
+  // Replaces the default page background colour; a route `pageBackground` handle still wins.
+  canvasClassName?: string;
   children?: ReactNode;
 }
 
@@ -53,7 +58,7 @@ export interface StudentLayoutProps {
  * Unified structural shell for all student workspace features
  * (Internships/Dashboard, Courses, Mentorship, Student Recruitment, Chat).
  */
-export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayoutProps) {
+export function StudentLayout({ sidebarFooter, topbar, className, canvasClassName, children }: StudentLayoutProps) {
   const {
     sidebarFooter: HandleSidebarFooter,
     topNavSearch: HandleTopNavSearch,
@@ -69,7 +74,13 @@ export function StudentLayout({ sidebarFooter, topbar, children }: StudentLayout
     <SidebarProvider>
       {/* With a custom background, clip overflow (e.g. the internship rocket hanging under the
           sidebar) so it can't make the page taller than its background. `clip` keeps sticky. */}
-      <div className={`relative isolate min-h-screen ${PageBackground ? 'overflow-clip' : PAGE_BACKGROUND}`}>
+      <div
+        className={cn(
+          'relative isolate min-h-screen',
+          PageBackground ? 'overflow-clip' : (canvasClassName ?? PAGE_BACKGROUND),
+          className,
+        )}
+      >
         {PageBackground && <PageBackground />}
         <div className="flex gap-0 px-4 sm:px-6 lg:gap-[52px] lg:pt-6">
           {!hideSidebar && <Sidebar footer={resolvedFooter} isTransparent={!!PageBackground} />}

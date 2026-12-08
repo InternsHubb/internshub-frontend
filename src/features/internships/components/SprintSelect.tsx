@@ -64,7 +64,7 @@ export function SprintSelect({ sprints, value, onChange, isLoading }: SprintSele
               >
                 <span className="flex min-w-0 flex-1 flex-col">
                   <Select.ItemText>
-                    <span className="text-sm font-bold text-primary-dark">{t('dashboard.sprint.option', { number: sprint.number })}</span>
+                    <span className="text-sm font-bold text-primary-darker">{t('dashboard.sprint.option', { number: sprint.number })}</span>
                   </Select.ItemText>
                   <span className="text-[11px] font-medium text-[#828282]">
                     {t('dashboard.sprint.dates', { start: formatDay(sprint.startsAt, false), end: formatDay(sprint.endsAt, true) })}

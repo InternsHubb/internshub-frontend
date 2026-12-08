@@ -46,7 +46,7 @@ type OpenColumn = Exclude<BoardColumn, 'completed'>;
 const STATUS_PILL: Record<OpenColumn, string> = {
   inReview: 'bg-[#fff3e8] text-[#d06f15]',
   inProgress: 'bg-[#dbe8ff] text-[#0057ff]',
-  todo: 'bg-background-subtle text-primary-dark',
+  todo: 'bg-background-subtle text-primary-darker',
 };
 
 // Review first, then in progress, then to do (closest to done on top).

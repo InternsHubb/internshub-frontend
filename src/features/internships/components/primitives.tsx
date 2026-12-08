@@ -7,7 +7,7 @@ import { cn } from '@/shared/utils/cn';
 
 // Building blocks shared by the internship and project dashboards. Colours follow the blue
 // palette of the "internship 6 and 12 months" / "3 months" Figma sections (66:35097, 66:46461),
-// defined as tokens in src/styles/tokens.css (`primary`, `primary-dark`, `gray-icon`, ...).
+// defined as tokens in src/styles/tokens.css (`primary`, `primary-darker`, `gray-icon`, ...).
 
 // Figma sub-card inside the journey's main card (e.g. "Your Senior", 66:36840).
 export const CARD = 'rounded-[20px] border border-hairline bg-white shadow-[0_6px_18px_rgba(13,36,84,0.06)]';
@@ -19,7 +19,7 @@ export const CTA_BUTTON =
 export const CARD_LARGE = 'rounded-[36px] bg-white shadow-[0_4px_4px_rgba(0,0,0,0.25)]';
 export const OUTLINE_CARD = 'rounded-[36px] border border-primary-light';
 // Figma "Button/Sign Up": solid navy.
-export const PRIMARY_FILL = 'bg-primary-dark';
+export const PRIMARY_FILL = 'bg-primary-darker';
 // Old purple fill, still used by the Dashboard home (not part of the new Figma).
 export const PURPLE_GRADIENT =
   'bg-[linear-gradient(172deg,rgba(106,42,138,0.92)_0%,rgba(59,4,84,0.96)_71.43%)]';

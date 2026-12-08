@@ -1,40 +1,47 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  ArrowRight,
   Calendar,
   Clock,
-  Search,
-  ArrowRight,
-  Sparkles,
+  Hourglass,
+  Info,
   Layers,
-  XCircle,
+  Users,
   X,
-  AlertCircle,
-  CheckCircle2,
 } from 'lucide-react';
+
 import { ROUTES } from '@/app/routes';
-import { useAuth } from '@/shared/auth';
-import { useMentorship } from '@/features/mentorship/context/MentorshipContext';
-import { CancelSessionModal } from '@/features/mentorship/components/CancelSessionModal';
-import { ActionError, useTimeZoneLabel } from '@/features/mentorship/components/MentorshipParts';
 import { getBackendErrorKey } from '@/backend';
+import { useAuth } from '@/shared/auth';
+import { Badge, Button, Card, EmptyState } from '@/shared/components/ui';
+import { CancelSessionModal } from '@/features/mentorship/components/CancelSessionModal';
+import {
+  ActionError,
+  MentorAvatar,
+  MentorshipPrimaryButton,
+} from '@/features/mentorship/components/MentorshipParts';
+import { useMentorship } from '@/features/mentorship/context/MentorshipContext';
+import { PREVIEW_DASHBOARD_MENTOR_SUMMARIES } from '@/features/mentorship/data/mentorshipFixtures';
 import { LATE_CANCELLATION_MS } from '@/features/mentorship/utils/mentorship';
 
 const REMINDER_WINDOW_MS = 60 * 60_000;
 
-function greetingKey(hour: number): string {
-  if (hour < 12) return 'morning';
-  if (hour < 18) return 'afternoon';
-  return 'evening';
-}
-
 export const MentorshipDashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
-  const { sessions, balance, trackName, reminderDismissed, dismissReminder, cancelSession } = useMentorship();
-  const timeZoneLabel = useTimeZoneLabel();
+  const {
+    sessions,
+    mentors,
+    balance,
+    trackName,
+    isBackendPreviewMode,
+    reminderDismissed,
+    dismissReminder,
+    cancelSession,
+  } = useMentorship();
 
   const [cancelModalSessionId, setCancelModalSessionId] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -42,19 +49,43 @@ export const MentorshipDashboard: React.FC = () => {
 
   const now = Date.now();
   const upcomingSessions = sessions.filter((s) => s.status === 'Upcoming');
-  const cancelTarget = upcomingSessions.find((s) => s.id === cancelModalSessionId);
-  const isLateCancel = cancelTarget ? new Date(cancelTarget.startsAt).getTime() - now < LATE_CANCELLATION_MS : false;
-  // The reminder appears only when a booked session starts within the hour.
+  const cancelTarget = upcomingSessions.find((s) => s.id === cancelModalSessionId) ?? null;
+  const isLateCancel = cancelTarget
+    ? new Date(cancelTarget.startsAt).getTime() - now < LATE_CANCELLATION_MS
+    : false;
+
   const soonSession = upcomingSessions.find((s) => {
     const startsIn = new Date(s.startsAt).getTime() - now;
     return startsIn > 0 && startsIn <= REMINDER_WINDOW_MS;
   });
-  const firstName = user?.fullName?.trim().split(/\s+/)[0] ?? '';
-  const today = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date());
-  const greeting = t(`mentorship.live.greeting.${greetingKey(new Date().getHours())}`, {
-    name: firstName,
-    context: firstName ? undefined : 'anonymous',
-  });
+
+  const firstName =
+    user?.fullName?.trim().split(/\s+/)[0] || (isBackendPreviewMode ? 'Enjy' : '');
+  const resolvedTrack = trackName ?? 'Frontend Development';
+
+  const bookableMentorCards = isBackendPreviewMode
+    ? PREVIEW_DASHBOARD_MENTOR_SUMMARIES.map((item) => ({
+        id: item.mentorId,
+        name: item.displayName,
+        role: item.displayRole,
+        nextSlot: item.nextSlotLabel,
+        duration: item.duration,
+      }))
+    : mentors
+        .filter((mentor) => mentor.slots.some((slot) => slot.available))
+        .slice(0, 2)
+        .map((mentor) => {
+          const firstSlot = mentor.slots.find((slot) => slot.available);
+          return {
+            id: mentor.id,
+            name: mentor.name,
+            role: mentor.company ? `${mentor.title} · ${mentor.company}` : mentor.title,
+            nextSlot:
+              mentor.nextAvailableLabel ??
+              (firstSlot ? `${firstSlot.weekday}, ${firstSlot.shortTime}` : t('mentorship.explore.noSlots')),
+            duration: firstSlot?.duration ?? t('mentorship.common.minutesShort', { count: 45 }),
+          };
+        });
 
   const handleConfirmCancel = async () => {
     if (!cancelModalSessionId) return;
@@ -73,393 +104,370 @@ export const MentorshipDashboard: React.FC = () => {
     }
   };
 
+  const scrollToSessions = () => {
+    document.getElementById('upcoming-sessions')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const balancePct = balance?.total ? Math.min(100, (balance.remaining / balance.total) * 100) : 0;
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-300" data-node-id="142:9129">
-      {/* Page Header Area (Figma 142:9130) */}
-      <div className="border-b border-[rgba(243,232,255,0.8)] pb-[25px] flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          {/* Track Context Pill (Figma 142:9132) */}
-          {trackName && (
-            <div className="bg-[#f4f0f8] inline-flex items-center gap-[6px] px-[12px] py-[4px] rounded-full mb-1">
-              <Layers className="size-[12px] text-[#3b0454] " />
-              <span className="font-bold text-[#3b0454] text-[12px] leading-[16px]">
-                {t('mentorship.live.track', { track: trackName })}
-              </span>
+    <div className="space-y-6 pb-8">
+      {/* Screen 1: Hero + Overlapping Balance Card */}
+      <section aria-labelledby="mentorship-hero-heading">
+        <div className="ms-hero-band relative overflow-hidden rounded-[20px] px-6 pb-14 pt-7 text-white shadow-[var(--ms-shadow-elevated)] sm:px-9 sm:pb-16 sm:pt-9">
+          <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-xl space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.09em] text-white/95">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--ms-online-dot)]" />
+                <span>
+                  {t('mentorship.dashboard.currentTrack', { track: resolvedTrack.toUpperCase() })}
+                </span>
+              </div>
+
+              <h1
+                id="mentorship-hero-heading"
+                className="text-2xl font-extrabold tracking-tight text-white sm:text-[32px] sm:leading-tight"
+              >
+                <bdi>
+                  {firstName
+                    ? t('mentorship.dashboard.greetingNamed', { name: firstName })
+                    : t('mentorship.dashboard.greetingAnonymous')}
+                </bdi>
+              </h1>
+
+              <p className="text-sm text-white/80">{t('mentorship.dashboard.subtitle')}</p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  to={ROUTES.mentorshipMentors}
+                  className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-white/25 bg-[var(--ms-hero-end)] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--ms-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                >
+                  <Users className="size-3.5" aria-hidden="true" />
+                  <span>{t('mentorship.dashboard.browseMentors')}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={scrollToSessions}
+                  className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                >
+                  <Calendar className="size-3.5" aria-hidden="true" />
+                  <span>{t('mentorship.dashboard.viewSessions')}</span>
+                </button>
+              </div>
             </div>
-          )}
 
-          {/* Date Stamp (Figma 142:9138) */}
-          <div className="pt-[6px] text-[#94a3b8] font-bold text-[12px] tracking-[0.6px] uppercase leading-[16px]">
-            {today}
-          </div>
-
-          {/* Heading 1 (Figma 142:9140) */}
-          <h1 className="text-[#0f172a] text-[30px] font-bold tracking-[-0.75px] leading-[36px] mt-0.5">
-            Mentorship
-          </h1>
-
-          {/* Greeting (Figma 142:9143) */}
-          <div className="flex items-center gap-[6px] mt-0.5">
-            <span className="text-[#475569] text-[16px] leading-[24px]">
-              <bdi>{greeting}</bdi>
-            </span>
-            <span className="text-[20px] leading-[28px]">👋</span>
+            <div
+              aria-hidden="true"
+              className="hidden shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 p-6 md:flex"
+            >
+              <div className="flex size-20 items-center justify-center rounded-full border border-white/20 bg-white/10">
+                <Users className="size-9 text-white/90" />
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Top Right Header Action Buttons (Figma 142:9146) */}
-        <div className="flex items-center gap-[12px] flex-wrap">
-          {/* Session Calendar Button (Figma 142:9147) */}
-          <button
-            type="button"
-            onClick={() => navigate(ROUTES.mentorshipMentors)}
-            className="bg-white border border-[#e9d5ff] drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)] flex items-center gap-[6px] px-[17px] py-[9px] rounded-[12px] text-[#475569] text-[14px] font-medium hover:bg-[#faf7fd] transition-all shadow-sm"
+        {/* Overlapping Balance Card */}
+        {balance && (
+          <Card
+            padded={false}
+            className="relative z-20 mx-3 -mt-9 rounded-[16px] border-[var(--ms-border)] bg-[var(--ms-surface)] p-5 shadow-[var(--ms-shadow-card)] sm:mx-6 sm:p-6"
           >
-            <Calendar className="size-[15px] text-[#64748b] " />
-            <span>Session Calendar</span>
-          </button>
+            <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+              <div className="flex flex-1 items-start gap-4">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--ms-border-tint)] bg-[var(--ms-surface-tint)] text-[var(--ms-primary)]">
+                  <Layers className="size-5" aria-hidden="true" />
+                </div>
 
-          {/* Browse Mentors Button (Figma 142:9152) */}
-          <Link
-            to={ROUTES.mentorshipMentors}
-            className="flex items-center gap-[8px] px-[20px] py-[10px] rounded-[12px] text-white font-bold text-[14px] shadow-[0px_4px_14px_0px_rgba(76,5,133,0.35)] hover:opacity-95 transition-all"
-            style={{
-              backgroundImage:
-                'linear-gradient(162.62deg, rgba(106, 42, 138, 0.92) 0%, rgba(59, 4, 84, 0.96) 71.43%)',
-            }}
-          >
-            <Search className="size-[13.5px] text-white" />
-            <span>Browse Mentors</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* Main Two-Column Layout (Figma 142:9157) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left / Main Column (7 cols - Figma 142:9158) */}
-        <div className="lg:col-span-7 flex flex-col gap-[24px]">
-          {/* Section: Upcoming Mentorship Sessions (Figma 142:9159) */}
-          <div className="flex flex-col gap-[16px] w-full">
-            {/* Section Heading & Counter (Figma 142:9160) */}
-            <div>
-              <div className="flex items-center gap-[10px]">
-                <h2 className="text-[#0f172a] text-[18px] font-bold tracking-[-0.45px] leading-[28px]">
-                  Upcoming Sessions
-                </h2>
-                <div className="bg-[#f4f0f8] size-[24px] rounded-full flex items-center justify-center">
-                  <span
-                    className="font-bold text-[12px] leading-[16px] text-transparent bg-clip-text"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(107.41deg, rgba(106, 42, 138, 0.92) 0%, rgba(59, 4, 84, 0.96) 71.43%)',
-                    }}
-                  >
-                    {upcomingSessions.length}
-                  </span>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ms-subtle)]">
+                    {t('mentorship.dashboard.balanceLabel')}
+                  </p>
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="text-2xl font-extrabold text-[var(--ms-ink)]">
+                      {balance.remaining}
+                    </span>
+                    <span className="text-sm font-bold text-[var(--ms-ink)]">
+                      {t('mentorship.common.sessionsRemainingWord')}
+                    </span>
+                    <span className="text-xs text-[var(--ms-muted)]">
+                      {t('mentorship.dashboard.balanceUsage', {
+                        used: balance.used,
+                        total: balance.total,
+                      })}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-[var(--ms-border-soft)]">
+                    <div
+                      className="h-full rounded-full bg-[var(--ms-primary)] transition-all duration-300"
+                      style={{ width: `${balancePct}%` }}
+                    />
+                  </div>
                 </div>
               </div>
-              <p className="text-[#94a3b8] text-[12px] leading-[16px] mt-1">
-                {timeZoneLabel}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--ms-border-soft)] pt-4 lg:border-t-0 lg:pt-0">
+                <div className="text-start lg:text-end">
+                  <p className="text-xs font-bold text-[var(--ms-ink)]">
+                    {t('mentorship.dashboard.readyTitle')}
+                  </p>
+                  <p className="text-[11px] text-[var(--ms-muted)]">
+                    {t('mentorship.dashboard.readySub')}
+                  </p>
+                </div>
+                <MentorshipPrimaryButton
+                  size="sm"
+                  onClick={() => navigate(ROUTES.mentorshipMentors)}
+                  className="!h-9 !px-4 !text-xs"
+                >
+                  {t('mentorship.dashboard.browseMentors')}
+                </MentorshipPrimaryButton>
+              </div>
+            </div>
+          </Card>
+        )}
+      </section>
+
+      {/* 1-Hour Session Reminder Info Strip */}
+      {soonSession && !reminderDismissed && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--ms-border)] bg-[var(--ms-surface)] px-5 py-3 text-xs shadow-[var(--ms-shadow-card)]"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 text-[var(--ms-ink-body)]">
+            <span
+              aria-hidden="true"
+              className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--ms-primary)] text-[11px] font-bold text-white"
+            >
+              i
+            </span>
+            <p className="truncate">
+              <strong className="font-bold text-[var(--ms-ink)]">
+                {t('mentorship.dashboard.reminderPrefix')}
+              </strong>{' '}
+              <span className="text-[var(--ms-muted)]">
+                <bdi>{soonSession.mentorName}</bdi>
+              </span>{' '}
+              {soonSession.topic && (
+                <span className="text-[var(--ms-muted)]">
+                  · <bdi>{soonSession.topic}</bdi>
+                </span>
+              )}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              to={ROUTES.mentorshipSessionDetails.replace(':id', soonSession.id)}
+              className="inline-flex items-center gap-1 font-bold text-[var(--ms-primary)] hover:underline"
+            >
+              <span>{t('mentorship.dashboard.reminderViewSession')}</span>
+              <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              onClick={dismissReminder}
+              aria-label={t('mentorship.cancelModal.close')}
+              className="rounded p-1 text-[var(--ms-subtle)] transition hover:bg-[var(--ms-surface-muted)] hover:text-[var(--ms-ink)]"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Upcoming Sessions Section */}
+      <section id="upcoming-sessions" aria-labelledby="upcoming-sessions-heading" className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="upcoming-sessions-heading" className="text-base font-bold text-[var(--ms-ink)]">
+            {t('mentorship.dashboard.upcomingSessions')}
+          </h2>
+        </div>
+
+        <ActionError messageKey={cancelErrorKey} />
+
+        {upcomingSessions.length === 0 ? (
+          <EmptyState
+            icon={<Calendar className="size-5" />}
+            title={t('mentorship.dashboard.emptyTitle')}
+            description={t('mentorship.dashboard.emptyBody')}
+            action={
+              <MentorshipPrimaryButton onClick={() => navigate(ROUTES.mentorshipMentors)}>
+                {t('mentorship.dashboard.findMentorCta')}
+              </MentorshipPrimaryButton>
+            }
+          />
+        ) : (
+          <div className="space-y-4">
+            {upcomingSessions.map((session) => (
+              <Card
+                key={session.id}
+                padded={false}
+                className="rounded-[18px] border-[var(--ms-border)] bg-[var(--ms-surface)] p-5 shadow-[var(--ms-shadow-card)] sm:p-6"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <MentorAvatar
+                      name={session.mentorName}
+                      avatarUrl={session.mentorAvatarUrl}
+                      online
+                      className="size-11 rounded-full text-sm"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold text-[var(--ms-ink)]">
+                        <bdi>{session.mentorName}</bdi>
+                      </h3>
+                      {(session.mentorTitle || session.mentorCompany) && (
+                        <p className="text-xs text-[var(--ms-muted)]">
+                          <bdi>
+                            {[session.mentorTitle, session.mentorCompany]
+                              .filter(Boolean)
+                              .join(' • ')}
+                          </bdi>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <Badge tone="success">{t('mentorship.dashboard.statusUpcoming')}</Badge>
+                </div>
+
+                {session.topic && (
+                  <div className="mt-4 rounded-xl border border-[var(--ms-border-soft)] bg-[var(--ms-surface-muted)] px-4 py-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--ms-subtle)]">
+                      {t('mentorship.common.topicLabel')}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[var(--ms-ink)]">
+                      <bdi>{session.topic}</bdi>
+                    </p>
+                  </div>
+                )}
+
+                <div className="mt-4 flex flex-col justify-between gap-4 border-t border-[var(--ms-border-soft)] pt-4 sm:flex-row sm:items-center">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--ms-muted)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="size-3.5 text-[var(--ms-subtle)]" aria-hidden="true" />
+                      <span>{session.shortDate}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="size-3.5 text-[var(--ms-subtle)]" aria-hidden="true" />
+                      <span>
+                        {session.time} {t('mentorship.common.localSuffix')}
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Hourglass className="size-3.5 text-[var(--ms-subtle)]" aria-hidden="true" />
+                      <span>{session.duration}</span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 self-end sm:self-auto">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setCancelModalSessionId(session.id)}
+                      className="!h-9 !px-3.5 !text-xs !font-bold !text-danger hover:!bg-danger-soft"
+                    >
+                      {t('mentorship.dashboard.cancelAction')}
+                    </Button>
+                    <MentorshipPrimaryButton
+                      size="sm"
+                      onClick={() =>
+                        navigate(ROUTES.mentorshipSessionDetails.replace(':id', session.id))
+                      }
+                      className="!h-9 !px-4 !text-xs"
+                    >
+                      {t('mentorship.dashboard.viewSessionAction')}
+                    </MentorshipPrimaryButton>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Mentors You Can Book Section */}
+      {bookableMentorCards.length > 0 && (
+        <section aria-labelledby="bookable-mentors-heading" className="space-y-4 pt-2">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="bookable-mentors-heading" className="text-base font-bold text-[var(--ms-ink)]">
+                {t('mentorship.dashboard.mentorsYouCanBook')}
+              </h2>
+              <p className="text-xs text-[var(--ms-muted)]">
+                {t('mentorship.dashboard.mentorsYouCanBookSub', { track: resolvedTrack })}
               </p>
             </div>
 
-            <ActionError messageKey={cancelErrorKey} />
-
-            {/* Session Cards List */}
-            {upcomingSessions.length === 0 ? (
-              <div className="bg-white border border-[#f1ecf7] rounded-[20px] p-8 text-center shadow-sm">
-                <Calendar className="size-10 text-[#672b97] mx-auto mb-3 opacity-60" />
-                <h3 className="font-bold text-[#0f172a] text-base mb-1">
-                  No upcoming sessions
-                </h3>
-                <p className="text-xs text-[#64748b] max-w-sm mx-auto mb-5">
-                  Book a 1:1 session with a mentor in your track to review your sprint work or get career advice.
-                </p>
-                <Link
-                  to={ROUTES.mentorshipMentors}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] text-white font-bold text-xs shadow-md"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(162.62deg, rgba(106, 42, 138, 0.92) 0%, rgba(59, 4, 84, 0.96) 71.43%)',
-                  }}
-                >
-                  <Search className="size-3.5" />
-                  <span>Browse Available Mentors</span>
-                </Link>
-              </div>
-            ) : (
-              <div className="space-y-[16px]">
-                {upcomingSessions.slice(0, 2).map((session, index) => (
-                  <div
-                    key={session.id}
-                    className="bg-white border border-[#f1ecf7] rounded-[20px] p-[21px] shadow-[0px_2px_10px_-2px_rgba(93,25,143,0.04),0px_1px_3px_-1px_rgba(0,0,0,0.05)] hover:shadow-md transition-shadow relative"
-                    data-node-id={index === 0 ? '142:9169' : '142:9211'}
-                  >
-                    {/* Header Row (Figma 142:9171) */}
-                    <div className="border-b border-[rgba(243,232,255,0.6)] pb-[13px] flex items-center justify-between mb-4">
-                      <span className="text-[#94a3b8] text-[11px] font-bold tracking-[0.55px] uppercase leading-[16.5px]">
-                        SESSION {index + 1}
-                      </span>
-                      <div className="bg-[#ecfdf5] rounded-full px-[12px] py-[2px] flex gap-[6px] items-center">
-                        <span className="bg-[#10b981] size-[6px] rounded-full" />
-                        <span className="text-[#047857] text-[12px] font-bold leading-[16px]">
-                          Upcoming
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Content Row: Date badge + Details (Figma 142:9177) */}
-                    <div className="flex gap-[16px] items-start mb-4">
-                      {/* Date Block (Figma 142:9178) */}
-                      <div className="bg-[#f4f0f8] border border-[#f3e8ff] rounded-[12px] p-[9px] w-[64px] flex flex-col items-center justify-center shrink-0">
-                        <span className="text-[#672b97] text-[11px] font-bold tracking-[0.55px] uppercase leading-[16.5px]">
-                          {session.month}
-                        </span>
-                        <div className="pt-[2px]">
-                          <span
-                            className="text-[24px] font-bold leading-[24px] text-transparent bg-clip-text"
-                            style={{
-                              backgroundImage:
-                                'linear-gradient(112.66deg, rgba(106, 42, 138, 0.92) 0%, rgba(59, 4, 84, 0.96) 71.43%)',
-                            }}
-                          >
-                            {session.day}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Mentor Info (Figma 142:9184) */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-[#0f172a] text-[16px] font-bold leading-[20px]">
-                            <bdi>{session.mentorName}</bdi>
-                          </h3>
-                          <div className="flex items-center gap-[4px] text-[#64748b] text-[12px] shrink-0">
-                            <Clock className="size-[11.67px]" />
-                            <span>{session.duration}</span>
-                          </div>
-                        </div>
-
-                        <div className="pt-[8px] flex items-center gap-[6px] text-[#64748b] text-[12px] leading-[16px]">
-                          <Calendar className="size-[12.5px]" />
-                          <span>{session.fullDate} • {session.time}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Bottom Action Buttons (Figma 142:9203) */}
-                    <div className="border-t border-[rgba(243,232,255,0.6)] pt-[9px] flex gap-[12px] items-center">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigate(ROUTES.mentorshipSessionDetails.replace(':id', session.id))
-                        }
-                        className="flex-1 rounded-[12px] py-[8px] px-[16px] text-white font-bold text-[12px] text-center shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] hover:opacity-95 transition-opacity"
-                        style={{
-                          backgroundImage:
-                            'linear-gradient(174.26deg, rgba(106, 42, 138, 0.92) 0%, rgba(59, 4, 84, 0.96) 71.43%)',
-                        }}
-                      >
-                        View Session
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setCancelModalSessionId(session.id)}
-                        className="border border-[rgba(243,232,255,0.8)] rounded-[12px] px-[17px] py-[8px] flex items-center gap-[4px] text-[#64748b] hover:text-rose-600 hover:border-rose-300 text-[12px] transition-colors"
-                      >
-                        <XCircle className="size-[12.5px]" />
-                        <span>Cancel</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Cancellation Policy Banner (Figma 142:9253) */}
-          <div className="bg-[#fffbeb] border border-[#fef3c7] rounded-[12px] px-[17px] py-[11px] flex gap-[10px] items-start">
-            <Clock className="size-[15px] text-[#b45309] shrink-0 mt-0.5" />
-            <div className="text-[#b45309] text-[12px] leading-[16.5px]">
-              <span className="font-bold">Cancellation Policy:</span>{' '}
-              <span>
-                Cancel 24+ hours before your session to return it to your balance. Late cancellations use the session credit.
-              </span>
-            </div>
-          </div>
-
-          {/* Session Reminder Alert (Figma 142:9258), only for a session starting within the hour */}
-          {soonSession && !reminderDismissed && (
-            <div className="bg-[#eff6ff] border border-[rgba(191,219,254,0.8)] rounded-[12px] p-[17px] flex gap-[12px] items-start">
-              <AlertCircle className="size-[20px] text-[#1d4ed8] shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <div className="font-bold text-[#172554] text-[12px] leading-[15px] mb-1">
-                  {t('mentorship.live.reminderTitle')}
-                </div>
-                <div className="text-[#1d4ed8] text-[12px] leading-[16.5px]">
-                  {t('mentorship.live.reminderBody', { mentor: soonSession.mentorName, time: soonSession.time })}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={dismissReminder}
-                className="p-1 rounded text-[#1d4ed8] hover:bg-blue-100 transition-colors"
-                aria-label="Dismiss alert"
-              >
-                <X className="size-[16px]" />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Right / Supporting Column (5 cols - Figma 142:9270) */}
-        <div className="lg:col-span-5 flex flex-col gap-[24px]">
-          {/* Section: Session Allowance Status (Figma 142:9271) */}
-          <div className="bg-white border border-[#f1ecf7] rounded-[20px] pb-[45px] pt-[25px] px-[25px] shadow-[0px_2px_10px_-2px_rgba(93,25,143,0.04),0px_1px_3px_-1px_rgba(0,0,0,0.05)] flex flex-col gap-[14px]">
-            {/* Header: Title + Pill (Figma 142:9273) */}
-            <div className="flex items-center justify-between">
-              <span className="text-[#94a3b8] text-[11px] font-bold tracking-[0.55px] uppercase leading-[16.5px]">
-                YOUR SESSIONS
-              </span>
-              {balance && (
-                <div className="bg-[#f4f0f8] px-[12px] py-[4px] rounded-full">
-                  <span className="text-[#672b97] font-bold text-[12px] leading-[16px]">
-                    {balance.packageName}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {balance ? (
-              <>
-                {/* Total Count (Figma 142:9278) */}
-                <div className="flex items-baseline gap-[8px]">
-                  <span className="text-[#0f172a] text-[30px] font-bold leading-[30px]">
-                    {balance.total}
-                  </span>
-                  <span className="text-[#64748b] text-[14px] leading-[20px]">
-                    sessions total
-                  </span>
-                </div>
-
-                {/* Progress Bar Track (Figma 142:9284) */}
-                <div className="bg-[#f1edf5] h-[10px] rounded-full overflow-hidden">
-                  <div
-                    className="bg-[#5d198f] h-full rounded-full transition-all duration-500"
-                    style={{ width: `${balance.total ? Math.min(100, (balance.used / balance.total) * 100) : 0}%` }}
-                  />
-                </div>
-
-                {/* Split Completed vs Remaining Boxes (Figma 142:9286) */}
-                <div className="grid grid-cols-2 gap-[14px] pt-[4px]">
-                  <div className="bg-[#f8f5fa] border border-[rgba(243,232,255,0.5)] rounded-[12px] px-[17px] py-[15px] flex flex-col items-center justify-center">
-                    <span className="text-[#1e293b] text-[24px] font-bold leading-[30px]">
-                      {balance.completed}
-                    </span>
-                    <span className="text-[#64748b] text-[12px] leading-[16px] pt-[2px]">
-                      Completed
-                    </span>
-                  </div>
-
-                  <div className="bg-[#f8f5fa] border border-[rgba(243,232,255,0.5)] rounded-[12px] px-[17px] py-[15px] flex flex-col items-center justify-center">
-                    <span className="text-[#5d198f] text-[24px] font-bold leading-[30px]">
-                      {balance.remaining}
-                    </span>
-                    <span className="text-[rgba(93,25,143,0.8)] font-bold text-[12px] leading-[16px] pt-[2px]">
-                      Remaining
-                    </span>
-                  </div>
-                </div>
-                <p className="text-[11px] leading-[16px] text-[#94a3b8]">{t('mentorship.live.balanceNote')}</p>
-              </>
-            ) : (
-              <p className="text-[13px] leading-[20px] text-[#64748b]">{t('mentorship.live.noBalance')}</p>
-            )}
-          </div>
-
-          {/* Primary Action Card / CTA (Figma 142:9299) */}
-          <div
-            className="rounded-[20px] p-[24px] flex flex-col gap-[8px] text-white shadow-[0px_4px_14px_0px_rgba(76,5,133,0.3)] relative overflow-hidden"
-            style={{
-              backgroundImage:
-                'linear-gradient(156.28deg, rgb(76, 5, 133) 0%, rgb(58, 3, 83) 100%)',
-            }}
-            data-node-id="142:9299"
-          >
-            <div className="flex items-center gap-[8px]">
-              <Sparkles className="size-[16.67px] text-[#e9d5ff]" />
-              <span className="text-[#e9d5ff] font-bold text-[12px] tracking-[0.6px] uppercase leading-[16px]">
-                BOOK 1:1 MENTORSHIP
-              </span>
-            </div>
-
-            <h3 className="font-bold text-[18px] text-white leading-[22.5px] pt-1">
-              Ready for your next review?
-            </h3>
-
-            <p className="text-[12px] text-[rgba(243,232,255,0.8)] leading-[19.5px] pb-2">
-              Find a mentor in your track and book an available 1:1 session.
-            </p>
-
             <Link
               to={ROUTES.mentorshipMentors}
-              className="bg-white rounded-[12px] py-[14px] px-[16px] flex items-center justify-center gap-[8px] shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1)] hover:bg-slate-50 transition-colors w-full group"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--ms-primary)] hover:underline"
             >
-              <Search className="size-[13.5px] text-[#5d198f]" />
-              <span
-                className="font-bold text-[14px] leading-[20px] text-transparent bg-clip-text"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(166.24deg, rgba(106, 42, 138, 0.92) 0%, rgba(59, 4, 84, 0.96) 71.43%)',
-                }}
-              >
-                Browse Mentors
-              </span>
-              <ArrowRight className="size-[13.5px] text-[#5d198f] group-hover:translate-x-0.5 transition-transform" />
+              <span>{t('mentorship.dashboard.viewAllMentors')}</span>
+              <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
             </Link>
           </div>
 
-          {/* Mentorship Guidelines Info Card (Figma 142:9318) */}
-          <div
-            className="bg-[#f8fafc] border border-[rgba(243,232,255,0.6)] drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)] rounded-[20px] p-[17px] flex flex-col gap-[10px]"
-            data-node-id="142:9318"
-          >
-            <div className="flex items-center gap-[6px]">
-              <Sparkles className="size-[15px] text-[#334155] " />
-              <h4 className="font-bold text-[#334155] text-[12px] tracking-[0.3px] uppercase leading-[16px]">
-                MENTORSHIP GUIDELINES
-              </h4>
-            </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {bookableMentorCards.map((mentor) => (
+              <Card
+                key={mentor.id}
+                padded={false}
+                className="flex flex-col justify-between rounded-[16px] border-[var(--ms-border)] bg-[var(--ms-surface)] p-5 shadow-[var(--ms-shadow-card)]"
+              >
+                <div className="flex items-center gap-3.5">
+                  <MentorAvatar name={mentor.name} online className="size-11 rounded-full text-sm" />
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-bold text-[var(--ms-ink)]">
+                      <bdi>{mentor.name}</bdi>
+                    </h3>
+                    <p className="truncate text-xs text-[var(--ms-muted)]">
+                      <bdi>{mentor.role}</bdi>
+                    </p>
+                  </div>
+                </div>
 
-            <div className="flex flex-col gap-[8px]">
-              <div className="flex gap-[6px] items-start text-[#64748b] text-[11px] leading-[16.5px]">
-                <CheckCircle2 className="size-[13.5px] text-[#5d198f] shrink-0 mt-0.5" />
-                <span>Prepare 2–3 specific questions or project blockers before your session.</span>
-              </div>
-              <div className="flex gap-[6px] items-start text-[#64748b] text-[11px] leading-[16.5px]">
-                <CheckCircle2 className="size-[13.5px] text-[#5d198f] shrink-0 mt-0.5" />
-                <span>Share links to your code, Pull Requests, or Figma designs in advance.</span>
-              </div>
-              <div className="flex gap-[6px] items-start text-[#64748b] text-[11px] leading-[16.5px]">
-                <CheckCircle2 className="size-[13.5px] text-[#5d198f] shrink-0 mt-0.5" />
-                <span>Take notes and follow up on actionable feedback within 48 hours.</span>
-              </div>
-            </div>
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[var(--ms-surface-muted)] px-3.5 py-2.5 text-xs">
+                  <div>
+                    <p className="text-[10px] font-medium text-[var(--ms-subtle)]">
+                      {t('mentorship.dashboard.nextAvailableSlot')}
+                    </p>
+                    <p className="font-semibold text-[var(--ms-ink)]">{mentor.nextSlot}</p>
+                  </div>
+                  <span className="shrink-0 text-[11px] font-medium text-[var(--ms-muted)]">
+                    {mentor.duration}
+                  </span>
+                </div>
+
+                <div className="mt-3">
+                  <Link
+                    to={ROUTES.mentorshipMentorProfile.replace(':id', mentor.id)}
+                    className="flex h-9 w-full items-center justify-center rounded-[10px] border border-[var(--ms-border)] bg-[var(--ms-surface)] text-xs font-semibold text-[var(--ms-ink)] transition hover:border-[var(--ms-border-tint)] hover:bg-[var(--ms-surface-tint)] hover:text-[var(--ms-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ms-primary)]"
+                  >
+                    {t('mentorship.dashboard.viewProfile')}
+                  </Link>
+                </div>
+              </Card>
+            ))}
           </div>
-        </div>
-      </div>
-
-      {/* Cancel Modal */}
-      {cancelModalSessionId && (
-        <CancelSessionModal
-          isOpen={true}
-          isLateCancellation={isLateCancel}
-          isSubmitting={isCancelling}
-          onClose={() => setCancelModalSessionId(null)}
-          onConfirm={() => void handleConfirmCancel()}
-        />
+        </section>
       )}
+
+      {/* Footer Note */}
+      <footer className="flex items-center gap-2 border-t border-[var(--ms-border-soft)] pt-4 text-[11px] text-[var(--ms-muted)]">
+        <Info className="size-3.5 shrink-0 text-[var(--ms-subtle)]" aria-hidden="true" />
+        <p>{t('mentorship.dashboard.footerNote')}</p>
+      </footer>
+
+      <CancelSessionModal
+        isOpen={Boolean(cancelModalSessionId)}
+        isLateCancellation={isLateCancel}
+        isSubmitting={isCancelling}
+        session={cancelTarget}
+        onClose={() => setCancelModalSessionId(null)}
+        onConfirm={() => void handleConfirmCancel()}
+      />
     </div>
   );
 };

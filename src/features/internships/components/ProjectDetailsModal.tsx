@@ -97,7 +97,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({
             <span
               className={cn(
                 'rounded-full px-3 py-1 text-[11px] font-bold',
-                isCompleted ? 'bg-background-subtle text-primary-dark' : 'bg-[#e3fbe5] text-[#068f2f]'
+                isCompleted ? 'bg-background-subtle text-primary-darker' : 'bg-[#e3fbe5] text-[#068f2f]'
               )}
             >
               {t(isCompleted ? 'dashboard.project.completed' : 'dashboard.project.active')}

@@ -61,7 +61,7 @@ export function GithubUsernameCard({ initialStatus = 'add', initialUsername = ''
   return (
     <section aria-labelledby="github-title" className={cn(OUTLINE_CARD, 'p-6', (invalid || status === 'missing') && 'border-[3px] border-[#c53131]')}>
       <IconHeading icon={githubIcon} className="gap-2">
-        <h2 id="github-title" className={cn('text-base font-semibold', invalid ? 'text-error' : status === 'missing' ? 'text-primary-dark' : 'text-primary')}>
+        <h2 id="github-title" className={cn('text-base font-semibold', invalid ? 'text-error' : status === 'missing' ? 'text-primary-darker' : 'text-primary')}>
           {t(`dashboard.github.${copyKey}.title`)}
         </h2>
       </IconHeading>

@@ -19,7 +19,7 @@ import { safeHttpUrl } from '@/shared/utils/url';
 // when the Senior approves it, and other members' tasks are read-only.
 
 const COLUMNS: ReadonlyArray<{ column: BoardColumn; icon: string; columnClass: string; labelClass: string }> = [
-  { column: 'todo', icon: layerIcon, columnClass: 'bg-background-subtle', labelClass: 'text-primary-dark' },
+  { column: 'todo', icon: layerIcon, columnClass: 'bg-background-subtle', labelClass: 'text-primary-darker' },
   { column: 'inProgress', icon: timerIcon, columnClass: 'bg-[#d2e0ff]', labelClass: 'text-[#0057ff]' },
   { column: 'inReview', icon: starIcon, columnClass: 'bg-[#fff8e6]', labelClass: 'text-[#606202]' },
   { column: 'completed', icon: doneIcon, columnClass: 'bg-[#e6ffed]', labelClass: 'text-[#068f2f]' },
@@ -62,9 +62,9 @@ export function TaskBoard({ tasks, myUserId, onMove, moveErrorKey }: TaskBoardPr
           {t('dashboard.board.moveError')} {t(moveErrorKey)}
         </p>
       )}
-      <div className="flex rounded-[20px] border border-primary-dark/50" role="group" aria-label={t('dashboard.board.viewLabel')}>
+      <div className="flex rounded-[20px] border border-primary-darker/50" role="group" aria-label={t('dashboard.board.viewLabel')}>
         {(['mine', 'squad'] as const).map((tab) => (
-          <button key={tab} type="button" aria-pressed={view === tab} onClick={() => setView(tab)} className={cn('min-h-[57px] flex-1 rounded-[20px] px-3 text-sm font-semibold sm:text-xl', view === tab ? 'bg-background-subtle text-black shadow-[0_4px_4px_rgba(0,0,0,0.25)]' : 'text-primary-dark')}>
+          <button key={tab} type="button" aria-pressed={view === tab} onClick={() => setView(tab)} className={cn('min-h-[57px] flex-1 rounded-[20px] px-3 text-sm font-semibold sm:text-xl', view === tab ? 'bg-background-subtle text-black shadow-[0_4px_4px_rgba(0,0,0,0.25)]' : 'text-primary-darker')}>
             {t(`dashboard.board.tabs.${tab}`)}
           </button>
         ))}

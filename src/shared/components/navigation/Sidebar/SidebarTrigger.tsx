@@ -21,7 +21,7 @@ export function SidebarTrigger({ className, isOnDark = false }: { className?: st
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2',
         isOnDark
-          ? 'size-11 border border-[rgba(185,205,238,0.14)] bg-[rgba(13,36,85,0.72)] text-input hover:bg-primary-dark focus-visible:ring-highlight'
+          ? 'size-11 border border-[rgba(185,205,238,0.14)] bg-[rgba(13,36,85,0.72)] text-input hover:bg-primary-darker focus-visible:ring-highlight'
           : 'size-12 bg-[#f4f4f4] text-[#1f2937] shadow-[0_2px_10px_rgba(59,4,84,0.1)] hover:bg-[#ece4f3] focus-visible:ring-[#5a198f]',
         className,
       )}

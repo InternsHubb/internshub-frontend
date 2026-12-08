@@ -37,6 +37,8 @@ interface SeniorCardProps {
   journeyHref?: string;
   className?: string;
   expandOnHover?: boolean;
+  /** Landing-page-only Figma navy/blue palette; shared SeniorJourneyPage keeps 'default'. */
+  variant?: 'default' | 'landing';
 }
 
 export const SeniorCard: React.FC<SeniorCardProps> = ({
@@ -44,7 +46,9 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
   journeyHref,
   className = '',
   expandOnHover = false,
+  variant = 'default',
 }) => {
+  const isLanding = variant === 'landing';
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === 'ar';
   const cardRef = useRef<HTMLDivElement>(null);
@@ -147,21 +151,37 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
           ? 'transform 0.12s ease-out, box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1)'
           : 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
       }}
-      className={`group relative flex flex-col justify-between rounded-[24px] bg-white border border-[#eeddfc] p-6 sm:p-7 shadow-[0_4px_20px_rgba(90,25,143,0.06)] hover:shadow-[0_20px_45px_-12px_rgba(90,25,143,0.18)] hover:border-[#cb8cfe] transition-all will-change-transform text-start ${
-        expandOnHover ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5a198f]' : ''
+      className={`group relative flex flex-col justify-between rounded-[24px] bg-white border p-6 sm:p-7 transition-all will-change-transform text-start ${
+        isLanding
+          ? 'border-[#DCE7F8] shadow-[0_6px_22px_rgba(11,26,59,0.06)] hover:shadow-[0_20px_45px_-12px_rgba(29,78,216,0.18)] hover:border-[#BFD4F5]'
+          : 'border-[#eeddfc] shadow-[0_4px_20px_rgba(90,25,143,0.06)] hover:shadow-[0_20px_45px_-12px_rgba(90,25,143,0.18)] hover:border-[#cb8cfe]'
+      } ${
+        expandOnHover
+          ? `cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${
+              isLanding ? 'focus-visible:ring-[#1D4ED8]' : 'focus-visible:ring-[#5a198f]'
+            }`
+          : ''
       } ${className}`}
     >
       {/* Decorative gradient highlight on top edge */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-8 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#a855f7]/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className={`absolute inset-x-8 top-0 h-[2px] bg-gradient-to-r from-transparent ${
+          isLanding ? 'via-[#1D4ED8]/45' : 'via-[#a855f7]/40'
+        } to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
       />
 
       <div>
         {/* Top Header: Avatar + Demo Badge + Experience Badge */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="relative shrink-0">
-            <div className="size-[68px] sm:size-[72px] rounded-2xl overflow-hidden ring-3 ring-purple-100/80 group-hover:ring-purple-300 transition-all duration-300 bg-[#fbf7fe]">
+            <div
+              className={`size-[68px] sm:size-[72px] rounded-2xl overflow-hidden ring-3 transition-all duration-300 ${
+                isLanding
+                  ? 'ring-[#DCE7F8] group-hover:ring-[#93C5FD] bg-[#F4F8FE]'
+                  : 'ring-purple-100/80 group-hover:ring-purple-300 bg-[#fbf7fe]'
+              }`}
+            >
               <img
                 src={imgSrc}
                 alt={displayName}
@@ -177,15 +197,23 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
             {/* Verified icon badge */}
             <div
               title={t('experience.verifiedJourney')}
-              className="absolute -bottom-1 -right-1 bg-[#5a198f] text-white rounded-full p-1 shadow-xs ring-2 ring-white"
+              className={`absolute -bottom-1 -right-1 text-white rounded-full p-1 shadow-xs ring-2 ring-white ${
+                isLanding ? 'bg-[#0B1E46]' : 'bg-[#5a198f]'
+              }`}
             >
               <CheckCircle2 className="size-3 text-white stroke-[2.5]" />
             </div>
           </div>
 
           <div className="flex flex-col items-end gap-1.5 text-end">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-[#5a198f] border border-purple-200/70">
-              <Sparkles className="size-3 text-[#dc6e0d]" />
+            <span
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                isLanding
+                  ? 'bg-[#E5FAFD] text-[#0891B2] border-[#BCEEF7]'
+                  : 'bg-purple-50 text-[#5a198f] border-purple-200/70'
+              }`}
+            >
+              <Sparkles className={`size-3 ${isLanding ? 'text-[#0891B2]' : 'text-[#dc6e0d]'}`} />
               {t('experience.yearsExperience', { years: senior.yearsOfExperience })}
             </span>
             <span className="text-[10.5px] font-medium text-slate-500 uppercase tracking-wider truncate max-w-[130px]">
@@ -196,10 +224,20 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
 
         {/* Identity & Title */}
         <div className="mb-2.5">
-          <h3 className="text-[19px] sm:text-[21px] font-bold text-[#111827] tracking-tight group-hover:text-[#5a198f] transition-colors leading-snug">
+          <h3
+            className={`text-[19px] sm:text-[21px] font-bold tracking-tight transition-colors leading-snug ${
+              isLanding
+                ? 'text-[#0B1A3B] group-hover:text-[#1A47A6]'
+                : 'text-[#111827] group-hover:text-[#5a198f]'
+            }`}
+          >
             {displayName}
           </h3>
-          <p className="text-[13.5px] font-semibold text-[#5a198f] mt-0.5 leading-snug">
+          <p
+            className={`text-[13.5px] font-semibold mt-0.5 leading-snug ${
+              isLanding ? 'text-[#1A47A6]' : 'text-[#5a198f]'
+            }`}
+          >
             {displayRole}
           </p>
           <p className="text-[11.5px] text-[#6b7280] font-medium mt-0.5 truncate">
@@ -221,7 +259,11 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
           {senior.skills.slice(0, isExpanded ? 6 : 3).map((skill) => (
             <span
               key={skill}
-              className="px-2 py-0.5 text-[11px] font-medium rounded-lg bg-[#f8f3fc] text-[#4c0585] border border-purple-100/60 transition-colors group-hover:bg-[#f3e8ff]"
+              className={`px-2 py-0.5 text-[11px] font-medium rounded-lg border transition-colors ${
+                isLanding
+                  ? 'bg-[#EEF4FD] text-[#1A47A6] border-[#DCE7F8] group-hover:bg-[#E1ECFC]'
+                  : 'bg-[#f8f3fc] text-[#4c0585] border-purple-100/60 group-hover:bg-[#f3e8ff]'
+              }`}
             >
               {skill}
             </span>
@@ -242,23 +284,37 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
             isExpanded ? 'grid-rows-[1fr] opacity-100 mb-4' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
           }`}
         >
-          <div className="overflow-hidden flex flex-col gap-3.5 pt-3 border-t border-purple-100">
+          <div
+            className={`overflow-hidden flex flex-col gap-3.5 pt-3 border-t ${
+              isLanding ? 'border-[#E3ECF8]' : 'border-purple-100'
+            }`}
+          >
             {/* Experience Stats Row */}
-            <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#faf6fe] border border-purple-100/80 text-center">
+            <div
+              className={`grid grid-cols-3 gap-2 p-2.5 rounded-xl border text-center ${
+                isLanding ? 'bg-[#F4F8FE] border-[#DCE7F8]' : 'bg-[#faf6fe] border-purple-100/80'
+              }`}
+            >
               <div>
-                <div className="text-[13px] font-black text-[#5a198f]">{senior.stats.yearsExp}+</div>
+                <div className={`text-[13px] font-black ${isLanding ? 'text-[#1A47A6]' : 'text-[#5a198f]'}`}>
+                  {senior.stats.yearsExp}+
+                </div>
                 <div className="text-[9.5px] font-medium text-slate-500 leading-tight">
                   {isRtl ? 'سنوات خبرة' : 'Years Exp'}
                 </div>
               </div>
-              <div className="border-x border-purple-200/60">
-                <div className="text-[13px] font-black text-[#5a198f]">{senior.stats.projectsCompleted}</div>
+              <div className={`border-x ${isLanding ? 'border-[#CFE0FA]' : 'border-purple-200/60'}`}>
+                <div className={`text-[13px] font-black ${isLanding ? 'text-[#1A47A6]' : 'text-[#5a198f]'}`}>
+                  {senior.stats.projectsCompleted}
+                </div>
                 <div className="text-[9.5px] font-medium text-slate-500 leading-tight">
                   {isRtl ? 'مشروع مكتمل' : 'Shipped'}
                 </div>
               </div>
               <div>
-                <div className="text-[13px] font-black text-[#5a198f]">{senior.stats.menteesGuided}</div>
+                <div className={`text-[13px] font-black ${isLanding ? 'text-[#1A47A6]' : 'text-[#5a198f]'}`}>
+                  {senior.stats.menteesGuided}
+                </div>
                 <div className="text-[9.5px] font-medium text-slate-500 leading-tight">
                   {isRtl ? 'مستفيد' : 'Mentees'}
                 </div>
@@ -269,7 +325,7 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
             {senior.featuredProjects && senior.featuredProjects.length > 0 && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-start">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1">
-                  <FolderGit2 className="size-3.5 text-[#5a198f]" />
+                  <FolderGit2 className={`size-3.5 ${isLanding ? 'text-[#1A47A6]' : 'text-[#5a198f]'}`} />
                   <span>{isRtl ? 'أبرز المشاريع والتأثير:' : 'Featured Project:'}</span>
                 </div>
                 <div className="text-[12.5px] font-bold text-slate-900 leading-snug">
@@ -341,7 +397,11 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
                   onClick={(e) => e.stopPropagation()}
                   title="Portfolio"
                   aria-label={`${displayName} Portfolio`}
-                  className="size-7 rounded-lg bg-purple-50 hover:bg-[#5a198f] text-[#5a198f] hover:text-white flex items-center justify-center transition-colors"
+                  className={`size-7 rounded-lg flex items-center justify-center transition-colors ${
+                    isLanding
+                      ? 'bg-[#EEF4FD] hover:bg-[#0B1E46] text-[#1A47A6] hover:text-white'
+                      : 'bg-purple-50 hover:bg-[#5a198f] text-[#5a198f] hover:text-white'
+                  }`}
                 >
                   <Globe className="size-3.5" />
                 </a>
@@ -352,13 +412,21 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
       )}
 
       {/* Action Buttons Section */}
-      <div className="pt-3 border-t border-purple-50/80 flex items-center gap-2">
+      <div
+        className={`pt-3 border-t flex items-center gap-2 ${
+          isLanding ? 'border-[#E6EEF9]' : 'border-purple-50/80'
+        }`}
+      >
         {/* Primary "Explore Their Journey" Navigation Button */}
         <Link
           to={journeyHref || seniorProfilePath(senior.id)}
           onClick={(e) => e.stopPropagation()}
           aria-label={`Explore career journey of ${displayName}`}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-purple-50/90 hover:bg-[#5a198f] text-[#5a198f] hover:text-white border border-[#cb8cfe]/60 hover:border-[#5a198f] text-[12.5px] sm:text-[13px] font-semibold transition-all duration-200 group/btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5a198f] active:scale-[0.98]"
+          className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-[12.5px] sm:text-[13px] font-semibold transition-all duration-200 group/btn focus-visible:outline-none focus-visible:ring-2 active:scale-[0.98] ${
+            isLanding
+              ? 'bg-[#EAF1FD] hover:bg-[#0B1E46] text-[#1A47A6] hover:text-white border-[#D3E2FA] hover:border-[#0B1E46] focus-visible:ring-[#1D4ED8]'
+              : 'bg-purple-50/90 hover:bg-[#5a198f] text-[#5a198f] hover:text-white border-[#cb8cfe]/60 hover:border-[#5a198f] focus-visible:ring-[#5a198f]'
+          }`}
         >
           <span>{t('experience.exploreJourney')}</span>
           {isRtl ? (
@@ -390,7 +458,9 @@ export const SeniorCard: React.FC<SeniorCardProps> = ({
               setIsTappedOpen((prev) => !prev);
             }}
             aria-label={isExpanded ? 'Collapse profile' : 'Expand profile'}
-            className="size-[38px] rounded-xl bg-slate-100 hover:bg-purple-100 text-slate-700 hover:text-[#5a198f] flex items-center justify-center transition-colors md:hidden shrink-0"
+            className={`size-[38px] rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center transition-colors md:hidden shrink-0 ${
+              isLanding ? 'hover:bg-[#EAF1FD] hover:text-[#1A47A6]' : 'hover:bg-purple-100 hover:text-[#5a198f]'
+            }`}
           >
             {isExpanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           </button>

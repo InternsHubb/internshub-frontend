@@ -1,4 +1,4 @@
 export {
-  coursesDashboardChildren,
+  coursesDashboardRoutes,
   coursesStandaloneRoutes,
 } from '@/features/courses/routes';

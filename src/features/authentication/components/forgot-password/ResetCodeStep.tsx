@@ -128,8 +128,8 @@ export default function ResetCodeStep({ email, lang, initialCode = "", initialEr
   return (
     <form onSubmit={handleNext} noValidate>
       <p
-        className="inline-block rounded-[9px] px-[11px] py-[5px] text-[10px] font-bold leading-[15px]"
-        style={{ background: C.pillBg, color: C.pillText, letterSpacing: "1px" }}
+        className="inline-block rounded-[8px] px-[10px] py-[7px] text-[10px] font-semibold uppercase leading-none tracking-[0.12em]"
+        style={{ background: C.pillBg, color: C.pillText }}
       >
         {t.label}
       </p>
@@ -160,8 +160,8 @@ export default function ResetCodeStep({ email, lang, initialCode = "", initialEr
         aria-invalid={codeInvalid}
         aria-describedby={error ? "code-error" : undefined}
         onChange={handleChange}
-        className={`h-[55px] w-full rounded-[13px] border px-4 font-mono text-[13px] outline-none placeholder:font-sans placeholder:text-[#9992A3] focus:ring-2 rtl:text-right ${
-          codeInvalid ? "focus:ring-red-100" : "focus:border-[#8A48AD] focus:ring-purple-100"
+        className={`h-[54px] w-full rounded-[12px] border px-4 font-mono text-[13px] outline-none transition placeholder:font-sans placeholder:text-[#46536B]/50 focus:bg-white focus:ring-4 rtl:text-right ${
+          codeInvalid ? "focus:ring-red-100" : "focus:border-[#2E6BF0] focus:ring-[#2E6BF0]/12"
         }`}
         style={{
           background: codeInvalid ? "#FFF5F5" : C.fieldBg,
@@ -184,7 +184,7 @@ export default function ResetCodeStep({ email, lang, initialCode = "", initialEr
       <button
         type="submit"
         disabled={isResending}
-        className="mt-4 flex h-[51px] w-full items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-300 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-4 flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[13px] text-[13px] font-semibold text-white transition hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#2E6BF0]/30 disabled:cursor-not-allowed disabled:opacity-60"
         style={{ background: buttonBg, boxShadow: buttonShadow }}
       >
         {t.next}
@@ -196,8 +196,8 @@ export default function ResetCodeStep({ email, lang, initialCode = "", initialEr
           type="button"
           onClick={handleResend}
           disabled={isResending || cooldown > 0}
-          className="text-[12px] leading-[16px] hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:no-underline"
-          style={{ color: C.purple }}
+          className="cursor-pointer text-[12px] font-medium leading-[16px] hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:no-underline"
+          style={{ color: C.brand }}
         >
           {resendLabel}
         </button>
@@ -207,7 +207,7 @@ export default function ResetCodeStep({ email, lang, initialCode = "", initialEr
         className="mt-6 flex items-center gap-3 rounded-xl border px-4 py-4"
         style={{ background: C.noteBg, borderColor: C.noteBorder }}
       >
-        <span style={{ color: C.purple }}><ShieldIcon /></span>
+        <span style={{ color: C.brand }}><ShieldIcon /></span>
         <p className="text-[12px] leading-[16px]" style={{ color: C.gray600 }}>{t.note}</p>
       </div>
     </form>
