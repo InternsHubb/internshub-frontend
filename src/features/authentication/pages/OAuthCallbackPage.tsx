@@ -48,8 +48,8 @@ export default function MicrosoftCallback() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white" role="status">
-      <div className="size-8 animate-spin rounded-full border-3 border-purple-600 border-t-transparent" />
-      <p className="text-sm text-muted">{t('auth.login.microsoftSigningIn')}</p>
+      <div className="size-8 animate-spin rounded-full border-3 border-[#1B47A0] border-t-transparent" />
+      <p className="text-sm text-[#46536B]">{t('auth.login.microsoftSigningIn')}</p>
     </div>
   );
 }

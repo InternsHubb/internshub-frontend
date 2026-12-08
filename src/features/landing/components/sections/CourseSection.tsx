@@ -2,21 +2,20 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
-  Code2,
-  Server,
-  Palette,
-  BarChart3,
-  Smartphone,
   ChevronRight,
   ChevronLeft,
   Clock,
+  BarChart3,
   Users,
   Check,
   X,
   ArrowRight,
   ArrowLeft,
-  Sparkles,
   BookOpen,
+  Code2,
+  Server,
+  Palette,
+  Smartphone,
 } from 'lucide-react';
 import {
   COURSE_CATEGORIES,
@@ -24,20 +23,32 @@ import {
   type CourseCategory,
 } from '@/features/landing/data/coursesLandingData';
 import { ROUTES } from '@/app/routes';
+import { HintSparklesIcon, TrackOutlineIcon } from '@/features/landing/components/icons/LandingIcons';
 
-// Import AI Generated Category Artwork
-import frontendImg from '@/assets/images/categories/frontend.jpg';
-import backendImg from '@/assets/images/categories/backend.jpg';
-import uiuxImg from '@/assets/images/categories/uiux.jpg';
-import datascienceImg from '@/assets/images/categories/datascience.jpg';
-import mobileImg from '@/assets/images/categories/mobile.jpg';
-
-const CATEGORY_IMAGES: Record<string, string> = {
-  frontend: frontendImg,
-  backend: backendImg,
-  uiux: uiuxImg,
-  datascience: datascienceImg,
-  mobile: mobileImg,
+const CATEGORY_TILE_STYLES: Record<
+  string,
+  { gradient: string; trackType: 'frontend' | 'backend' | 'uiux' | 'datascience' | 'mobile' }
+> = {
+  frontend: {
+    gradient: 'bg-[linear-gradient(135deg,#1A48B8_0%,#4A7FE6_100%)]',
+    trackType: 'frontend',
+  },
+  backend: {
+    gradient: 'bg-[linear-gradient(135deg,#0B1F54_0%,#1A459E_100%)]',
+    trackType: 'backend',
+  },
+  uiux: {
+    gradient: 'bg-[linear-gradient(135deg,#1849B4_0%,#4EC0E1_100%)]',
+    trackType: 'uiux',
+  },
+  datascience: {
+    gradient: 'bg-[linear-gradient(135deg,#08B2CE_0%,#24DCE6_100%)]',
+    trackType: 'datascience',
+  },
+  mobile: {
+    gradient: 'bg-[linear-gradient(135deg,#0A799D_0%,#175FAF_100%)]',
+    trackType: 'mobile',
+  },
 };
 
 // Custom SVG thumbnails for course rows
@@ -262,36 +273,29 @@ export const CourseSection: React.FC = () => {
       onMouseLeave={handleSectionMouseLeave}
       className="w-full max-w-[1280px] xl:max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 select-none scroll-mt-24"
     >
-      {/* SECTION HEADER: Eyebrow, Main Headline, Subtitle */}
-      <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#f8f0fd] border border-purple-200/60 mb-3.5 shadow-2xs">
-          <Sparkles className="size-3.5 text-[#601490]" />
-          <span className="text-[12px] font-black uppercase tracking-[0.14em] text-[#601490]">
-            {isRtl ? 'التعلم بالممارسة والعمل' : 'LEARN BY DOING'}
-          </span>
-        </div>
-
-        <h2 className="text-[32px] sm:text-[40px] lg:text-[46px] font-extrabold text-[#111827] leading-[1.18] tracking-tight mb-3.5">
+      {/* SECTION HEADER matching Figma node 45:860 */}
+      <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 reveal-on-scroll">
+        <h2 className="text-[30px] sm:text-[38px] lg:text-[44px] font-extrabold text-[#0B1A3B] leading-[1.18] tracking-tight mb-3.5">
           {isRtl ? (
             <>
-              ابنِ مهارات حقيقية من أجل <span className="text-[#601490]">مستقبل أكثر إشراقاً</span>
+              ابنِ مهارات حقيقية من أجل <span className="text-[#1D4ED8]">مستقبل أكثر إشراقاً</span>
             </>
           ) : (
             <>
-              Build Real Skills for a <span className="text-[#601490]">Brighter Future</span>
+              Build Real Skills for a <span className="text-[#1D4ED8]">Brighter Future</span>
             </>
           )}
         </h2>
 
-        <p className="text-[15.5px] sm:text-[17px] text-[#5c5c5c] font-medium leading-[1.6]">
+        <p className="text-[15.5px] sm:text-[17.5px] text-[#5A6B89] font-medium leading-[1.6]">
           {isRtl
             ? 'استكشف دوراتنا التطبيقية وحوّل معرفتك النظرية إلى خبرة عملية حقيقية.'
             : 'Explore our hands-on courses and turn your knowledge into practical experience.'}
         </p>
       </div>
 
-      {/* STATE A & B: Large, Prominent Main Category Cards with AI Artwork */}
-      <div className="w-full mb-8">
+      {/* 5 Clean Gradient Category Cards matching Figma node 45:865 */}
+      <div className="w-full mb-8 reveal-on-scroll reveal-delay-100">
         <div
           role="tablist"
           aria-label={isRtl ? 'فئات الدورات التدريبية' : 'Course categories'}
@@ -299,7 +303,7 @@ export const CourseSection: React.FC = () => {
         >
           {COURSE_CATEGORIES.map((category) => {
             const isSelected = activeCategoryId === category.id;
-            const categoryImage = CATEGORY_IMAGES[category.id];
+            const tileStyle = CATEGORY_TILE_STYLES[category.id] ?? CATEGORY_TILE_STYLES.frontend;
 
             return (
               <button
@@ -317,73 +321,67 @@ export const CourseSection: React.FC = () => {
                     handleCategoryClick(category.id);
                   }
                 }}
-                className={`p-3.5 sm:p-4 rounded-3xl border transition-all duration-300 text-start flex flex-col justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#601490] cursor-pointer relative overflow-hidden ${
+                className={`p-3 sm:p-3.5 rounded-[22px] border transition-all duration-300 text-start flex flex-col justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] cursor-pointer relative overflow-hidden ${
                   isSelected
-                    ? 'bg-[#f8f0fd] border-[#c084fc] shadow-xl ring-2 ring-[#c084fc]/70 -translate-y-2'
-                    : 'bg-white hover:bg-slate-50/90 border-[#e5dfed] shadow-sm hover:border-purple-300 hover:shadow-md hover:-translate-y-1'
+                    ? 'bg-[#F4F8FE] border-[#1D4ED8] shadow-[0_18px_36px_-14px_rgba(29,78,216,0.24)] ring-2 ring-[#1D4ED8]/20 -translate-y-1.5'
+                    : 'bg-white hover:bg-[#FAFBFD] border-[#E3ECF8] shadow-[0_6px_18px_-8px_rgba(11,26,59,0.08)] hover:border-[#BFD4F5] hover:shadow-md hover:-translate-y-1'
                 }`}
               >
-                {/* Large 3D AI Illustrated Category Banner: Upper Frontend, Upper Backend, etc. */}
-                <div className="w-full h-36 sm:h-44 rounded-2xl overflow-hidden mb-3.5 relative bg-slate-100 shrink-0 border border-slate-200/50 shadow-inner">
-                  <img
-                    src={categoryImage}
-                    alt={category.name}
-                    className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500 ease-out"
-                    loading="lazy"
+                {/* Gradient Artwork Tile with Soft Depth Circles & White Outline Icon */}
+                <div className={`w-full h-36 sm:h-40 rounded-[16px] overflow-hidden mb-3.5 relative shrink-0 flex items-center justify-center ${tileStyle.gradient}`}>
+                  <div aria-hidden="true" className="pointer-events-none absolute -top-6 -end-6 size-24 rounded-full bg-white/10" />
+                  <div aria-hidden="true" className="pointer-events-none absolute -bottom-7 -start-6 size-24 rounded-full bg-white/10" />
+
+                  <TrackOutlineIcon
+                    type={tileStyle.trackType}
+                    className="relative z-10 size-12 text-white/95 transition-transform duration-300 group-hover:scale-110"
                   />
 
-                  {/* Gradient bottom shadow inside image for depth */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
-
-                  {/* Floating icon badge in top-left */}
+                  {/* Small crisp white square icon badge in top-left */}
                   <div
-                    className={`absolute top-2.5 left-2.5 rtl:left-auto rtl:right-2.5 size-8 rounded-xl flex items-center justify-center transition-colors shadow-sm ${
+                    className={`absolute top-2.5 start-2.5 size-8 rounded-lg flex items-center justify-center transition-colors shadow-xs ${
                       isSelected
-                        ? 'bg-[#601490] text-white'
-                        : 'bg-white/95 backdrop-blur-xs text-slate-700 group-hover:bg-[#601490] group-hover:text-white'
+                        ? 'bg-[#0B1E46] text-white'
+                        : 'bg-white text-[#0B1A3B]'
                     }`}
                   >
-                    {category.iconType === 'code' && <Code2 className="size-4 stroke-[2.5]" />}
-                    {category.iconType === 'server' && <Server className="size-4 stroke-[2.5]" />}
-                    {category.iconType === 'palette' && <Palette className="size-4 stroke-[2.5]" />}
-                    {category.iconType === 'chart' && <BarChart3 className="size-4 stroke-[2.5]" />}
-                    {category.iconType === 'mobile' && <Smartphone className="size-4 stroke-[2.5]" />}
+                    <TrackOutlineIcon type={tileStyle.trackType} className="size-4.5" />
                   </div>
 
-                  {/* Active pulsing status badge */}
+                  {/* Active pulsing status dot */}
                   {isSelected && (
-                    <span className="absolute top-2.5 right-2.5 rtl:right-auto rtl:left-2.5 flex size-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full size-3 bg-[#601490]" />
+                    <span className="absolute top-3 end-3 flex size-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22D3EE] opacity-80" />
+                      <span className="relative inline-flex rounded-full size-2.5 bg-[#22D3EE]" />
                     </span>
                   )}
                 </div>
 
-                {/* Bottom Information Row: Prominent Category Title + Course Count */}
-                <div className="flex items-center justify-between w-full pt-1">
-                  <div>
+                {/* Bottom Information Row */}
+                <div className="flex items-center justify-between w-full px-1 pt-0.5 pb-1">
+                  <div className="min-w-0">
                     <div
-                      className={`text-[15.5px] sm:text-[17px] font-extrabold leading-snug transition-colors ${
-                        isSelected ? 'text-[#601490]' : 'text-[#111827] group-hover:text-[#601490]'
+                      className={`text-[15px] sm:text-[16px] font-extrabold leading-snug transition-colors truncate ${
+                        isSelected ? 'text-[#1D4ED8]' : 'text-[#0B1A3B] group-hover:text-[#1D4ED8]'
                       }`}
                     >
                       {isRtl ? category.nameAr : category.name}
                     </div>
-                    <div className="text-[12px] sm:text-[13px] text-[#71717a] font-semibold mt-1">
+                    <div className="text-[12px] text-[#64748B] font-semibold mt-0.5">
                       {category.courses.length} {isRtl ? 'دورات متاحة' : 'courses'}
                     </div>
                   </div>
 
                   {isRtl ? (
                     <ChevronLeft
-                      className={`size-4.5 transition-transform duration-200 ${
-                        isSelected ? 'text-[#601490] -translate-x-1' : 'text-slate-300 group-hover:text-slate-700'
+                      className={`size-4 shrink-0 transition-transform duration-200 ${
+                        isSelected ? 'text-[#1D4ED8] -translate-x-1' : 'text-[#94A3B8] group-hover:text-[#0B1A3B]'
                       }`}
                     />
                   ) : (
                     <ChevronRight
-                      className={`size-4.5 transition-transform duration-200 ${
-                        isSelected ? 'text-[#601490] translate-x-1' : 'text-slate-300 group-hover:text-slate-700'
+                      className={`size-4 shrink-0 transition-transform duration-200 ${
+                        isSelected ? 'text-[#1D4ED8] translate-x-1' : 'text-[#94A3B8] group-hover:text-[#0B1A3B]'
                       }`}
                     />
                   )}
@@ -394,11 +392,7 @@ export const CourseSection: React.FC = () => {
         </div>
       </div>
 
-      {/* STATE B & C: Expanded Category Area
-          - Step 1: Sub-course list appears below categories. No popup yet, no dark overlay!
-          - Step 2: When hovering a sub-course, details popup appears to the RIGHT of the course list!
-          - Both Screen 1 (Course List) and Screen 2 (Details Popup) share EXACT SAME size, weight, and height!
-      */}
+      {/* Preserved Expanded Course Drawer (Screen 1 & Screen 2) Restyled in Navy / Royal Blue */}
       {activeCategory ? (
         <div
           className={`w-full transition-all duration-300 ${
@@ -408,23 +402,23 @@ export const CourseSection: React.FC = () => {
           }`}
         >
           {/* SCREEN 1: Category Sub-Course List Card */}
-          <div className="w-full bg-white rounded-3xl border border-[#e8e2f0] shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col justify-between transition-all duration-300">
+          <div className="w-full bg-white rounded-3xl border border-[#DCE7F8] shadow-[0_14px_36px_rgba(11,26,59,0.08)] overflow-hidden flex flex-col justify-between transition-all duration-300">
             <div>
               {/* Header Bar */}
-              <div className="p-4 sm:p-5 flex items-center justify-between border-b border-purple-50/90 bg-[#faf7fd]/80">
+              <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#E6EEF9] bg-[#F5F9FE]">
                 <div className="flex items-center gap-3">
-                  <div className="size-11 rounded-2xl bg-[#edd9fb] text-[#601490] flex items-center justify-center shrink-0 shadow-2xs">
-                    {activeCategory.iconType === 'code' && <Code2 className="size-5.5 stroke-[2.5]" />}
-                    {activeCategory.iconType === 'server' && <Server className="size-5.5 stroke-[2.5]" />}
-                    {activeCategory.iconType === 'palette' && <Palette className="size-5.5 stroke-[2.5]" />}
-                    {activeCategory.iconType === 'chart' && <BarChart3 className="size-5.5 stroke-[2.5]" />}
-                    {activeCategory.iconType === 'mobile' && <Smartphone className="size-5.5 stroke-[2.5]" />}
+                  <div className="size-11 rounded-2xl bg-[#E1ECFC] text-[#1A47A6] flex items-center justify-center shrink-0 shadow-2xs">
+                    {activeCategory.iconType === 'code' && <Code2 className="size-5.5 stroke-[2.2]" />}
+                    {activeCategory.iconType === 'server' && <Server className="size-5.5 stroke-[2.2]" />}
+                    {activeCategory.iconType === 'palette' && <Palette className="size-5.5 stroke-[2.2]" />}
+                    {activeCategory.iconType === 'chart' && <BarChart3 className="size-5.5 stroke-[2.2]" />}
+                    {activeCategory.iconType === 'mobile' && <Smartphone className="size-5.5 stroke-[2.2]" />}
                   </div>
                   <div>
-                    <h3 className="text-[16px] sm:text-[17.5px] font-bold text-[#111827] leading-tight">
+                    <h3 className="text-[16px] sm:text-[17.5px] font-bold text-[#0B1A3B] leading-tight">
                       {isRtl ? activeCategory.fullNameAr : activeCategory.fullName}
                     </h3>
-                    <p className="text-[12px] sm:text-[13px] text-[#71717a] font-medium mt-0.5">
+                    <p className="text-[12px] sm:text-[13px] text-[#5A6B89] font-medium mt-0.5">
                       {activeCategory.courses.length}{' '}
                       {isRtl
                         ? 'دورات متاحة • مرّر الفأرة على أي دورة لعرض التفاصيل'
@@ -433,7 +427,7 @@ export const CourseSection: React.FC = () => {
                   </div>
                 </div>
 
-                <span className="text-[12px] sm:text-[13px] font-bold text-[#601490] bg-[#edd9fb]/90 px-3.5 py-1 rounded-full border border-purple-200/60 shadow-2xs">
+                <span className="text-[12px] sm:text-[13px] font-bold text-[#1A47A6] bg-[#E8F1FD] px-3.5 py-1 rounded-full border border-[#D0E1FA] shadow-2xs">
                   {isRtl ? activeCategory.nameAr : activeCategory.name}
                 </span>
               </div>
@@ -459,46 +453,44 @@ export const CourseSection: React.FC = () => {
                           handleCourseClick(course);
                         }
                       }}
-                      className={`p-3.5 rounded-2xl flex items-center justify-between gap-3.5 cursor-pointer transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#601490] ${
+                      className={`p-3.5 rounded-2xl flex items-center justify-between gap-3.5 cursor-pointer transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
                         isHovered
-                          ? 'bg-[#fbf7fe] ring-2 ring-[#c084fc] shadow-sm'
+                          ? 'bg-[#EEF4FD] ring-2 ring-[#93C5FD] shadow-sm'
                           : 'hover:bg-slate-50/90'
                       }`}
                     >
-                      {/* Left: Thumbnail + Title + Metadata */}
                       <div className="flex items-center gap-3.5 min-w-0">
                         <CourseThumb type={course.thumbnailType} />
 
                         <div className="min-w-0">
                           <h4
                             className={`text-[14px] sm:text-[15px] font-bold leading-snug transition-colors truncate ${
-                              isHovered ? 'text-[#601490]' : 'text-[#111827] group-hover:text-[#601490]'
+                              isHovered ? 'text-[#1D4ED8]' : 'text-[#0B1A3B] group-hover:text-[#1D4ED8]'
                             }`}
                           >
                             {isRtl ? course.titleAr : course.title}
                           </h4>
 
-                          <div className="flex items-center gap-2.5 text-[11.5px] text-[#71717a] font-medium mt-1">
+                          <div className="flex items-center gap-2.5 text-[11.5px] text-[#64748B] font-medium mt-1">
                             <span className="flex items-center gap-1">
-                              <Clock className="size-3 text-[#94a3b8]" />
+                              <Clock className="size-3 text-[#94A3B8]" />
                               <span>{isRtl ? course.durationAr : course.duration}</span>
                             </span>
                             <span>&bull;</span>
                             <span className="flex items-center gap-1">
-                              <BarChart3 className="size-3 text-[#94a3b8]" />
+                              <BarChart3 className="size-3 text-[#94A3B8]" />
                               <span>{isRtl ? course.levelAr : course.level}</span>
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Right: Chevron */}
                       <div className="shrink-0 flex items-center gap-2">
                         <span
-                          className={`text-[11.5px] font-bold px-2 py-0.5 rounded-full transition-all duration-200 hidden sm:inline-block ${
+                          className={`text-[11.5px] font-bold px-2.5 py-0.5 rounded-full transition-all duration-200 hidden sm:inline-block ${
                             isHovered
-                              ? 'bg-[#edd9fb] text-[#601490]'
-                              : 'text-slate-400 group-hover:text-[#601490]'
+                              ? 'bg-[#E1ECFC] text-[#1D4ED8]'
+                              : 'text-slate-400 group-hover:text-[#1D4ED8]'
                           }`}
                         >
                           {isRtl ? 'عرض التفاصيل' : 'Details'}
@@ -508,16 +500,16 @@ export const CourseSection: React.FC = () => {
                           <ChevronLeft
                             className={`size-4 transition-transform duration-200 ${
                               isHovered
-                                ? 'text-[#601490] -translate-x-1'
-                                : 'text-slate-300 group-hover:text-slate-700'
+                                ? 'text-[#1D4ED8] -translate-x-1'
+                                : 'text-slate-300 group-hover:text-[#0B1A3B]'
                             }`}
                           />
                         ) : (
                           <ChevronRight
                             className={`size-4 transition-transform duration-200 ${
                               isHovered
-                                ? 'text-[#601490] translate-x-1'
-                                : 'text-slate-300 group-hover:text-slate-700'
+                                ? 'text-[#1D4ED8] translate-x-1'
+                                : 'text-slate-300 group-hover:text-[#0B1A3B]'
                             }`}
                           />
                         )}
@@ -529,10 +521,10 @@ export const CourseSection: React.FC = () => {
             </div>
 
             {/* Bottom Action Link */}
-            <div className="p-4 sm:p-5 border-t border-slate-100 flex items-center justify-between bg-slate-50/40">
+            <div className="p-4 sm:p-5 border-t border-[#E6EEF9] flex items-center justify-between bg-[#F8FAFD]">
               <Link
                 to={ROUTES.register}
-                className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#601490] hover:text-[#4a0d70] hover:underline transition-colors"
+                className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#1A47A6] hover:text-[#0B1E46] hover:underline transition-colors"
               >
                 <span>
                   {isRtl
@@ -542,30 +534,26 @@ export const CourseSection: React.FC = () => {
                 {isRtl ? <ArrowLeft className="size-4" /> : <ArrowRight className="size-4" />}
               </Link>
 
-              <span className="text-[11.5px] text-slate-400 font-medium hidden sm:inline-block">
+              <span className="text-[11.5px] text-[#64748B] font-medium hidden sm:inline-block">
                 {isRtl ? 'مرّر على أي دورة للمعاينة' : 'Hover any course to preview'}
               </span>
             </div>
           </div>
 
-          {/* SCREEN 2: Course Details Popup Screen
-              - EXACT SAME WIDTH, WEIGHT, AND HEIGHT AS SCREEN 1!
-              - Mirrors Screen 1's header bar, footer bar, and border styling.
-              - No scrollbar. All content fits harmoniously.
-          */}
+          {/* SCREEN 2: Course Details Popup Screen */}
           {hoveredCourse && (
             <div
               onMouseEnter={handlePopupMouseEnter}
               onMouseLeave={handlePopupMouseLeave}
-              className="w-full bg-white rounded-3xl border border-[#e8e2f0] shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden flex flex-col justify-between text-start transition-all duration-300 animate-in fade-in slide-in-from-left-2"
+              className="w-full bg-white rounded-3xl border border-[#DCE7F8] shadow-[0_14px_36px_rgba(11,26,59,0.08)] overflow-hidden flex flex-col justify-between text-start transition-all duration-300 animate-in fade-in slide-in-from-left-2"
             >
-              {/* Header Bar matching Screen 1 weight and background */}
-              <div className="p-4 sm:p-5 flex items-center justify-between border-b border-purple-50/90 bg-[#faf7fd]/80">
+              {/* Header Bar */}
+              <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#E6EEF9] bg-[#F5F9FE]">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="text-[12px] sm:text-[13px] font-bold text-[#601490] bg-[#edd9fb]/90 px-3.5 py-1 rounded-full border border-purple-200/60 shadow-2xs shrink-0">
+                  <span className="text-[12px] sm:text-[13px] font-bold text-[#1A47A6] bg-[#E1ECFC] px-3.5 py-1 rounded-full border border-[#D0E1FA] shadow-2xs shrink-0">
                     {isRtl ? activeCategory.nameAr : activeCategory.name}
                   </span>
-                  <span className="text-[12px] sm:text-[13px] text-[#71717a] font-medium truncate">
+                  <span className="text-[12px] sm:text-[13px] text-[#5A6B89] font-medium truncate">
                     {isRtl ? 'معاينة تفاصيل الدورة' : 'Course Details Preview'}
                   </span>
                 </div>
@@ -574,19 +562,17 @@ export const CourseSection: React.FC = () => {
                   type="button"
                   onClick={dismissCoursePopup}
                   aria-label={isRtl ? 'إغلاق المعاينة' : 'Close preview'}
-                  className="size-8 rounded-full bg-white hover:bg-purple-100/70 text-slate-500 hover:text-[#601490] border border-purple-100 flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
+                  className="size-8 rounded-full bg-white hover:bg-[#EAF1FD] text-slate-500 hover:text-[#1D4ED8] border border-[#DCE7F8] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
                 >
                   <X className="size-4" />
                 </button>
               </div>
 
-              {/* Middle Body Area: Sits between Header and Footer with balanced weight */}
               <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2 overflow-hidden">
-                {/* Glowing Dark Tech Cover Banner */}
-                <div className="w-full rounded-2xl bg-gradient-to-br from-[#0b1021] via-[#1a1130] to-[#0f172a] p-3 text-white relative overflow-hidden border border-cyan-500/20 shadow-inner shrink-0">
+                {/* Glowing Dark Navy Tech Cover Banner */}
+                <div className="w-full rounded-2xl bg-gradient-to-br from-[#08173A] via-[#0F2C6B] to-[#1A4B9C] p-3 text-white relative overflow-hidden border border-cyan-400/25 shadow-inner shrink-0">
                   <div className="flex items-center gap-3">
-                    {/* Glowing Icon */}
-                    <div className="size-10 rounded-xl bg-cyan-500/10 flex items-center justify-center ring-1 ring-cyan-400/30 shadow-[0_0_12px_rgba(6,182,212,0.3)] shrink-0">
+                    <div className="size-10 rounded-xl bg-cyan-500/15 flex items-center justify-center ring-1 ring-cyan-400/35 shadow-[0_0_12px_rgba(34,211,238,0.28)] shrink-0">
                       {hoveredCourse.thumbnailType === 'react' && (
                         <svg viewBox="-11.5 -10.23174 23 20.46348" className="size-6 text-[#00d8ff]">
                           <circle cx="0" cy="0" r="2.05" fill="#00d8ff" />
@@ -612,13 +598,13 @@ export const CourseSection: React.FC = () => {
                         </svg>
                       )}
                       {hoveredCourse.thumbnailType === 'node' && (
-                        <span className="text-[12px] font-black text-[#539e43]">Node</span>
+                        <span className="text-[12px] font-black text-[#4ade80]">Node</span>
                       )}
                       {hoveredCourse.thumbnailType === 'python' && (
-                        <span className="text-[12px] font-black text-[#3776ab]">Py</span>
+                        <span className="text-[12px] font-black text-[#60a5fa]">Py</span>
                       )}
                       {hoveredCourse.thumbnailType === 'figma' && (
-                        <span className="text-[12px] font-black text-[#a259ff]">Fig</span>
+                        <span className="text-[12px] font-black text-[#38bdf8]">Fig</span>
                       )}
                       {hoveredCourse.thumbnailType === 'flutter' && (
                         <Smartphone className="size-5 text-[#54c5f8]" />
@@ -656,15 +642,13 @@ export const CourseSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Description */}
-                <p className="text-[11.5px] sm:text-[12px] text-slate-600 leading-snug line-clamp-2">
+                <p className="text-[11.5px] sm:text-[12px] text-[#5A6B89] leading-snug line-clamp-2">
                   {isRtl ? hoveredCourse.descriptionAr : hoveredCourse.description}
                 </p>
 
-                {/* What You'll Learn Checklist */}
                 <div>
-                  <h5 className="text-[11px] font-bold text-slate-900 mb-1 flex items-center gap-1.5">
-                    <Check className="size-3 text-[#601490]" />
+                  <h5 className="text-[11px] font-bold text-[#0B1A3B] mb-1 flex items-center gap-1.5">
+                    <Check className="size-3 text-[#1D4ED8]" />
                     <span>{isRtl ? 'ما ستتعلمه في هذه الدورة' : "What You'll Learn"}</span>
                   </h5>
                   <ul className="space-y-0.5">
@@ -672,7 +656,7 @@ export const CourseSection: React.FC = () => {
                       .slice(0, 2)
                       .map((outcome, i) => (
                         <li key={i} className="flex items-center gap-1.5 text-[11px] text-slate-700 font-medium">
-                          <div className="size-3 rounded-full bg-[#601490] text-white flex items-center justify-center shrink-0">
+                          <div className="size-3 rounded-full bg-[#0B1E46] text-white flex items-center justify-center shrink-0">
                             <Check className="size-2 stroke-[3]" />
                           </div>
                           <span className="truncate leading-snug">{outcome}</span>
@@ -681,24 +665,23 @@ export const CourseSection: React.FC = () => {
                   </ul>
                 </div>
 
-                {/* Curriculum Preview (2 lessons) */}
                 {hoveredCourse.curriculum && hoveredCourse.curriculum.length > 0 && (
                   <div>
-                    <h5 className="text-[11px] font-bold text-slate-900 mb-1 flex items-center gap-1">
-                      <BookOpen className="size-3 text-[#601490]" />
+                    <h5 className="text-[11px] font-bold text-[#0B1A3B] mb-1 flex items-center gap-1">
+                      <BookOpen className="size-3 text-[#1D4ED8]" />
                       <span>{isRtl ? 'منهج الدورة' : 'Curriculum Preview'}</span>
                     </h5>
-                    <div className="space-y-1 rounded-xl border border-slate-100 p-1 bg-slate-50/70">
+                    <div className="space-y-1 rounded-xl border border-[#E6EEF9] p-1 bg-[#F8FAFD]">
                       {hoveredCourse.curriculum.slice(0, 2).map((lesson, idx) => (
                         <div
                           key={idx}
                           className="flex items-center justify-between gap-2 px-2 py-0.5 rounded-lg bg-white border border-slate-100 text-[10.5px]"
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="size-3.5 rounded-full bg-purple-50 text-[#601490] font-bold text-[8.5px] flex items-center justify-center shrink-0">
+                            <span className="size-3.5 rounded-full bg-[#E8F1FD] text-[#1D4ED8] font-bold text-[8.5px] flex items-center justify-center shrink-0">
                               {idx + 1}
                             </span>
-                            <span className="text-slate-800 font-medium truncate">
+                            <span className="text-[#0B1A3B] font-medium truncate">
                               {isRtl ? lesson.titleAr : lesson.title}
                             </span>
                           </div>
@@ -711,36 +694,34 @@ export const CourseSection: React.FC = () => {
                   </div>
                 )}
 
-                {/* Info Stats Strip */}
-                <div className="grid grid-cols-3 gap-1 p-1.5 rounded-xl bg-[#f8f2fd] border border-purple-100 text-center">
+                <div className="grid grid-cols-3 gap-1 p-1.5 rounded-xl bg-[#EEF4FD] border border-[#DCE7F8] text-center">
                   <div className="flex flex-col items-center">
-                    <span className="text-[9px] text-slate-500 font-medium">{isRtl ? 'المدة' : 'Duration'}</span>
-                    <span className="text-[10.5px] font-bold text-slate-900 leading-tight">
+                    <span className="text-[9px] text-[#5A6B89] font-medium">{isRtl ? 'المدة' : 'Duration'}</span>
+                    <span className="text-[10.5px] font-bold text-[#0B1A3B] leading-tight">
                       {isRtl ? hoveredCourse.durationAr : hoveredCourse.duration}
                     </span>
                   </div>
 
-                  <div className="flex flex-col items-center border-x border-purple-200/60">
-                    <span className="text-[9px] text-slate-500 font-medium">{isRtl ? 'المستوى' : 'Level'}</span>
-                    <span className="text-[10.5px] font-bold text-slate-900 leading-tight">
+                  <div className="flex flex-col items-center border-x border-[#CFDFF5]">
+                    <span className="text-[9px] text-[#5A6B89] font-medium">{isRtl ? 'المستوى' : 'Level'}</span>
+                    <span className="text-[10.5px] font-bold text-[#0B1A3B] leading-tight">
                       {isRtl ? hoveredCourse.levelAr : hoveredCourse.level}
                     </span>
                   </div>
 
                   <div className="flex flex-col items-center">
-                    <span className="text-[9px] text-slate-500 font-medium">{isRtl ? 'شهادة' : 'Certificate'}</span>
-                    <span className="text-[10.5px] font-bold text-slate-900 leading-tight">
+                    <span className="text-[9px] text-[#5A6B89] font-medium">{isRtl ? 'شهادة' : 'Certificate'}</span>
+                    <span className="text-[10.5px] font-bold text-[#0B1A3B] leading-tight">
                       {isRtl ? hoveredCourse.certificateAr : hoveredCourse.certificate}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Bottom Footer Bar matching Screen 1 weight and background */}
-              <div className="p-4 sm:p-5 border-t border-slate-100 flex items-center justify-between bg-slate-50/40">
+              <div className="p-4 sm:p-5 border-t border-[#E6EEF9] flex items-center justify-between bg-[#F8FAFD]">
                 <Link
                   to={hoveredCourse.enrollUrl || ROUTES.register}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-5 rounded-full bg-[#601490] hover:bg-[#4a0d70] text-white text-[13px] font-bold shadow-md shadow-[#601490]/25 transition-all duration-200 active:scale-[0.98]"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full bg-[#0B1E46] hover:bg-[#143373] text-white text-[13px] font-bold shadow-md transition-all duration-200 active:scale-[0.98]"
                 >
                   <span>{isRtl ? 'ابدأ التعلم الآن' : 'Start Learning'}</span>
                   {isRtl ? <ArrowLeft className="size-3.5" /> : <ArrowRight className="size-3.5" />}
@@ -750,9 +731,9 @@ export const CourseSection: React.FC = () => {
           )}
         </div>
       ) : (
-        /* State A Hint when no category is hovered */
-        <div className="text-center py-6 text-slate-400 text-[14px] font-medium flex items-center justify-center gap-2">
-          <Sparkles className="size-4 text-purple-400" />
+        /* State A Hint matching Figma node 45:967 */
+        <div className="text-center py-4 text-[#5A6B89] text-[13.5px] font-medium flex items-center justify-center gap-2">
+          <HintSparklesIcon className="size-4" />
           <span>
             {isRtl
               ? 'مرّر الفأرة فوق أي تخصص لعرض الدورات المتاحة'

@@ -1,203 +1,175 @@
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { ROUTES } from '@/app/routes'
+import {
+  CardCornerFold,
+  CircleArrowIcon,
+  CollaborateTeamIcon,
+  ExperienceBulbIllustration,
+  ExpertFeedbackIcon,
+  RealProjectsIcon,
+  WorkDeadlinesIcon,
+} from '@/features/landing/components/icons/LandingIcons'
+import { LANDING_UI_COPY } from '@/features/landing/constants/landingCopy'
 
 export const ExperienceSection: React.FC = () => {
   const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const lang: 'en' | 'ar' = i18n.language?.startsWith('ar') ? 'ar' : 'en'
+  const isRtl = i18n.dir() === 'rtl'
+  const copy = LANDING_UI_COPY[lang]
 
-  const items = useMemo(
+  const workItems = useMemo(
     () => [
       {
-        num: '1',
+        num: '01',
         title: t('experience.item1Title'),
         desc: t('experience.item1Desc'),
-        dashed: true,
+        icon: RealProjectsIcon,
+        iconBg: 'bg-[#EAF1FD]',
+        delayClass: 'reveal-delay-100',
       },
       {
-        num: '2',
+        num: '02',
         title: t('experience.item2Title'),
         desc: t('experience.item2Desc'),
-        dashed: false,
+        icon: CollaborateTeamIcon,
+        iconBg: 'bg-[#E5FAFD]',
+        delayClass: 'reveal-delay-200',
       },
       {
-        num: '3',
+        num: '03',
         title: t('experience.item3Title'),
         desc: t('experience.item3Desc'),
-        dashed: true,
+        icon: WorkDeadlinesIcon,
+        iconBg: 'bg-[#EAF1FD]',
+        delayClass: 'reveal-delay-300',
       },
       {
-        num: '4',
+        num: '04',
         title: t('experience.item4Title'),
         desc: t('experience.item4Desc'),
-        dashed: false,
+        icon: ExpertFeedbackIcon,
+        iconBg: 'bg-[#E5FAFD]',
+        delayClass: 'reveal-delay-400',
       },
     ],
-    [t]
+    [t],
   )
 
   return (
-    <section className="w-full max-w-[1240px] xl:max-w-[1280px] mx-auto px-4 sm:px-6 py-12 lg:py-16">
-      {/* Section Header (Figma node 1002:1071) */}
-      <div className="text-start mb-12 sm:mb-16 reveal-on-scroll">
-        <h2 className="text-[32px] sm:text-[38px] lg:text-[40px] font-bold text-[#161616] leading-tight mb-4">
-          {isRtl ? (
-            <>
-              <span className="text-[#3a0453]">عِش تجربة العمل الحقيقي</span> قبل أن{' '}
-              <span className="text-[#3a0453]">يتم توظيفك</span>
-            </>
-          ) : (
-            <>
-              <span className="text-[#3a0453]">Experience Work</span> Before You{' '}
-              <span className="text-[#3a0453]">Get Hired</span>
-            </>
-          )}
-        </h2>
-        <p className="text-[18px] sm:text-[22px] lg:text-[24px] text-[#5c5c5c] font-medium leading-[1.5] max-w-3xl">
-          {t('experience.subtitle')}
-        </p>
+    <section
+      id="experience"
+      className="w-full max-w-[1240px] xl:max-w-[1280px] mx-auto px-4 sm:px-6 py-8 lg:py-14 select-none scroll-mt-24"
+    >
+      {/* Part 1: Figma Experience CTA Banner (node 45:655) */}
+      <div className="relative overflow-hidden rounded-[26px] sm:rounded-[30px] bg-[linear-gradient(110deg,#08173A_0%,#0F2C6B_52%,#19479B_100%)] px-7 py-10 sm:px-12 lg:px-16 lg:py-12 text-white shadow-[0_24px_60px_-18px_rgba(11,26,59,0.28)] reveal-on-scroll">
+        {/* Ambient radial highlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -end-10 top-1/2 -translate-y-1/2 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.22)_0%,transparent_70%)] blur-xl"
+        />
+
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+          {/* Left Copy & Cyan CTA */}
+          <div className="lg:col-span-7 text-start max-w-[560px]">
+            <h2 className="text-[30px] sm:text-[36px] lg:text-[42px] font-extrabold leading-[1.18] tracking-tight text-white mb-4">
+              {isRtl ? (
+                <>عِش تجربة العمل الحقيقي قبل أن يتم توظيفك</>
+              ) : (
+                <>Experience Work Before You Get Hired</>
+              )}
+            </h2>
+
+            <p className="text-[15.5px] sm:text-[17px] leading-[1.6] font-medium text-[#CBD8F0] mb-7 max-w-[490px]">
+              {t('experience.subtitle')}
+            </p>
+
+            <Link
+              to={ROUTES.internship}
+              className="group inline-flex items-center gap-3 rounded-full bg-[#1CD6EC] hover:bg-[#12C5DB] ps-6 pe-3 py-3 text-[15px] font-bold text-white shadow-[0_12px_28px_-6px_rgba(28,214,236,0.45)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span>{t('hero.cta')}</span>
+              <CircleArrowIcon
+                circleFill="#0B1E46"
+                arrowStroke="#22D3EE"
+                isRtl={isRtl}
+                className="size-7 transition-transform duration-200 group-hover:scale-105"
+              />
+            </Link>
+          </div>
+
+          {/* Right Animated Lightbulb Orbital Illustration */}
+          <div className="lg:col-span-5 flex items-center justify-center reveal-on-scroll reveal-scale reveal-delay-200">
+            <div className="relative flex size-[240px] sm:size-[270px] items-center justify-center" dir="ltr">
+              {/* Spinning outer dashed ring with orbiting accent dots (preserves experience-circle-spin) */}
+              <div
+                aria-hidden="true"
+                className="experience-circle-spin pointer-events-none absolute inset-0 rounded-full border border-dashed border-white/25"
+              >
+                <span className="experience-badge-counter absolute left-[10%] top-[14%] size-2.5 rounded-full bg-[#1CD6EC] shadow-[0_0_10px_#1CD6EC]" />
+                <span className="experience-badge-counter absolute right-[10%] bottom-[16%] size-3 rounded-full bg-[#1CD6EC] shadow-[0_0_12px_#1CD6EC]" />
+                <span className="experience-badge-counter absolute right-[8%] top-[24%] size-2 rounded-full bg-blue-300/60" />
+              </div>
+
+              {/* Inner solid cyan halo ring */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-4 rounded-full border border-cyan-300/45 bg-[radial-gradient(circle,rgba(34,211,238,0.18)_0%,transparent_72%)]"
+              />
+
+              {/* Lightbulb + Cog SVG */}
+              <ExperienceBulbIllustration className="relative z-10 w-[180px] h-[180px] sm:w-[205px] sm:h-[205px] drop-shadow-[0_14px_30px_rgba(28,214,236,0.28)] hero-photo-float" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        {/* Left Column: 4 Benefit Cards (Figma node 1002:1075) */}
-        <div className="lg:col-span-6 flex flex-col gap-6 max-w-[507px] w-full">
-          {items.map((item, idx) => {
-            const delayClass =
-              idx === 0
-                ? 'reveal-delay-100'
-                : idx === 1
-                ? 'reveal-delay-200'
-                : idx === 2
-                ? 'reveal-delay-300'
-                : 'reveal-delay-400'
+      {/* Part 2: Figma "Real Work, Real Skills" 2x2 Grid (node 45:685) */}
+      <div className="mt-16 lg:mt-20">
+        <div className="text-start mb-9 sm:mb-11 reveal-on-scroll">
+          <h3 className="text-[28px] sm:text-[34px] lg:text-[38px] font-extrabold text-[#0B1A3B] leading-tight mb-2.5">
+            {copy.work.title}
+          </h3>
+          <p className="text-[16px] sm:text-[18px] font-medium text-[#5A6B89]">
+            {copy.work.subtitle}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {workItems.map((item) => {
+            const WorkIcon = item.icon
             return (
               <div
                 key={item.num}
-                className={`p-3 sm:p-3.5 rounded-[50px] border-2 border-[#cb8cfe] ${
-                  item.dashed ? 'border-dashed' : 'border-solid'
-                } bg-white flex items-center gap-4 transition-all duration-200 hover:shadow-md hover:bg-purple-50/15 reveal-on-scroll ${delayClass}`}
+                className={`group relative rounded-[20px] rounded-tr-none rtl:rounded-tr-[20px] rtl:rounded-tl-none bg-white border border-[#E2EAF6] p-6 sm:p-7 flex items-start gap-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#BFD4F5] hover:shadow-[0_18px_36px_-14px_rgba(11,26,59,0.12)] reveal-on-scroll ${item.delayClass}`}
               >
-              {/* Number Badge (Figma: size 50px, rounded 25px, bg #5a198f, font 17px ExtraBold) */}
-              <div className="size-[50px] rounded-[25px] bg-[#5a198f] text-white font-extrabold text-[17px] flex items-center justify-center shrink-0 shadow-md shadow-[#5a198f]/20">
-                {item.num}
+                <CardCornerFold variant="light" pageBg="white" />
+
+                <div
+                  className={`size-14 rounded-2xl ${item.iconBg} flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105`}
+                >
+                  <WorkIcon className="size-8" />
+                </div>
+
+                <div className="text-start flex-1 min-w-0">
+                  <span className="inline-block text-[12px] font-extrabold tracking-wider text-[#0891B2] mb-1">
+                    {item.num}
+                  </span>
+                  <h4 className="text-[18px] sm:text-[19px] font-extrabold text-[#0B1A3B] leading-snug mb-1.5 group-hover:text-[#1A47A6] transition-colors">
+                    {item.title}
+                  </h4>
+                  <p className="text-[14px] leading-[1.6] font-medium text-[#5A6B89]">
+                    {item.desc}
+                  </p>
+                </div>
               </div>
-
-              {/* Text info */}
-              <div className="text-start flex-1 min-w-0">
-                <h3 className="text-[18px] sm:text-[20px] font-extrabold text-[#111827] leading-[20px] mb-1.5">
-                  {item.title}
-                </h3>
-                <p className="text-[15px] sm:text-[16px] font-medium text-[#6b7280] leading-[1.4]">
-                  {item.desc}
-                </p>
-              </div>
-            </div>
-          )
-        })}
-        </div>
-
-        {/* Right Column: Visual Mentor Showcase matching Figma node 1002:1100 */}
-        <div className="lg:col-span-6 relative flex justify-center items-center py-4 reveal-on-scroll reveal-scale reveal-delay-200">
-          <div
-            className="relative w-full max-w-[588px] aspect-[588/568] flex items-center justify-center select-none"
-            dir="ltr"
-          >
-            {/* Inner Circle & Mask Container for Mentor (Figma node 1002:1101 & 1002:1102, size 525px) */}
-            <div
-              className="absolute left-[10.71%] top-[3.35%] w-[89.29%] h-[92.43%] rounded-full overflow-hidden z-10"
-            >
-              {/* Ellipse 10: Concentric 408px light lavender circle background (Figma node 1002:1101) */}
-              <div
-                aria-hidden="true"
-                className="absolute left-[11.24%] top-[11.05%] w-[77.71%] h-[77.71%] rounded-full bg-[#FFF7FF]"
-              />
-
-              {/* Mentor Cutout Image positioned to match Figma proportions with lower legs cleanly clipped (Figma node 1002:1104) */}
-              <img
-                src="/images/experience-mentor-figma.webp"
-                alt={t('experience.mentorImageAlt')}
-                className="absolute left-[2.98%] top-[-12.64%] w-[84.48%] h-[126.70%] max-w-none object-cover pointer-events-none"
-                loading="lazy"
-                decoding="async"
-                width={444}
-                height={665}
-              />
-            </div>
-
-            {/* Rotating Outer Circle Assembly (Outer Ring + 4 Badges that orbit around the mentor) */}
-            <div
-              className="absolute left-[10.71%] top-[3.35%] w-[89.29%] h-[92.43%] z-20 experience-circle-spin pointer-events-none"
-            >
-              {/* Outer Purple Ring (Figma node 1002:1105, Ellipse 11: size 525px, stroke #7D5E92) */}
-              <img
-                src="/images/experience-outer-ring.svg"
-                alt=""
-                className="w-full h-full pointer-events-none"
-              />
-
-              {/* Floating Document Badge (Top) */}
-              <div
-                className="absolute left-[26.29%] top-[-3.62%] w-[12%] h-[12%] rounded-full bg-white shadow-[0px_4px_16px_rgba(0,0,0,0.08)] flex items-center justify-center z-30 border border-purple-50 experience-badge-counter pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
-              >
-                <img
-                  src="/images/experience-doc.svg"
-                  alt=""
-                  className="w-[22px] h-[25px]"
-                />
-              </div>
-
-              {/* Floating Thumbnail Circle Top-Right: 'LOVE TO LEARN' */}
-              <div
-                className="absolute left-[81.33%] top-[9.90%] w-[12%] h-[12%] rounded-full overflow-hidden border-2 border-white shadow-[0px_4px_16px_rgba(0,0,0,0.12)] z-30 bg-white flex items-center justify-center experience-badge-counter pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
-              >
-                <img
-                  src="/images/experience-thumb-1-cropped.png"
-                  alt="Love to Learn"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              {/* Floating Shield-Done Badge Bottom-Right */}
-              <div
-                className="absolute left-[84.00%] top-[72.76%] w-[12%] h-[12%] rounded-full bg-white shadow-[0px_4px_16px_rgba(0,0,0,0.08)] flex items-center justify-center z-30 border border-purple-50 experience-badge-counter pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
-              >
-                <img
-                  src="/images/experience-shield.svg"
-                  alt=""
-                  className="w-[21px] h-[24px]"
-                />
-              </div>
-
-              {/* Floating Thumbnail Circle Bottom-Left: Stickers & Notes */}
-              <div
-                className="absolute left-[1.14%] top-[67.62%] w-[12%] h-[12%] rounded-full overflow-hidden border-2 border-white shadow-[0px_4px_16px_rgba(0,0,0,0.12)] z-30 bg-white flex items-center justify-center experience-badge-counter pointer-events-auto cursor-pointer hover:scale-110 transition-transform"
-              >
-                <img
-                  src="/images/experience-thumb-2-cropped.png"
-                  alt="Projects"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            {/* Floating Card: 1850+ Courses (Figma node 1002:1106) */}
-            <div
-              className="absolute left-0 top-[23.59%] w-[23.13%] h-[15.49%] bg-white rounded-[10px] shadow-[0px_9px_40px_0px_#d6b7d4,0px_3px_18px_0px_#d6b7d7] flex flex-col items-center justify-center px-3 py-2 z-30 border border-purple-50/50 hero-photo-float"
-            >
-              <img
-                src="/images/experience-heart.svg"
-                alt=""
-                className="w-[16px] h-[15px] mb-1.5 shrink-0"
-              />
-              <p className="text-[16px] font-bold text-[#482e57] leading-none mb-0.5">
-                {t('experience.coursesCount')}
-              </p>
-              <p className="text-[14px] font-normal text-[#8d8d8d] leading-none">
-                {t('experience.coursesLabel')}
-              </p>
-            </div>
-          </div>
+            )
+          })}
         </div>
       </div>
     </section>
   )
 }
+
+export default ExperienceSection
