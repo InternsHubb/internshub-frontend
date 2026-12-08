@@ -21,6 +21,14 @@ export async function completeLesson(_courseId: string, _lessonId: string): Prom
   return notConnected('courses', 'completeLesson');
 }
 
+export async function enrollCourse(_courseId: string): Promise<CourseEnrollmentDto> {
+  return notConnected('courses', 'enrollCourse');
+}
+
+export async function downloadCourseResource(_courseId: string, _resourceId: string): Promise<Blob> {
+  return notConnected('courses', 'downloadCourseResource');
+}
+
 export async function getPackages(): Promise<CoursePackageDto[]> {
   return notConnected('courses', 'getPackages');
 }
@@ -43,4 +51,11 @@ export async function checkoutEnrollment(_enrollmentId: string): Promise<Checkou
 
 export async function getMyInvoices(): Promise<CourseInvoiceDto[]> {
   return notConnected('courses', 'getMyInvoices');
+}
+
+export async function submitQuizAttempt(
+  _courseId: string,
+  _answers: Record<number, string>,
+): Promise<void> {
+  return notConnected('courses', 'submitQuizAttempt');
 }

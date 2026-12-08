@@ -35,6 +35,83 @@
   --color-info: #4c0585;
   --color-info-soft: #f5eaf9;
 
+  /* Design System (design.md) — navy / cyan palette */
+  --color-primary: #1b47a0;
+  --color-primary-dark: #143578;
+  --color-primary-darker: #0d2455;
+  --color-primary-deep: #0a1c46;
+  --color-primary-light: #5c86cf;
+  --color-primary-lighter: #b9cdee;
+  --color-primary-lightest: #e9f0fb;
+
+  --color-secondary: #22d3e6;
+  --color-secondary-dark: #12a8ba;
+  --color-secondary-darker: #0b7f8e;
+  --color-secondary-light: #7de8f2;
+  --color-secondary-lightest: #e0fafd;
+
+  --color-text-on-light: #111b33;
+  --color-text-on-light-secondary: #46536b;
+  --color-text-on-light-muted: #7c8aa3;
+  --color-text-on-dark: #f3f6fc;
+  --color-text-on-dark-secondary: #c4d1ea;
+  --color-text-disabled: #a9b3c5;
+  --color-text-error: #b02525;
+  --color-text-success: #157544;
+  --color-text-warning: #a86f06;
+
+  --color-background-page: #eef2f8;
+  --color-background-card: #fbfcff;
+  --color-background-subtle: #e3e9f4;
+  --color-background-disabled: #e6eaf1;
+  --color-background-brand: #1b47a0;
+  --color-background-brand-dark: #0d2455;
+
+  --color-border-default: #d5dbe6;
+  --color-border-strong: #c3cbd9;
+  --color-border-focus: #1b47a0;
+  --color-border-error: #d93a3a;
+
+  --color-gray-faint: #f9fafc;
+  --color-gray-lightest: #f4f6fa;
+  --color-gray-hairline: #edf0f5;
+  --color-gray-lighter: #e8ecf3;
+  --color-gray-soft: #dce1ea;
+  --color-gray-light: #d5dbe6;
+  --color-gray-border: #c3cbd9;
+  --color-gray-placeholder: #a3aec2;
+  --color-gray-icon: #8593ab;
+  --color-gray-muted: #b4bdcd;
+  --color-gray-subtle-text: #97a3b8;
+  --color-gray-medium: #6b7a94;
+  --color-gray-slate: #5c6b85;
+  --color-gray-dark: #4f5d77;
+  --color-gray-deep: #2c3649;
+  --color-gray-darker: #354157;
+  --color-gray-darkest: #222b3d;
+
+  --color-status-success: #1f9d5c;
+  --color-status-success-dark: #157544;
+  --color-status-success-light: #7fd4a6;
+  --color-status-success-bg: #e6f6ee;
+  --color-status-success-border: #a9e2c4;
+  --color-status-error: #d93a3a;
+  --color-status-error-dark: #b02525;
+  --color-status-error-light: #f08a8a;
+  --color-status-error-bg: #fdecec;
+  --color-status-error-border: #f4b6b6;
+  --color-status-warning: #f0a81c;
+  --color-status-warning-dark: #a86f06;
+  --color-status-warning-light: #f8d57e;
+  --color-status-warning-bg: #fff5da;
+  --color-status-warning-border: #f7dda0;
+  --color-status-info: #1b47a0;
+  --color-status-info-dark: #143578;
+  --color-status-info-bg: #e9f0fb;
+  --color-status-info-border: #b9cdee;
+
+  --font-display: 'Poppins', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
   /* Spacing Conventions (layout & container rhythm) */
   --spacing-container: 80rem;
   --spacing-sidebar-expanded: 16rem;

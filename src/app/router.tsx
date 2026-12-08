@@ -8,7 +8,7 @@ import { landingRoutes } from '@/features/landing';
 import { authenticationRoutes } from '@/features/authentication';
 import { onboardingRoutes } from '@/features/onboarding';
 import { internshipDashboardChildren } from '@/features/internships';
-import { coursesDashboardChildren, coursesStandaloneRoutes } from '@/features/courses';
+import { coursesDashboardRoutes, coursesStandaloneRoutes } from '@/features/courses';
 import { mentorshipDashboardChildren, mentorshipRoutes } from '@/features/mentorship';
 import { recruitmentRoutes } from '@/features/recruitment';
 
@@ -34,7 +34,8 @@ export const router = createBrowserRouter(
         // 3. Account setup & AI interview onboarding (Onboarding feature)
         ...onboardingRoutes,
 
-        // 4. Courses standalone redirects & viewer routes (Courses feature)
+        // 4. Courses screens (own navy shell, outside StudentLayout)
+        ...coursesDashboardRoutes,
         ...coursesStandaloneRoutes,
 
         // 5. Shared Student Workspace Shell (/dashboard/*)
@@ -47,7 +48,6 @@ export const router = createBrowserRouter(
           ),
           children: [
             ...internshipDashboardChildren,
-            ...coursesDashboardChildren,
             ...mentorshipDashboardChildren,
           ],
         },
