@@ -31,13 +31,13 @@ const mainNav: NavItem[] = [
   { id: 'talent', labelKey: 'nav.talentDirectory', icon: Users, to: EMPLOYER_ROUTES.talent },
   { id: 'shortlist', labelKey: 'nav.shortlist', icon: Bookmark, to: EMPLOYER_ROUTES.shortlist, badge: '3' },
   { id: 'pipeline', labelKey: 'nav.pipeline', icon: GitBranch, to: EMPLOYER_ROUTES.pipeline, badge: '4' },
-  { id: 'interviews', labelKey: 'nav.interviews', icon: CalendarDays, to: EMPLOYER_ROUTES.pipeline, badge: '1' },
+  { id: 'interviews', labelKey: 'nav.interviews', icon: CalendarDays, to: EMPLOYER_ROUTES.interviews, badge: '1' },
   { id: 'completion', labelKey: 'nav.completion', icon: CircleCheck, to: EMPLOYER_ROUTES.completion },
 ];
 
 const activeItemClass =
-  'bg-[linear-gradient(90deg,#5B1B75_0%,#804A8A_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] font-semibold';
-const idleItemClass = 'text-[#E6DAEE] hover:bg-white/10 hover:text-white';
+  'bg-white text-[#17479A] shadow-[0_4px_14px_rgba(3,20,58,0.2)] font-semibold';
+const idleItemClass = 'text-[#E6EEFF] hover:bg-white/10 hover:text-white';
 
 type EmployerSidebarProps = {
   mobileOpen?: boolean;
@@ -65,23 +65,23 @@ export function EmployerSidebar({ mobileOpen = false, onClose }: EmployerSidebar
         <button
           type="button"
           aria-label={t('recruitment.shell.closeMenu', 'Close menu')}
-          className="fixed inset-0 z-40 bg-[#1C0A2B]/60 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-[#061A43]/60 backdrop-blur-[2px] lg:hidden"
           onClick={onClose}
         />
       ) : null}
 
       <aside
         className={cn(
-          'fixed inset-y-0 start-0 z-50 flex h-dvh w-[272px] flex-col overflow-hidden bg-[#3B0454] px-4 pb-6 pt-6 text-white shadow-[0_24px_60px_-28px_rgba(43,4,65,0.55)] transition-transform duration-300',
-          'lg:static lg:h-[calc(100vh-3rem)] lg:max-h-[976px] lg:w-[272px] lg:translate-x-0 lg:rounded-[36px] rtl:lg:translate-x-0',
+          'fixed inset-y-0 start-0 z-50 flex h-dvh w-[250px] flex-col overflow-hidden bg-[linear-gradient(180deg,#173D85_0%,#0C2454_100%)] px-3 pb-5 pt-5 text-white shadow-[0_24px_60px_-28px_rgba(3,20,58,0.55)] transition-transform duration-300',
+          'lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:max-h-[976px] lg:w-[250px] lg:translate-x-0 lg:rounded-[26px] rtl:lg:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 rtl:-translate-x-full rtl:lg:translate-x-0',
         )}
       >
         {/* Background decorative waves */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[285px] overflow-hidden" aria-hidden="true">
-          <div className="absolute -bottom-24 -start-24 h-[220px] w-[430px] rotate-[-15deg] rounded-[50%] bg-[#8B5CE2]" />
-          <div className="absolute -bottom-24 start-[108px] h-[245px] w-[340px] rotate-[18deg] rounded-[50%] bg-[#F5A85F]" />
-          <div className="absolute -bottom-32 -start-16 h-[180px] w-[440px] rotate-[-9deg] rounded-[50%] bg-[#7650CF]" />
+          <div className="absolute -bottom-24 -start-24 h-[220px] w-[430px] rotate-[-15deg] rounded-[50%] bg-[#11BED6]" />
+          <div className="absolute -bottom-24 start-[108px] h-[245px] w-[340px] rotate-[18deg] rounded-[50%] bg-[#328FE0]" />
+          <div className="absolute -bottom-32 -start-16 h-[180px] w-[440px] rotate-[-9deg] rounded-[50%] bg-[#1A4DAA]" />
         </div>
 
         {/* Brand header */}
@@ -90,9 +90,9 @@ export function EmployerSidebar({ mobileOpen = false, onClose }: EmployerSidebar
             <GraduationCap className="size-9 shrink-0 text-white" aria-hidden="true" />
             <div>
               <span className="block text-[20px] font-bold tracking-tight text-white">
-                Interns <span className="font-extrabold text-[#D8C9DF]">HUB</span>
+                Interns <span className="font-extrabold text-[#24D2E2]">HUB</span>
               </span>
-              <span className="block text-[11px] font-medium text-[#EDE6F3]/70">
+              <span className="block text-[11px] font-medium text-[#C7D9F8]/80">
                 {t('brand.portal', 'Employer Portal')}
               </span>
             </div>
@@ -110,23 +110,23 @@ export function EmployerSidebar({ mobileOpen = false, onClose }: EmployerSidebar
         </div>
 
         {/* Company Card */}
-        <div className="relative z-10 mt-5 flex items-center gap-3 rounded-[16px] border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
-          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[linear-gradient(135deg,#8B5CF6_0%,#A855F7_100%)] text-[13px] font-bold text-white shadow-sm">
-            {employerProfile.viewerInitials}
+        <div className="relative z-10 mt-5 flex items-center gap-3 rounded-[20px] border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
+          <span className="relative flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[linear-gradient(135deg,#21C7DC_0%,#4A8DDE_100%)] text-[13px] font-bold text-[#0E2B64] shadow-sm">
+            NT
             {employerProfile.online ? (
-              <span className="absolute -end-0.5 bottom-0 size-2.5 rounded-full border-2 border-[#3B0454] bg-[#22C55E]" />
+              <span className="absolute -end-0.5 bottom-0 size-2.5 rounded-full border-2 border-[#173D85] bg-[#22C55E]" />
             ) : null}
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-bold text-white">{employerProfile.companyName}</span>
-            <span className="mt-0.5 block truncate text-[11px] text-[#EDE6F3]/80">
+            <span className="mt-0.5 block truncate text-[11px] text-[#C7D9F8]/85">
               {employerProfile.viewerName} · {employerProfile.viewerRole}
             </span>
           </span>
         </div>
 
         {/* Section title */}
-        <p className="relative z-10 mt-6 ps-2 text-[11px] font-bold tracking-[1.4px] text-[#EDE6F3]/60 uppercase">
+        <p className="relative z-10 mt-6 ps-2 text-[11px] font-bold tracking-[1.4px] text-[#A9C2EF] uppercase">
           {t('brand.recruitment', 'RECRUITMENT')}
         </p>
 
@@ -199,7 +199,7 @@ export function EmployerSidebar({ mobileOpen = false, onClose }: EmployerSidebar
           <Link
             to={ROUTES.recruitment}
             onClick={onClose}
-            className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-white/20 bg-[#2D0242]/70 px-4 text-[13px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:bg-[#2D0242]/90"
+            className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-white/20 bg-[#0B2458]/90 px-4 text-[13px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:bg-[#123779]"
           >
             <ArrowLeft className="size-4 rtl:rotate-180" strokeWidth={2} />
             <span>{t('sidebar.switchToStudent', 'Switch to Student view')}</span>

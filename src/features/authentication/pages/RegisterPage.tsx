@@ -24,8 +24,9 @@ import {
 import PasswordStrengthMeter from '@/features/authentication/components/PasswordStrengthMeter';
 import RegisterCheckEmail, { type RegisterCheckEmailReason } from '@/features/authentication/components/RegisterCheckEmail';
 import RegisterLayout from '@/features/authentication/components/RegisterLayout';
-import { ROUTES } from '@/app/routes';
+import { EMPLOYER_ROUTES, ROUTES } from '@/app/routes';
 import { useAuth, postSignInPath } from '@/shared/auth';
+import { isDevAuthBypassEnabled } from '@/shared/routing';
 import { useGoogleSignIn } from '@/features/authentication/hooks/useSocialSignIn';
 import { useAuthPageTransition } from '@/features/authentication/hooks/useAuthPageTransition';
 import { isEmailNotConfirmedError, login, register as registerAccount, registerErrorResult } from '@/features/authentication/services/authService';
@@ -489,6 +490,30 @@ export default function RegisterScreen() {
           {t('auth.register.phoneOtp')}
         </Link>
       </div>
+
+      {isDevAuthBypassEnabled() ? (
+        <nav
+          aria-label="Local recruitment previews"
+          className="auth-stagger mt-4 rounded-xl border border-[#c8d6ee] bg-[#f3f6fc] p-3.5"
+          style={revealDelay(470)}
+        >
+          <p className="text-center text-[11px] font-semibold text-[#46536b]">Preview recruitment without an account</p>
+          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Link
+              to={ROUTES.recruitment}
+              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#10275D] px-3 text-xs font-semibold text-white transition hover:bg-[#1B47A0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3973C8] focus-visible:ring-offset-2"
+            >
+              Student flow
+            </Link>
+            <Link
+              to={EMPLOYER_ROUTES.pipeline}
+              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#c8d6ee] bg-white px-3 text-xs font-semibold text-[#10275D] transition hover:bg-[#eaf0fb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3973C8] focus-visible:ring-offset-2"
+            >
+              Employer flow
+            </Link>
+          </div>
+        </nav>
+      ) : null}
 
       <p className="auth-stagger mt-[15px] text-center text-[11px] text-[#46536b]" style={revealDelay(485)}>
         {t('auth.register.haveAccount')}{' '}

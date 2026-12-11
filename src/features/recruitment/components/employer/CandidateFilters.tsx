@@ -52,8 +52,8 @@ function PillGroup({ options, value, onChange }: PillGroupProps) {
             onClick={() => onChange(option.value)}
             className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
               active
-                ? 'bg-violet-100 text-[#561D86]'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#E8F0FE] text-[#143C86]'
+                : 'text-white/85 hover:bg-white/10 hover:text-white'
             }`}
           >
             {option.label}
@@ -77,10 +77,10 @@ export default function CandidateFilters({
 return (
   <section
     aria-label="Candidate filters"
-    className="space-y-4"
+    className="space-y-2"
   >
     {/* First row: Tracks and scores */}
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-slate-200/70 pb-3">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-white/20 pb-2">
       <div
         role="group"
         aria-label="Filter by track"
@@ -97,8 +97,8 @@ return (
               onClick={() => onRole(option.value)}
               className={`relative whitespace-nowrap pb-2 text-sm transition-colors ${
                 active
-                  ? 'font-semibold text-slate-900 after:absolute after:bottom-[-13px] after:left-0 after:right-0 after:h-0.5 after:bg-[#561D86]'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'font-semibold text-white after:absolute after:bottom-[-9px] after:left-0 after:right-0 after:h-0.5 after:bg-[#25D2E1]'
+                  : 'text-[#C9D8F0] hover:text-white'
               }`}
             >
               {option.label}

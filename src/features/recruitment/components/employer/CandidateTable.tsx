@@ -34,7 +34,7 @@ export default function CandidateTable({
 }: Props) {
   if (candidates.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+      <div className="rounded-2xl border border-dashed border-[#D5E2F8] bg-white p-12 text-center">
         <p className="font-semibold text-slate-700">
           No candidates found
         </p>
@@ -46,19 +46,19 @@ export default function CandidateTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
+      <div className="overflow-hidden rounded-[22px] border border-[#D5E2F8] bg-white shadow-[0_12px_30px_rgba(3,20,58,0.1)]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-40/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <th className="py-4 pl-6 pr-4">Candidate</th>
-              <th className="px-4 py-4">Track</th>
-              <th className="px-4 py-4">Score</th>
-              <th className="py-4 pl-4 pr-6">Availability</th>
+            <tr className="border-b border-[#D5E2F8] bg-white text-[11px] font-semibold uppercase tracking-wider text-[#51617D]">
+              <th className="py-3 pl-3 pr-4">Candidate</th>
+              <th className="px-4 py-3">Track</th>
+              <th className="px-4 py-3">Score</th>
+              <th className="py-3 pl-4 pr-3">Availability</th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#D5E2F8]">
             {candidates.map((candidate) => {
               const isSaved = savedIds.includes(candidate.id);
               const isImmediatelyAvailable =
@@ -68,13 +68,13 @@ export default function CandidateTable({
               return (
                 <tr
                   key={candidate.id}
-                  className="transition-colors hover:bg-slate-50/60"
+                  className="transition-colors hover:bg-[#F6F9FF]"
                 >
                   {/* Candidate */}
                   <td className="py-4 pl-6 pr-4">
                     <Link
                       to={EMPLOYER_ROUTES.candidate(candidate.id)}
-                      className="group flex items-center gap-3"
+                      className="group flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3973C8]"
                     >
                       <span
                         className={`flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${candidate.color}`}
@@ -83,7 +83,7 @@ export default function CandidateTable({
                       </span>
 
                       <span className="min-w-0">
-                        <span className="block font-semibold text-slate-900 group-hover:text-[#561D86]">
+                        <span className="block font-semibold text-slate-900 group-hover:text-[#1B47A0]">
                           {candidate.name}
                         </span>
 
@@ -102,10 +102,13 @@ export default function CandidateTable({
 
                   {/* Score */}
                   <td className="px-4 py-4">
-                    <div className="flex items-center gap-2.5">
-                      <div className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-slate-100">
+                    <div className="flex flex-col items-start gap-0.5">
+                      <span className="font-semibold text-slate-800">
+                        {candidate.score}%
+                      </span>
+                      <div role="progressbar" aria-label={`${candidate.name} composite score`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={candidate.score} className="h-1 w-24 shrink-0 overflow-hidden rounded-full bg-[#D5E2F8]">
                         <div
-                          className="h-full rounded-full bg-[#2C0A43]"
+                          className="h-full rounded-full bg-[#10275D]"
                           style={{
                             width: `${Math.min(
                               Math.max(candidate.score, 0),
@@ -115,9 +118,6 @@ export default function CandidateTable({
                         />
                       </div>
 
-                      <span className="font-semibold text-slate-800">
-                        {candidate.score}%
-                      </span>
                     </div>
                   </td>
 
@@ -146,8 +146,8 @@ export default function CandidateTable({
                         }
                         className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                           isSaved
-                            ? 'border-violet-200 bg-violet-100 text-[#561D86] hover:bg-violet-200'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:bg-violet-50'
+                            ? 'border-[#D5E2F8] bg-[#E8F0FE] text-[#10275D] hover:bg-[#DDE9FD]'
+                            : 'border-[#D5E2F8] bg-white text-slate-600 hover:border-[#9BB9E8] hover:bg-[#F2F6FD]'
                         }`}
                       >
                         {isSaved ? (

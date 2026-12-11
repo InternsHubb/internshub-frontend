@@ -42,13 +42,13 @@ export default function Dashboard() {
     <div className="space-y-8">
       {/* رأس الصفحة مع الاسم المخصص */}
       <div>
-        <p className="text-sm font-semibold tracking-wider text-purple-700">
+        <p className="text-sm font-semibold tracking-wider text-cyan-200">
           EMPLOYER WORKSPACE
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">
           Welcome back, Sarah
         </h1>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-[#C9D8F0]">
           Here’s an overview of your recruitment activity.
         </p>
       </div>
@@ -88,7 +88,7 @@ export default function Dashboard() {
             </div>
             <Link
               to={EMPLOYER_ROUTES.talent}
-              className="flex items-center gap-1 text-sm font-semibold text-purple-700 hover:text-purple-900"
+              className="flex items-center gap-1 text-sm font-semibold text-[#1B47A0] hover:text-[#10275D]"
             >
               View all <ArrowUpRight size={16} />
             </Link>
