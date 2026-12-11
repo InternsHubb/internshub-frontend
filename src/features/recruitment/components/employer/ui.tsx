@@ -3,19 +3,19 @@ import type { ReactNode } from 'react';
 import { cn } from '@/shared/utils/cn';
 
 export const employerCardClass =
-  'rounded-[22px] border border-[#E9DCF8] bg-white shadow-[0_12px_32px_rgba(58,3,83,0.06)]';
+  'rounded-[22px] border border-[#D5E2F8] bg-white shadow-[0_12px_32px_rgba(5,28,75,0.08)]';
 
 export const employerPrimaryButtonClass =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#3A0353_0%,#5B1B75_100%)] px-6 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgba(58,3,83,0.2)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#804A8A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer';
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#1B47A0_0%,#5283D5_100%)] px-6 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgba(21,64,142,0.2)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59A1F0] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer';
 
 export const employerSecondaryButtonClass =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#D8C6E8] bg-white px-6 text-[14px] font-semibold text-[#3A0353] transition hover:bg-[#F8F2FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#804A8A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer';
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#D5E2F8] bg-white px-6 text-[14px] font-semibold text-[#10275D] transition hover:bg-[#F2F6FD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59A1F0] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer';
 
 export const employerFieldClass =
-  'h-11 w-full rounded-[12px] border border-[#E4D5F2] bg-[#FAF7FC] px-3.5 text-[14px] text-[#111827] outline-none transition placeholder:text-[#A49AAC] focus:border-[#7C3AED] focus:bg-white focus:ring-2 focus:ring-[#7C3AED]/20 disabled:cursor-not-allowed disabled:opacity-60';
+  'h-11 w-full rounded-[12px] border border-[#D5E2F8] bg-[#F5F8FE] px-3.5 text-[14px] text-[#111827] outline-none transition placeholder:text-[#7C8DAA] focus:border-[#3973C8] focus:bg-white focus:ring-2 focus:ring-[#3973C8]/20 disabled:cursor-not-allowed disabled:opacity-60';
 
 export const employerTextareaClass =
-  'min-h-[96px] w-full resize-y rounded-[12px] border border-[#E4D5F2] bg-[#FAF7FC] px-3.5 py-3 text-[14px] leading-relaxed text-[#111827] outline-none transition placeholder:text-[#A49AAC] focus:border-[#7C3AED] focus:bg-white focus:ring-2 focus:ring-[#7C3AED]/20';
+  'min-h-[96px] w-full resize-y rounded-[12px] border border-[#D5E2F8] bg-[#F5F8FE] px-3.5 py-3 text-[14px] leading-relaxed text-[#111827] outline-none transition placeholder:text-[#7C8DAA] focus:border-[#3973C8] focus:bg-white focus:ring-2 focus:ring-[#3973C8]/20';
 
 export const employerLabelClass = 'text-[12px] font-bold text-[#374151]';
 

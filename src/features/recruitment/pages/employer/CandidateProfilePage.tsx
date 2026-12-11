@@ -6,7 +6,6 @@ import {
   Bookmark,
   Check,
   ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 
 import {
@@ -50,20 +49,20 @@ export default function CandidateProfile() {
   }
 
   // Fallbacks مطابقة للديزاين
-  const scoreBreakdown = (candidate as any).scoreBreakdown || [
+  const scoreBreakdown = candidate.scoreBreakdown ?? [
     { label: 'Technical Skills', score: 94, gradient: 'from-[#6366F1] to-[#8B5CF6]' },
     { label: 'Internship Performance', score: 90, gradient: 'from-[#6D28D9] to-[#9333EA]' },
     { label: 'Course Performance', score: 91, gradient: 'from-[#7C3AED] to-[#A855F7]' },
     { label: 'Mentorship', score: 89, gradient: 'from-[#8B5CF6] to-[#C026D3]' },
   ];
 
-  const certificates = (candidate as any).certificates || [
+  const certificates = candidate.certificates ?? [
     { name: 'JavaScript Advanced', issuer: 'InternsHub Academy' },
     { name: 'React Certification', issuer: 'InternsHub Academy' },
     { name: 'TypeScript Fundamentals', issuer: 'InternsHub Academy' },
   ];
 
-  const projects = (candidate as any).projects || [
+  const projects = candidate.projects ?? [
     {
       title: 'CloudBase UI Component Library',
       tags: ['React', 'TypeScript'],
@@ -83,7 +82,7 @@ export default function CandidateProfile() {
       <div className="pb-1">
         <Link
           to={EMPLOYER_ROUTES.talent}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-slate-800"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D2DEF3] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
         >
           <ChevronLeft size={16} strokeWidth={2.2} />
           <span>Talent Directory</span>
@@ -108,18 +107,18 @@ export default function CandidateProfile() {
               {candidate.name}
             </h1>
             <p className="mt-0.5 text-sm font-normal text-slate-500">
-              {candidate.role || 'Frontend Developer'} · {(candidate as any).track || 'Frontend Development'}
+              {candidate.role} · {candidate.track}
             </p>
 
             {/* Sub-meta details */}
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-              <span>{(candidate as any).cohort || 'Cohort 12 · 2024'}</span>
+              <span>{candidate.cohort ?? 'Cohort 12 · 2024'}</span>
               <span>·</span>
-              <span>{(candidate as any).internship || 'Interned at CloudBase Inc.'}</span>
+              <span>{candidate.internship ?? 'Interned at CloudBase Inc.'}</span>
               <span>·</span>
               <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
                 <span className="size-2 rounded-full bg-amber-500" />
-                {(candidate as any).availabilityDate || 'Available Nov 2024'}
+                {candidate.availabilityDate ?? `Available ${candidate.availability}`}
               </span>
             </div>
           </div>
@@ -127,7 +126,7 @@ export default function CandidateProfile() {
 
         {/* Composite Score */}
         <div className="border-t border-slate-100 pt-3 text-left sm:border-0 sm:pt-0 sm:text-right sm:pr-2">
-          <p className="text-4xl font-extrabold leading-none tracking-tight text-[#2F0646]">
+          <p className="text-4xl font-extrabold leading-none tracking-tight text-[#10275D]">
             {compositeScore}%
           </p>
           <p className="mt-1 text-xs font-medium text-slate-400">
@@ -183,7 +182,7 @@ export default function CandidateProfile() {
           SCORE BREAKDOWN
         </h2>
         <div className="space-y-3.5">
-          {scoreBreakdown.map((item: any) => (
+          {scoreBreakdown.map((item) => (
             <div key={item.label} className="flex items-center gap-4">
               <span className="w-44 shrink-0 text-xs font-medium text-slate-500">
                 {item.label}
@@ -211,7 +210,7 @@ export default function CandidateProfile() {
           CERTIFICATES
         </h2>
         <div className="space-y-4">
-          {certificates.map((cert: any) => (
+          {certificates.map((cert) => (
             <div
               key={cert.name}
               className="flex items-center justify-between"
@@ -236,25 +235,20 @@ export default function CandidateProfile() {
           PROJECTS
         </h2>
         <div className="space-y-4">
-          {projects.map((project: any, index: number) => (
+          {projects.map((project, index) => (
             <div
               key={project.title}
-              className={`group cursor-pointer ${
+              className={`group ${
                 index > 0 ? 'border-t border-slate-100 pt-3.5' : ''
               }`}
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-800 transition-colors group-hover:text-purple-700">
+                <h3 className="text-sm font-semibold text-slate-800">
                   {project.title}
                 </h3>
-                <ChevronRight
-                  size={16}
-                  strokeWidth={2}
-                  className="text-slate-400 transition-transform group-hover:translate-x-0.5"
-                />
               </div>
               <div className="mt-2 flex items-center gap-2">
-                {project.tags.map((tag: string) => (
+                {project.tags.map((tag) => (
                   <span
                     key={tag}
                     className="rounded-md bg-[#F3F1F6] px-2.5 py-1 text-[11px] font-medium text-slate-600"
@@ -269,14 +263,14 @@ export default function CandidateProfile() {
       </section>
 
       {/* Floating Bottom Action Bar */}
-      <div className="fixed bottom-6 right-8 z-30 flex items-center gap-3">
+      <div className="fixed inset-x-4 bottom-4 z-30 flex w-auto items-center justify-end gap-2 sm:inset-x-auto sm:bottom-6 sm:right-8 sm:w-auto sm:gap-3">
         {/* Toggle Shortlist Button */}
         <button
           type="button"
           onClick={toggleShortlist}
           className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold shadow-sm transition-all duration-150 ${
             isSaved
-              ? 'bg-[#F2EBF9] text-[#551072] hover:bg-[#EBDFF5]'
+              ? 'bg-[#E8F0FE] text-[#10275D] hover:bg-[#DDE9FD]'
               : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
           }`}
         >
@@ -291,7 +285,7 @@ export default function CandidateProfile() {
         {/* Send Opportunity Button */}
         <Link
           to={`${EMPLOYER_ROUTES.sendOpportunity}?candidate=${candidate.id}`}
-          className="flex items-center gap-2 rounded-2xl bg-[#350549] px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-purple-950/20 transition-all hover:bg-[#480863]"
+          className="flex items-center gap-2 rounded-2xl bg-[#10275D] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-950/20 transition-all hover:bg-[#1B47A0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 sm:px-6"
         >
           <span>Send Opportunity</span>
           <ArrowRight size={16} strokeWidth={2.2} />

@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import CandidateFilters from '@/features/recruitment/components/employer/CandidateFilters';
 import CandidateTable from '@/features/recruitment/components/employer/CandidateTable';
@@ -9,25 +10,9 @@ import {
   saveShortlist,
 } from '@/features/recruitment/data/employer/employerDirectoryData';
 
-function GeminiIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="none"
-      aria-label="Gemini"
-      role="img"
-    >
-      <path
-        d="M12 1.5C10.8 7.2 7.2 10.8 1.5 12C7.2 13.2 10.8 16.8 12 22.5C13.2 16.8 16.8 13.2 22.5 12C16.8 10.8 13.2 7.2 12 1.5Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
 export default function TalentDirectory() {
+  const [searchParams] = useSearchParams();
+  const search = (searchParams.get('search') ?? '').trim().toLowerCase();
   const [role, setRole] = useState('all');
   const [score, setScore] = useState('all');
   const [availability, setAvailability] = useState('all');
@@ -63,26 +48,29 @@ export default function TalentDirectory() {
         availability === 'all' ||
         candidate.availability === availability;
 
-      return matchesTrack && matchesScore && matchesAvailability;
+      const matchesSearch = !search ||
+        `${candidate.name} ${candidate.role} ${candidate.track} ${candidate.skills.join(' ')}`
+          .toLowerCase()
+          .includes(search);
+
+      return matchesTrack && matchesScore && matchesAvailability && matchesSearch;
     });
-  }, [role, score, availability]);
+  }, [role, score, availability, search]);
 
   return (
     <div className="space-y-6">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-3xl font-bold tracking-tight text-white">
             Talent Directory
           </h1>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#C9D8F0]">
             {eligibleCount} eligible candidates — score ≥ 80%
           </p>
         </div>
 
-        <div className="mt-1 flex size-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-[#561D86]">
-          <GeminiIcon />
-        </div>
+        <span className="mt-1 shrink-0 rounded-full bg-[#DCFCE7] px-3 py-1.5 text-xs font-semibold text-[#166534]">Eligible · ≥80%</span>
       </header>
 
       <CandidateFilters
