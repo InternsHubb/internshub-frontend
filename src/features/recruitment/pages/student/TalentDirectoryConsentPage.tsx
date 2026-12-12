@@ -40,14 +40,14 @@ function InfoTile({
       <div className="flex items-center gap-2">
         <span
           className={`flex size-6 items-center justify-center rounded-lg ${
-            isVisible ? 'bg-[#EDE7FF] text-[#6D28D9]' : 'bg-[#ECEBF1] text-[#666070]'
+            isVisible ? 'bg-[#E0EAFF] text-[#1B47A0]' : 'bg-[#EEF3FC] text-[#46536B]'
           }`}
         >
           <Icon className="size-3.5" aria-hidden={true} />
         </span>
-        <p className="text-[11px] font-semibold text-[#3B3650]">{title}</p>
+        <p className="text-[11px] font-semibold text-[#111B33]">{title}</p>
       </div>
-      <p className="mt-2 text-[11px] leading-[18px] text-[#706B80]">{text}</p>
+      <p className="mt-2 text-[11px] leading-[18px] text-[#6B7A94]">{text}</p>
     </div>
   );
 }
@@ -108,9 +108,9 @@ function ConsentContent({ data }: { data: TalentDirectoryConsent }) {
 
       <section className={`${RECRUITMENT_CARD} mt-5 p-4 sm:p-5`}>
         <div className="flex flex-col gap-5 lg:flex-row lg:gap-7">
-          <div className="relative flex min-h-[200px] overflow-hidden rounded-2xl bg-[linear-gradient(145deg,#3B0764_0%,#6D28D9_100%)] p-6 text-white lg:w-[280px] lg:shrink-0">
+          <div className="relative flex min-h-[200px] overflow-hidden rounded-2xl bg-[linear-gradient(145deg,#0D2455_0%,#1B47A0_100%)] p-6 text-white lg:w-[280px] lg:shrink-0">
             <span className="absolute -end-10 -top-10 size-40 rounded-full border-[20px] border-white/10" />
-            <span className="absolute -bottom-10 start-6 size-36 rounded-full bg-[#A78BFA]/25 blur-2xl" />
+            <span className="absolute -bottom-10 start-6 size-36 rounded-full bg-[#22D3E6]/25 blur-2xl" />
             <div className="relative flex w-full flex-col">
               <span className="flex size-9 items-center justify-center rounded-xl border border-white/15 bg-white/10">
                 <Eye className="size-4" aria-hidden="true" />
@@ -123,10 +123,10 @@ function ConsentContent({ data }: { data: TalentDirectoryConsent }) {
 
           <div className="min-w-0 flex-1">
             <StatusBadge tone="brand">{t('recruitment.consent.privacyBadge')}</StatusBadge>
-            <h2 className="mt-3 text-lg font-semibold text-[#151326]">
+            <h2 className="mt-3 text-lg font-semibold text-[#111B33]">
               {t('recruitment.consent.heading')}
             </h2>
-            <p className="mt-2 max-w-[720px] text-xs leading-5 text-[#706B80]">
+            <p className="mt-2 max-w-[720px] text-xs leading-5 text-[#6B7A94]">
               {t('recruitment.consent.body')}
             </p>
 
@@ -149,7 +149,7 @@ function ConsentContent({ data }: { data: TalentDirectoryConsent }) {
       </section>
 
       <section className={`${RECRUITMENT_CARD} mt-4 p-4 sm:p-5`}>
-        <h2 className="text-sm font-semibold text-[#151326]">
+        <h2 className="text-sm font-semibold text-[#111B33]">
           {t('recruitment.consent.confirmTitle')}
         </h2>
 
@@ -160,7 +160,7 @@ function ConsentContent({ data }: { data: TalentDirectoryConsent }) {
             return (
               <label
                 key={term.id}
-                className="flex min-h-[70px] cursor-pointer items-start gap-3 rounded-xl border border-[#E7E4EF] bg-[#F8F7FC] px-4 py-3 transition hover:border-[#D8C9E6]"
+                className="flex min-h-[70px] cursor-pointer items-start gap-3 rounded-xl border border-[#EDF0F5] bg-[#F8FAFF] px-4 py-3 transition hover:border-[#B9CDEE]"
               >
                 <input
                   type="checkbox"
@@ -168,17 +168,17 @@ function ConsentContent({ data }: { data: TalentDirectoryConsent }) {
                   checked={checked}
                   onChange={() => toggleTerm(term.id)}
                 />
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[6px] border border-[#CFC7DA] bg-white text-white transition peer-checked:border-[#6D28D9] peer-checked:bg-[#6D28D9] peer-focus-visible:ring-2 peer-focus-visible:ring-[#8B5CF6] peer-focus-visible:ring-offset-2">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[6px] border border-[#C3CBD9] bg-white text-white transition peer-checked:border-[#1B47A0] peer-checked:bg-[#1B47A0] peer-focus-visible:ring-2 peer-focus-visible:ring-[#22D3E6] peer-focus-visible:ring-offset-2">
                   <Check
                     className={`size-3.5 ${checked ? 'opacity-100' : 'opacity-0'}`}
                     aria-hidden="true"
                   />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold leading-5 text-[#2C2838]">
+                  <span className="block text-[13px] font-semibold leading-5 text-[#111B33]">
                     {t(`recruitment.consent.terms.${term.id}.label`)}
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-[18px] text-[#706B80]">
+                  <span className="mt-0.5 block text-[11px] leading-[18px] text-[#6B7A94]">
                     {t(`recruitment.consent.terms.${term.id}.hint`)}
                   </span>
                 </span>

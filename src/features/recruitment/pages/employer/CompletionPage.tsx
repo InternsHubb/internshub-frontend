@@ -1,110 +1,40 @@
-import { useTranslation } from 'react-i18next';
-
-import { EmployerPageHeader } from '@/features/recruitment/components/employer/EmployerPageHeader';
-import {
-  employerCardClass,
-  EmployerError,
-  EmployerLoading,
-  StatusBadge,
-} from '@/features/recruitment/components/employer/ui';
 import { useEmployerResource } from '@/features/recruitment/hooks/useEmployerResource';
 import { getCompletion } from '@/features/recruitment/services/employer/completionService';
-import { cn } from '@/shared/utils/cn';
+import { EmployerError, EmployerLoading } from '@/features/recruitment/components/employer/ui';
+import { EMPLOYER_ROUTES } from '@/app/routes';
+import { EmployerPageHeader } from '@/features/recruitment/components/employer/EmployerPageHeader';
+import { Link } from 'react-router-dom';
 
 export function CompletionPage() {
-  const { t } = useTranslation();
+  const { data, loading, error, reload } = useEmployerResource(getCompletion, []);
 
-  const { data, loading, error, reload } = useEmployerResource(() => getCompletion(), []);
-
-  if (loading) return <EmployerLoading label={t('common.loading')} />;
-  if (error || !data) {
-    return <EmployerError label={t('common.error')} retryLabel={t('common.retry')} onRetry={reload} />;
-  }
-
-  const { record } = data;
+  if (loading) return <EmployerLoading label="Loading placement records" />;
+  if (error || !data) return <EmployerError label="Could not load placement records" retryLabel="Retry" onRetry={reload} />;
 
   return (
-    <div>
-      <EmployerPageHeader
-        breadcrumb={t('header.breadcrumb', 'RECRUITMENT')}
-        title={t('completion.title', 'Completion')}
-        description={t('completion.subtitle', 'Confirmed recruitment outcomes and completed placement records.')}
-        status={<StatusBadge tone="info">{t('completion.demoBadge', 'Demo data')}</StatusBadge>}
-      />
+    <div className="space-y-4 pb-8">
+      <EmployerPageHeader breadcrumb="RECRUITMENT" title="Completion" description="Confirmed recruitment outcomes and completed placement records." status={<span className="rounded-full bg-[#E4F2FF] px-3 py-1 text-xs font-semibold text-[#1563A8]">Demo data</span>} />
 
-      {/* Stats Summary Card */}
-      <section className={cn('mt-6 grid grid-cols-1 divide-y divide-[#E9DCF8] p-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:p-7', employerCardClass)}>
-        <div className="py-2 sm:px-4 sm:py-0 first:ps-0">
-          <p className="text-[13px] font-medium text-[#64748B]">Confirmed placements</p>
-          <p className="mt-2 text-[32px] font-bold text-[#111827]">1</p>
-        </div>
-        <div className="py-2 sm:px-6 sm:py-0">
-          <p className="text-[13px] font-medium text-[#64748B]">Pending confirmation</p>
-          <p className="mt-2 text-[32px] font-bold text-[#111827]">0</p>
-        </div>
-        <div className="py-2 sm:px-6 sm:py-0 last:pe-0">
-          <p className="text-[13px] font-medium text-[#64748B]">Records shown</p>
-          <p className="mt-2 text-[32px] font-bold text-[#111827]">1</p>
-        </div>
+      <section aria-label="Placement totals" className="grid overflow-hidden rounded-[24px] bg-white shadow-[0_12px_32px_rgba(3,20,58,0.12)] sm:grid-cols-3 sm:divide-x sm:divide-[#D5E2F8]">
+        {[
+          ['1', 'Confirmed placements'],
+          ['0', 'Pending confirmation'],
+          ['1', 'Records shown'],
+        ].map(([value, label]) => <div key={label} className="border-b border-[#D5E2F8] px-5 py-4 last:border-0 sm:border-0"><p className="text-[25px] font-bold text-[#10275D]">{value}</p><p className="mt-1 text-xs text-[#4E5F7C]">{label}</p></div>)}
       </section>
 
-      {/* Table Records Card */}
-      <section className={cn('mt-5 overflow-hidden', employerCardClass)}>
-        <div className="flex items-center justify-between gap-4 p-5 sm:p-6 pb-4">
-          <div>
-            <p className="text-[11px] font-bold tracking-[1.4px] text-[#7C3AED] uppercase">
-              {t('completion.recordEyebrow', 'SAMPLE RECORD')}
-            </p>
-            <h2 className="mt-1 text-[20px] font-bold text-[#111827]">{t('completion.recordTitle', 'Placement records')}</h2>
-          </div>
-          <StatusBadge tone="neutral">{t('completion.recordBadge', 'DEMO')}</StatusBadge>
-        </div>
-
+      <section aria-labelledby="placement-records-title" className="overflow-hidden rounded-[24px] bg-white shadow-[0_12px_32px_rgba(3,20,58,0.12)]">
+        <div className="flex items-center justify-between gap-3 p-5"><div><p className="text-[11px] font-bold tracking-[0.12em] text-[#52617A]">SAMPLE RECORD</p><h2 id="placement-records-title" className="mt-1 text-xl font-bold text-[#152344]">Placement records</h2></div><span className="rounded-full bg-[#EAF0FB] px-3 py-1.5 text-[11px] font-bold text-[#465671]">DEMO</span></div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] border-collapse text-start">
-            <thead>
-              <tr className="border-y border-[#E9DCF8] bg-[#FAF7FD] text-[11px] font-bold tracking-[0.5px] text-[#64748B] uppercase">
-                <th className="px-6 py-3.5 text-start">{t('completion.columns.candidate', 'CANDIDATE')}</th>
-                <th className="px-6 py-3.5 text-start">{t('completion.columns.employer', 'EMPLOYER')}</th>
-                <th className="px-6 py-3.5 text-start">{t('completion.columns.role', 'ROLE')}</th>
-                <th className="px-6 py-3.5 text-start">{t('completion.columns.duration', 'DURATION')}</th>
-                <th className="px-6 py-3.5 text-start">{t('completion.columns.status', 'STATUS')}</th>
-                <th className="px-6 py-3.5 text-start">{t('completion.columns.action', 'ACTIONS')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E9DCF8]">
-              <tr className="hover:bg-[#FAF7FD]/50">
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#925DA8_0%,#C592FB_100%)] text-[12px] font-bold text-white shadow-sm">
-                      {record.candidate.initials}
-                    </span>
-                    <span className="text-[14px] font-bold text-[#111827]">{record.candidate.name}</span>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-[14px] text-[#334155]">{record.employer}</td>
-                <td className="px-6 py-4 text-[14px] font-medium text-[#111827]">{record.role}</td>
-                <td className="px-6 py-4 text-[14px] text-[#334155]">
-                  {t('meta.duration', { count: record.durationMonths, defaultValue: `${record.durationMonths} months` })}
-                </td>
-                <td className="px-6 py-4">
-                  <StatusBadge tone="success">{t('completion.confirmedBy', 'Confirmed by InternsHub')}</StatusBadge>
-                </td>
-                <td className="px-6 py-4">
-                  <span className="cursor-pointer text-[13px] font-bold text-[#7C3AED] hover:underline">
-                    {t('completion.viewRecord', 'View record')}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
+          <table className="w-full min-w-[760px] text-left">
+            <thead className="bg-[#F4F7FC] text-[9px] uppercase tracking-wide text-[#52617A]"><tr><th className="px-4 py-3 font-medium">Candidate</th><th className="px-4 py-3 font-medium">Employer</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">Duration</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3" /></tr></thead>
+            <tbody><tr className="border-t border-[#E1E9F6] text-xs text-[#17233F]"><td className="px-4 py-4"><div className="flex items-center gap-2"><span className="flex size-9 items-center justify-center rounded-full bg-[#10275D] text-[10px] font-bold text-white">{data.record.candidate.initials}</span><span>{data.record.candidate.name}</span></div></td><td className="px-4 py-4">{data.record.employer}</td><td className="px-4 py-4">{data.record.role}</td><td className="px-4 py-4">{data.record.durationMonths} months</td><td className="px-4 py-4"><span className="whitespace-nowrap rounded-full bg-[#DDF8EC] px-3 py-1.5 font-semibold text-[#00865B]">Confirmed by InternsHub</span></td><td className="px-4 py-4"><Link to={`${EMPLOYER_ROUTES.agreement('app-merna-adel')}?state=signed`} className="whitespace-nowrap font-semibold text-[#10275D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3973C8]">View record</Link></td></tr></tbody>
           </table>
         </div>
-
-        <div className="border-t border-[#E9DCF8] bg-[#FAF7FD] px-6 py-3 text-[12px] text-[#64748B]">
-          {t('completion.demoFootnote', 'Demo/sample data only. No salary, placement dates, or unprovided metrics are included.')}
-        </div>
+        <p className="bg-[#F4F7FC] px-4 py-3 text-[10px] text-[#52617A]">{data.footer}</p>
       </section>
     </div>
   );
 }
 
+export default CompletionPage;

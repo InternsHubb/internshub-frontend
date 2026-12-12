@@ -230,6 +230,7 @@
       "sample": "Sample"
     },
     "eligibility": {
+      "sectionLabel": "Recruitment",
       "title": "Eligibility review",
       "subtitle": "See how your profile measures against Talent Directory requirements.",
       "statusEligible": "Eligible",
@@ -435,7 +436,9 @@
         "activityCertificate": "Certificate added: React Advanced Patterns",
         "twoHoursAgo": "2 hours ago",
         "fiveHoursAgo": "5 hours ago",
-        "threeDaysAgo": "3 days ago"
+        "threeDaysAgo": "3 days ago",
+        "stepCounter": "Step {{current}} of {{total}}",
+        "matchPercent": "{{percent}}% match"
       },
       "eligibility": {
         "title": "Recruitment Eligibility",
@@ -488,7 +491,13 @@
         "certificates": "Certificates",
         "certificateIssuer": "InternsHub Academy · 2024",
         "projectTitleOne": "E-Commerce Checkout Redesign",
-        "projectTitleTwo": "FinTech Personal Dashboard"
+        "projectTitleTwo": "FinTech Personal Dashboard",
+        "exitPreview": "Exit Preview",
+        "employerPreviewBanner": "Employer Preview Mode — Viewing your profile exactly as discovered by employers.",
+        "unavailable": "Not taking offers",
+        "scoreDetailsSubtitle": "Verified performance breakdown across your InternsHub milestones.",
+        "saveChanges": "Save Changes",
+        "roleLabel": "Role / Headline"
       },
       "opportunities": {
         "title": "Opportunities",
@@ -526,7 +535,8 @@
         "yesDecline": "Yes, Decline",
         "cancel": "Cancel",
         "keepConsidering": "Keep Considering",
-        "posted": "Posted {{time}}"
+        "posted": "Posted {{time}}",
+        "acceptedBadge": "Interest Sent"
       },
       "applications": {
         "title": "My Applications",
@@ -543,7 +553,10 @@
         "noneYet": "No applications yet",
         "searchHint": "Try another search term or select a different filter.",
         "emptyHint": "Start exploring opportunities that match your profile.",
-        "browse": "Browse Opportunities"
+        "browse": "Browse Opportunities",
+        "statusInterviewScheduled": "Interview Scheduled",
+        "statusProfileViewed": "Profile Viewed",
+        "statusApplied": "Applied"
       },
       "applicationDetails": {
         "back": "Back to Applications",
@@ -586,7 +599,9 @@
         "tipFive": "Have your Figma files accessible and ready to share screen",
         "viewApplication": "View Application",
         "addedToCalendar": "Added to Calendar",
-        "addToCalendar": "Add to Calendar"
+        "addToCalendar": "Add to Calendar",
+        "copied": "Copied",
+        "copyLink": "Copy Link"
       },
       "agreementScreen": {
         "title": "Agreement",
@@ -618,7 +633,9 @@
         "sectionHours": "Working Hours",
         "sectionHoursText": "The Student and Employer shall agree on a weekly schedule. Overtime must be mutually agreed upon and compensated as per the offer terms.",
         "sectionTermination": "Termination and Disputes",
-        "sectionTerminationText": "Either party may raise concerns through InternsHub. Both parties will make a good-faith effort to resolve disputes before ending the placement."
+        "sectionTerminationText": "Either party may raise concerns through InternsHub. Both parties will make a good-faith effort to resolve disputes before ending the placement.",
+        "confirmCheckbox": "I have reviewed the Student–Employer Liability Agreement terms and agree to sign electronically.",
+        "checkToSignHint": "Confirm the agreement checkbox above to enable signing."
       },
       "notifications": {
         "title": "Notifications",

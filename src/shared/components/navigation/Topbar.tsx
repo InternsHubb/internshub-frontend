@@ -8,7 +8,7 @@ import mailIcon from '@/assets/dashboard/topbar/mail.svg';
 import searchIcon from '@/assets/dashboard/topbar/search.svg';
 import moonIcon from '@/assets/dashboard/topnav-moon.svg';
 import { LanguageSwitcher } from '@/shared/components/navigation/LanguageSwitcher';
-import { NotificationsMenu } from '@/shared/components/navigation/NotificationsMenu';
+import { NotificationsMenu, type NotificationItem } from '@/shared/components/navigation/NotificationsMenu';
 import { UserMenu } from '@/shared/components/navigation/UserMenu';
 import { SidebarTrigger } from '@/shared/components/navigation/Sidebar/SidebarTrigger';
 import { cn } from '@/shared/utils/cn';
@@ -68,9 +68,20 @@ type TopNavProps = {
   // True when the route draws its own navy page background (internship routes). Elsewhere the
   // bar brings its own navy panel so the light Figma text stays readable on the lilac page.
   isTransparent?: boolean;
+  notifications?: ReadonlyArray<NotificationItem>;
+  unreadCount?: number;
+  onMarkNotificationRead?: (id: string) => void;
+  onMarkAllNotificationsRead?: () => void;
 };
 
-export function TopNav({ search, isTransparent = false }: TopNavProps) {
+export function TopNav({
+  search,
+  isTransparent = false,
+  notifications,
+  unreadCount,
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
+}: TopNavProps) {
   const { t } = useTranslation();
   return (
     // Below sm the search drops to its own full-width row under the toggle and actions.
@@ -91,6 +102,10 @@ export function TopNav({ search, isTransparent = false }: TopNavProps) {
           buttonClassName={ICON_ACTION}
           badgeClassName="absolute end-0 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-[9px] bg-highlight px-1 text-[11px] font-bold leading-none text-primary-darker"
           icon={<img src={bellIcon} alt="" aria-hidden="true" width={24} height={24} />}
+          items={notifications}
+          unreadCount={unreadCount}
+          onMarkRead={onMarkNotificationRead}
+          onMarkAllRead={onMarkAllNotificationsRead}
         />
         <Link to={ROUTES.chat} aria-label={t('dashboard.topNav.messages')} title={t('dashboard.topNav.messages')} className={ICON_ACTION}>
           <img src={mailIcon} alt="" aria-hidden="true" width={24} height={24} />

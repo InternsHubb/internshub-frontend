@@ -14,6 +14,12 @@ export type Candidate = {
   skills: string[];
   education: string;
   status: string;
+  cohort?: string;
+  internship?: string;
+  availabilityDate?: string;
+  scoreBreakdown?: { label: string; score: number; gradient: string }[];
+  certificates?: { name: string; issuer: string }[];
+  projects?: { title: string; tags: string[] }[];
 };
 
 export const candidates: Candidate[] = [
@@ -26,7 +32,7 @@ export const candidates: Candidate[] = [
     availability: 'Immediately',
     experience: '3 years',
     initials: 'MA',
-    color: 'bg-[#561D86] text-white',
+    color: 'bg-[#10275D] text-white',
     email: 'merna.adel@example.com',
     about:
       'UI/UX designer focused on creating intuitive digital experiences and user-centered interfaces.',
@@ -43,13 +49,31 @@ export const candidates: Candidate[] = [
     availability: 'Nov 2024',
     experience: '4 years',
     initials: 'AH',
-    color: 'bg-[#63C7E8] text-[#14344A]',
+    color: 'bg-[#0FA7B7] text-white',
     email: 'ahmed.hassan@example.com',
     about:
-      'Frontend developer experienced in building responsive and accessible web applications.',
+      'Frontend developer focused on performance and accessibility. Built 3 production React apps during his internship and contributed to an open-source component library used by 3k+ developers.',
     skills: ['React', 'TypeScript', 'JavaScript', 'CSS'],
     education: 'Computer Science',
     status: 'Saved',
+    cohort: 'Cohort 12 · 2024',
+    internship: 'Interned at CloudBase Inc.',
+    availabilityDate: 'Available Nov 2024',
+    scoreBreakdown: [
+      { label: 'Technical Skills', score: 94, gradient: 'from-[#4776D0] to-[#6CA2F4]' },
+      { label: 'Internship Performance', score: 90, gradient: 'from-[#4776D0] to-[#6CA2F4]' },
+      { label: 'Course Performance', score: 91, gradient: 'from-[#4776D0] to-[#6CA2F4]' },
+      { label: 'Mentorship', score: 89, gradient: 'from-[#4776D0] to-[#6CA2F4]' },
+    ],
+    certificates: [
+      { name: 'JavaScript Advanced', issuer: 'InternsHub Academy' },
+      { name: 'React Certification', issuer: 'InternsHub Academy' },
+      { name: 'TypeScript Fundamentals', issuer: 'InternsHub Academy' },
+    ],
+    projects: [
+      { title: 'CloudBase UI Component Library', tags: ['React', 'TypeScript'] },
+      { title: 'Internal Analytics Dashboard', tags: ['Next.js', 'Tailwind'] },
+    ],
   },
   {
     id: 3,
@@ -60,7 +84,7 @@ export const candidates: Candidate[] = [
     availability: 'Immediately',
     experience: '2 years',
     initials: 'SK',
-    color: 'bg-[#176B4D] text-white',
+    color: 'bg-[#059669] text-white',
     email: 'sara.khalil@example.com',
     about:
       'Data analyst who turns complex datasets into useful business insights.',
@@ -77,7 +101,7 @@ export const candidates: Candidate[] = [
     availability: 'Dec 2024',
     experience: '3 years',
     initials: 'OY',
-    color: 'bg-[#F39A45] text-[#4B2608]',
+    color: 'bg-[#E97700] text-white',
     email: 'omar.youssef@example.com',
     about:
       'React developer focused on reusable components and performant user interfaces.',
@@ -94,7 +118,7 @@ export const candidates: Candidate[] = [
     availability: 'Immediately',
     experience: '2 years',
     initials: 'NI',
-    color: 'bg-[#7770D9] text-white',
+    color: 'bg-[#1E4EB1] text-white',
     email: 'nour.ibrahim@example.com',
     about:
       'Product designer passionate about solving user problems through thoughtful design.',

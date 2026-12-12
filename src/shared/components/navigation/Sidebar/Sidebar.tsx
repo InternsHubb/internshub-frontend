@@ -188,7 +188,7 @@ function NavSubItem({ item, onNavigate }: { item: SidebarSubItem; onNavigate?: (
         <Icon className="size-4 shrink-0" aria-hidden={true} />
         <span className="truncate text-sm leading-none">{label}</span>
         {item.badge && (
-          <span className="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[11px] font-semibold text-white">
+          <span className="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-[#06b6d4] text-[11px] font-bold text-white">
             {item.badge}
           </span>
         )}
@@ -201,7 +201,17 @@ function NavSubItem({ item, onNavigate }: { item: SidebarSubItem; onNavigate?: (
 // itself on any page under the group's route and stays as the user leaves it while on those
 // pages. In the icon-only rail there is no room for the menu, so the icon links to the group's
 // first page instead.
-function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isCollapsed: boolean; onNavigate?: () => void }) {
+function NavGroup({
+  item,
+  isCollapsed,
+  isTransparent = false,
+  onNavigate,
+}: {
+  item: SidebarNavItem;
+  isCollapsed: boolean;
+  isTransparent?: boolean;
+  onNavigate?: () => void;
+}) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const menuId = useId();
@@ -220,8 +230,16 @@ function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isC
     return <NavItem item={{ ...item, children: undefined }} isCollapsed onNavigate={onNavigate} />;
   }
 
+  const useGlassGroup = isTransparent && isOpen;
+
   return (
-    <li>
+    <li
+      className={cn(
+        'transition-colors',
+        SIDEBAR_MOTION,
+        useGlassGroup && 'rounded-[20px] border border-white/15 bg-[rgba(13,36,85,0.38)] p-1.5',
+      )}
+    >
       <button
         type="button"
         aria-expanded={isOpen}
@@ -230,15 +248,28 @@ function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isC
         className={cn(
           'relative flex h-[var(--sb-row)] w-full items-center gap-[14px] rounded-[14px] px-[14px] text-start transition-colors',
           FOCUS_RING,
-          isInGroup ? ACTIVE_ITEM : IDLE_ITEM,
+          useGlassGroup
+            ? isInGroup
+              ? 'bg-white/[0.12] font-medium text-white hover:bg-white/[0.16]'
+              : IDLE_ITEM
+            : isInGroup
+              ? ACTIVE_ITEM
+              : IDLE_ITEM,
         )}
       >
-        <NavIcon src={item.icon} isActive={isInGroup} className="size-[18px]" />
+        <NavIcon src={item.icon} isActive={!useGlassGroup && isInGroup} className="size-[18px]" />
         <span className="truncate text-sm leading-none">{t(item.labelKey)}</span>
-        <ChevronDown
+        <span
           aria-hidden="true"
-          className={cn('ms-auto size-4 shrink-0 opacity-70 transition-transform', SIDEBAR_MOTION, isOpen && 'rotate-180')}
-        />
+          className={cn(
+            'ms-auto flex size-5 shrink-0 items-center justify-center rounded-full transition-colors',
+            useGlassGroup && 'bg-white/15',
+          )}
+        >
+          <ChevronDown
+            className={cn('size-3.5 opacity-80 transition-transform', SIDEBAR_MOTION, isOpen && 'rotate-180')}
+          />
+        </span>
       </button>
       {/* Folds open/closed (height + fade); `inert` keeps hidden links out of the tab order. */}
       <div
@@ -250,7 +281,7 @@ function NavGroup({ item, isCollapsed, onNavigate }: { item: SidebarNavItem; isC
           isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
         )}
       >
-        <ul className="flex min-h-0 flex-col gap-0.5 overflow-hidden ps-4 pt-0.5">
+        <ul className={cn('flex min-h-0 flex-col gap-1 overflow-hidden pt-1.5', useGlassGroup ? 'ps-0' : 'ps-4')}>
           {item.children?.map((child) => (
             <NavSubItem key={child.id} item={child} onNavigate={onNavigate} />
           ))}
@@ -325,7 +356,7 @@ function SidebarPanel({ isCollapsed, isTransparent = false, items, footer, onNav
         <ul className={cn('flex flex-col transition-[gap]', SIDEBAR_MOTION, isCollapsed ? 'gap-5' : 'gap-[var(--sb-gap)]')}>
           {items.map((item) =>
             item.children ? (
-              <NavGroup key={item.id} item={item} isCollapsed={isCollapsed} onNavigate={onNavigate} />
+              <NavGroup key={item.id} item={item} isCollapsed={isCollapsed} isTransparent={isTransparent} onNavigate={onNavigate} />
             ) : (
               <NavItem key={item.id} item={item} isCollapsed={isCollapsed} onNavigate={onNavigate} />
             ),

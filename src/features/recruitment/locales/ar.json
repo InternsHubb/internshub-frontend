@@ -230,6 +230,7 @@
       "sample": "عينة"
     },
     "eligibility": {
+      "sectionLabel": "التوظيف",
       "title": "مراجعة الأهلية",
       "subtitle": "اطّلع على مدى مطابقة ملفك لمتطلبات دليل المواهب.",
       "statusEligible": "مؤهل",
@@ -435,7 +436,9 @@
         "activityCertificate": "أُضيفت شهادة: React Advanced Patterns",
         "twoHoursAgo": "قبل ساعتين",
         "fiveHoursAgo": "قبل 5 ساعات",
-        "threeDaysAgo": "قبل 3 أيام"
+        "threeDaysAgo": "قبل 3 أيام",
+        "stepCounter": "الخطوة {{current}} من {{total}}",
+        "matchPercent": "تطابق {{percent}}٪"
       },
       "eligibility": {
         "title": "أهلية التوظيف",
@@ -488,7 +491,13 @@
         "certificates": "الشهادات",
         "certificateIssuer": "أكاديمية InternsHub · 2024",
         "projectTitleOne": "إعادة تصميم إتمام الشراء في المتجر الإلكتروني",
-        "projectTitleTwo": "لوحة معلومات مالية شخصية"
+        "projectTitleTwo": "لوحة معلومات مالية شخصية",
+        "exitPreview": "إنهاء المعاينة",
+        "employerPreviewBanner": "وضع معاينة صاحب العمل — عرض ملفك تماماً كما يظهر لأصحاب العمل.",
+        "unavailable": "غير متاح للفرص حالياً",
+        "scoreDetailsSubtitle": "تفصيل موثّق لأدائك عبر مراحل InternsHub.",
+        "saveChanges": "حفظ التغييرات",
+        "roleLabel": "المسمى / العنوان المهني"
       },
       "opportunities": {
         "title": "الفرص",
@@ -526,7 +535,8 @@
         "yesDecline": "نعم، ارفض",
         "cancel": "إلغاء",
         "keepConsidering": "سأفكر في الأمر",
-        "posted": "نُشرت {{time}}"
+        "posted": "نُشرت {{time}}",
+        "acceptedBadge": "تم إرسال الاهتمام"
       },
       "applications": {
         "title": "طلباتي",
@@ -543,7 +553,10 @@
         "noneYet": "لا توجد طلبات بعد",
         "searchHint": "جرّب عبارة بحث أخرى أو اختر عامل تصفية مختلفاً.",
         "emptyHint": "ابدأ باستكشاف الفرص التي تناسب ملفك.",
-        "browse": "تصفح الفرص"
+        "browse": "تصفح الفرص",
+        "statusInterviewScheduled": "تم تحديد المقابلة",
+        "statusProfileViewed": "تمت مشاهدة الملف",
+        "statusApplied": "تم التقديم"
       },
       "applicationDetails": {
         "back": "العودة إلى الطلبات",
@@ -586,7 +599,9 @@
         "tipFive": "جهّز ملفات Figma لمشاركتها أثناء المقابلة",
         "viewApplication": "عرض الطلب",
         "addedToCalendar": "أُضيف إلى التقويم",
-        "addToCalendar": "أضف إلى التقويم"
+        "addToCalendar": "أضف إلى التقويم",
+        "copied": "تم النسخ",
+        "copyLink": "نسخ الرابط"
       },
       "agreementScreen": {
         "title": "الاتفاقية",
@@ -618,7 +633,9 @@
         "sectionHours": "ساعات العمل",
         "sectionHoursText": "يتفق الطالب وصاحب العمل على جدول أسبوعي. ويجب الاتفاق على العمل الإضافي من الطرفين وتعويضه وفقاً لشروط العرض.",
         "sectionTermination": "إنهاء الاتفاقية والنزاعات",
-        "sectionTerminationText": "يمكن لأي من الطرفين طرح المخاوف عبر InternsHub. ويبذل الطرفان جهداً لحل النزاعات قبل إنهاء التدريب."
+        "sectionTerminationText": "يمكن لأي من الطرفين طرح المخاوف عبر InternsHub. ويبذل الطرفان جهداً لحل النزاعات قبل إنهاء التدريب.",
+        "confirmCheckbox": "لقد راجعت بنود اتفاقية المسؤولية بين الطالب وصاحب العمل وأوافق على التوقيع إلكترونياً.",
+        "checkToSignHint": "فعّل مربع التأكيد أعلاه لتمكين التوقيع."
       },
       "notifications": {
         "title": "الإشعارات",

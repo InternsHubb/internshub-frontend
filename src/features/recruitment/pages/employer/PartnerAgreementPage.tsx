@@ -50,7 +50,7 @@ function PartyRow({ party }: { party: AgreementParty }) {
 export function PartnerAgreementPage() {
   const { t } = useTranslation();
   const { applicationId = '' } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const signed = searchParams.get('state') === 'signed';
 
   const { data, loading, error, reload } = useEmployerResource(
@@ -77,13 +77,6 @@ export function PartnerAgreementPage() {
           description={t('agreement.subtitle', { name: student?.name, defaultValue: `Review signature readiness for ${student?.name || 'candidate'}.` })}
         />
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSearchParams({ state: signed ? 'pending' : 'signed' })}
-            className="rounded-full border border-[#D8C6E8] bg-white px-3 py-1 text-[11px] font-semibold text-[#5B1B75] hover:bg-[#F8F2FC]"
-          >
-            {signed ? 'Preview Pending State' : 'Preview Signed State'}
-          </button>
           <StatusBadge tone={signed ? 'success' : 'warning'}>
             {signed ? t('status.agreementSigned', 'Agreement signed') : t('status.waitingStudent', 'Waiting for student signature')}
           </StatusBadge>
