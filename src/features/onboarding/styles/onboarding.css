@@ -1,0 +1,37 @@
+/* Feature-scoped Onboarding CSS Tokens (PDF Handoff Reference) */
+.onboarding-app {
+  color-scheme: light;
+  --ob-page: #f5f8fd;
+  --ob-card: #ffffff;
+  --ob-navy: #0b1b4d;
+  --ob-navy-800: #0d2158;
+  --ob-navy-900: #18244b;
+  --ob-blue-700: #1b47a0;
+  --ob-blue-600: #1d4ed8;
+  --ob-cyan-600: #0a8eb6;
+  --ob-chip-blue: #e8f0ff;
+  --ob-row-blue: #e9f0fb;
+  --ob-input-fill: #eef2f8;
+  --ob-amber-50: #fffbeb;
+  --ob-amber-100: #fef3c7;
+  --ob-amber-400: #fbbf24;
+  --ob-amber-800: #92400e;
+  --ob-green-100: #dcfce7;
+  --ob-green-700: #15803d;
+  --ob-green-600: #16a34a;
+  --ob-red-100: #fee2e2;
+  --ob-red-700: #b91c1c;
+  --ob-red-500: #ef4444;
+  --ob-mint-300: #5eead4;
+  --ob-btn-result: #1b3f8a;
+  --ob-border: #e2e8f0;
+  --ob-hairline: #edf1f8;
+  --ob-slate-500: #64748b;
+  --ob-slate-400: #94a3b8;
+  --ob-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px -18px rgba(15, 23, 42, 0.25);
+  --ob-shadow-elevated: 0 24px 60px -24px rgba(11, 27, 77, 0.65);
+}
+
+.onboarding-interview-stage {
+  background-image: linear-gradient(160deg, #0e244e 0%, #123166 50%, #1b47a0 100%);
+}

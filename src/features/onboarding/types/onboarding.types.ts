@@ -1,3 +1,6 @@
+import type { PackageId } from '@/shared/constants/packages';
+
+// Existing backend-aligned DTO contracts (preserved for future backend integration via src/backend/)
 export type InterviewLevel = 'NotReady' | 'Junior' | 'Mid' | 'Advanced';
 
 export type InterviewQuestionDto = {
@@ -13,7 +16,16 @@ export type InterviewQuestionDto = {
 export type InterviewDto = {
   id: string;
   type: 'Technical' | 'Orientation' | 'Behavioral' | string;
-  status: 'Started' | 'InProgress' | 'Interrupted' | 'Abandoned' | 'Completed' | 'PendingReview' | 'AutoConfirmed' | 'Reviewed' | string;
+  status:
+    | 'Started'
+    | 'InProgress'
+    | 'Interrupted'
+    | 'Abandoned'
+    | 'Completed'
+    | 'PendingReview'
+    | 'AutoConfirmed'
+    | 'Reviewed'
+    | string;
   startedAt: string;
   answeredCount: number;
   totalQuestions?: number;
@@ -147,4 +159,206 @@ export type CompleteProfileRequest = {
   dateOfBirth: string;
   preferredLocale: string | null;
   timeZone: string | null;
+};
+
+// ---------------------------------------------------------------------------
+// Frontend Onboarding Flow Domain Contracts (Phase 1+ Build Pack)
+// ---------------------------------------------------------------------------
+
+export type OnboardingScreenId =
+  | 'verify-account'
+  | 'upload-cv'
+  | 'reading-cv'
+  | 'enter-details'
+  | 'review-details'
+  | 'choose-plan'
+  | 'complete-payment'
+  | 'payment-success'
+  | 'device-check'
+  | 'interview-prep'
+  | 'ai-interview'
+  | 'interview-result';
+
+export type StepperNodeId =
+  | 'verify'
+  | 'profile'
+  | 'plans'
+  | 'payment'
+  | 'setup'
+  | 'interview'
+  | 'result'
+  | 'account';
+
+export type VerificationMethodId = 'email' | 'phone' | 'nationalId';
+
+export type VerificationState = {
+  emailVerified: boolean;
+  phoneVerified: boolean;
+  nationalIdVerified: boolean;
+  emailMasked: string;
+  phoneMasked: string;
+  derivedFromId?: {
+    age: string;
+    genderKey: 'female' | 'male';
+    governorate: string;
+  };
+};
+
+export type CvUploadMetadata = {
+  id: string;
+  fileName: string;
+  fileSizeBytes: number;
+  fileSizeLabel: string;
+  fileType: 'pdf' | 'docx';
+  uploadedAt: string;
+};
+
+export type ProfileFieldOrigin = 'id' | 'cv' | 'manual' | 'readonly';
+
+export type ProfileEducationItem = {
+  id: string;
+  university: string;
+  faculty: string;
+  graduationYear: string;
+};
+
+export type ProfileExperienceItem = {
+  id: string;
+  role: string;
+  company: string;
+  duration: string;
+};
+
+export type OnboardingProfileDraft = {
+  fullName: string;
+  emailMasked: string;
+  phoneMasked: string;
+  age: string;
+  gender: string;
+  governorate: string;
+  university: string;
+  faculty: string;
+  graduationYear: string;
+  skills: string[];
+  additionalEducation: ProfileEducationItem[];
+  experiences: ProfileExperienceItem[];
+  currentStatus: string;
+  englishLevel: string;
+  origins: Partial<Record<keyof Omit<OnboardingProfileDraft, 'skills' | 'additionalEducation' | 'experiences' | 'origins'>, ProfileFieldOrigin>>;
+};
+
+export type OnboardingTrackId = 'frontend' | 'backend' | 'mobile' | 'uiux' | 'data';
+
+export type TrackOption = {
+  id: OnboardingTrackId;
+  code: string;
+  stackLabel: string;
+  nameKey: string;
+  descriptionKey: string;
+};
+
+export type CurriculumCourse = {
+  id: string;
+  titleKey: string;
+  defaultTitle: string;
+  hoursLabel: string;
+  statusKey: 'notStarted' | 'ready';
+};
+
+export type ScholarshipCurriculum = {
+  id: string;
+  durationMonths: 6 | 12;
+  coursesByTrack: Record<OnboardingTrackId, ReadonlyArray<CurriculumCourse>>;
+};
+
+export type ScholarshipPackage = {
+  id: PackageId;
+  durationMonths: 3 | 6 | 12;
+  pricePerMonthEgp: number;
+  installmentMonths: number;
+  includesCourses: boolean;
+  curriculumId?: string;
+  maxTracks: number;
+  mentorshipSessions: number;
+  isPopular?: boolean;
+  badgeKey?: string;
+  titleKey: string;
+  subtitleKey: string;
+  featureKeys: ReadonlyArray<string>;
+};
+
+export type PaymentOrderSummary = {
+  packageId: PackageId;
+  trackIds: OnboardingTrackId[];
+  pricePerMonthEgp: number;
+  totalDueEgp: number;
+  receiptId: string;
+  simulatedPaidAt: string;
+};
+
+export type DeviceReadinessState = {
+  cameraReady: boolean;
+  microphoneReady: boolean;
+  screenShareReady: boolean;
+};
+
+export type InterviewConsents = {
+  recordingAccepted: boolean;
+  policyAccepted: boolean;
+  soloAccepted: boolean;
+};
+
+export type InterviewScriptQuestion = {
+  index: number;
+  topicKey: string;
+  promptKey: string;
+  defaultPrompt: string;
+  sampleAnswerKey: string;
+  defaultSampleAnswer: string;
+  timeLimitSeconds: number;
+};
+
+export type InterviewTranscriptItem = {
+  questionIndex: number;
+  questionText: string;
+  answerText: string;
+  durationSeconds: number;
+  answeredAt: string;
+};
+
+export type InterviewResultVariant = '612' | '3' | 'review' | 'failed';
+
+export type InterviewResultData = {
+  variant: InterviewResultVariant;
+  packageId: PackageId;
+  selectedTrackId: OnboardingTrackId;
+  aiSuggestedTrackId: OnboardingTrackId;
+  confirmedTrackId: OnboardingTrackId;
+  levelKey: 'junior' | 'mid' | 'senior' | 'notDetermined';
+  defaultLevelLabel: string;
+  curriculumCourses: ReadonlyArray<CurriculumCourse>;
+  failedRetakeAvailable: boolean;
+  reasonKey: string;
+  defaultReason: string;
+  appealSubmitted: boolean;
+  appealText?: string;
+};
+
+export type OnboardingPersistedState = {
+  screen: OnboardingScreenId;
+  verification: VerificationState;
+  cvConsentAgreed: boolean;
+  cvMeta: CvUploadMetadata | null;
+  profileEntryMode: 'cv' | 'manual' | null;
+  profile: OnboardingProfileDraft;
+  selectedPackageId: PackageId;
+  selectedTrackIds: OnboardingTrackId[];
+  paymentSummary: PaymentOrderSummary | null;
+  deviceReadiness: DeviceReadinessState;
+  interviewConsents: InterviewConsents;
+  attemptsUsed: number;
+  maxAttempts: number;
+  interviewCompleted: boolean;
+  transcripts: InterviewTranscriptItem[];
+  resultData: InterviewResultData | null;
 };

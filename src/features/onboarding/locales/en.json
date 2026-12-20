@@ -219,7 +219,7 @@
     "payment": {
       "eyebrow": "Secure checkout · Paymob",
       "title": "Choose how you’ll pay",
-      "subtitle": "You choose the payment method on Paymob's secure payment page.",
+      "subtitle": "Review your order and preview the payment form.",
       "gatewayTitle": "You'll pay on Paymob",
       "gatewayBody": "Pay & Enroll opens Paymob's secure page. Card and wallet details are entered there, never on InternsHub.",
       "methods": {
@@ -262,12 +262,49 @@
       "secureBody": "Card and wallet details are handled by Paymob",
       "errors": {
         "noEnrollment": "Choose your package and track before paying.",
-        "badRedirect": "We couldn't open the payment page. Please try again later."
-      }
+        "badRedirect": "We couldn't open the payment page. Please try again later.",
+        "cardholderName": "Enter a cardholder name (at least 3 characters).",
+        "cardNumber": "Enter a 16-digit sample card number.",
+        "expiry": "Enter a valid MM / YY expiry.",
+        "cvv": "Enter a 3 or 4 digit security code.",
+        "simulatedDecline": "Simulated preview error: payment declined (e.g. ending in 0002). Please retry."
+      },
+      "stepChip": "STEP 04 · PAYMENT",
+      "titleLead": "Complete your",
+      "titleAccent": "payment",
+      "previewBanner": "Development Preview Only: Do not enter real card details. No payment provider is connected and no transaction is charged.",
+      "detailsTitle": "Payment details",
+      "detailsSubtitle": "Simulated checkout form for frontend preview.",
+      "fillDemoCard": "Fill sample test card",
+      "cardOption": "Credit / Debit card (Preview)",
+      "cardholderLabel": "Cardholder name",
+      "cardholderPlaceholder": "Name on card",
+      "cardNumberLabel": "Card number",
+      "expiryLabel": "Expiry date",
+      "cvvLabel": "CVV",
+      "saveCardPreview": "Remember preference in this preview only",
+      "processing": "Simulating checkout…",
+      "payButton": "Simulate Payment ({{amount}})",
+      "encryptedDemoNote": "Frontend preview only. No card data leaves your browser or is stored.",
+      "summaryTitle": "Order summary",
+      "planLabel": "Plan",
+      "changePlan": "Change",
+      "trackLabel": "Track",
+      "coursesIncludedLabel": "Courses",
+      "coursesIncludedYes": "Included ({{months}}m curriculum)",
+      "coursesIncludedNo": "Not included",
+      "sessionsLabel": "Mentorship sessions",
+      "priceLabel": "Monthly rate",
+      "perMonthLabel": "EGP / month",
+      "totalToday": "Total preview",
+      "betterValue": "BETTER VALUE",
+      "upgradeTitle": "Upgrade to {{months}} Months",
+      "upgradeSubtitle": "Unlock dedicated courses, multi-track access, and extra mentorship sessions.",
+      "switchCta": "Switch to {{months}} Months - {{price}}"
     },
     "verify": {
       "title": "Verify Your Account",
-      "subtitle": "Confirm your email and phone number to secure your account.",
+      "subtitle": "Confirm your email, phone number and National ID to secure your account.",
       "noticeTitle": "Email and phone verification are required",
       "noticeBody": "You can continue to your profile now, but both must be verified before the AI interview or payment. Google and Microsoft sign-in don't skip this step.",
       "badge": {
@@ -277,7 +314,7 @@
       },
       "codeDigit": "Digit {{index}} of {{total}}",
       "sendCode": "Send code",
-      "resend": "Resend code",
+      "resend": "Resend",
       "resendIn": "Resend code · {{seconds}}s",
       "requestedFor": "Code requested for {{address}}",
       "notConfirmedYet": "The code was accepted, but your account doesn't show as verified yet. Refresh the page in a moment.",
@@ -292,7 +329,13 @@
         "checkStatus": "Check status",
         "checking": "Checking…",
         "verified": "Your email address is verified.",
-        "stillPending": "Your email still shows as not confirmed. Use the link in the confirmation email, then check again."
+        "stillPending": "Your email still shows as not confirmed. Use the link in the confirmation email, then check again.",
+        "pendingBody": "Enter the 6-digit preview code for your email.",
+        "verifiedBody": "Your email was verified in preview mode.",
+        "wrongEmail": "Wrong email?",
+        "helper": "Enter any 6 digits (except 000000) to simulate email verification.",
+        "codeLegend": "Email verification code",
+        "cta": "Verify email"
       },
       "phone": {
         "title": "Phone verification",
@@ -302,7 +345,13 @@
         "instructions": "Enter the 6-digit code from the SMS, then tap Verify Phone.",
         "verify": "Verify Phone",
         "verified": "Your phone number is verified.",
-        "requested": "Request accepted. SMS delivery is currently being fixed on our side, so the code may not arrive. If nothing arrives, try again later."
+        "requested": "Request accepted. SMS delivery is currently being fixed on our side, so the code may not arrive. If nothing arrives, try again later.",
+        "metaPending": "Code preview for {{phone}}",
+        "pendingBody": "Enter the 6-digit verification code for your phone.",
+        "verifiedBody": "Your phone number was verified in preview mode.",
+        "wrongNumber": "Wrong number?",
+        "codeLegend": "Phone verification code",
+        "cta": "Verify phone"
       },
       "nationalId": {
         "title": "National ID verification",
@@ -319,7 +368,59 @@
         "phoneInvalid": "Enter a valid mobile number, e.g. 01001234567 or +201001234567.",
         "codeInvalid": "That code is not valid or has expired. Check it or request a new code.",
         "rejected": "We couldn't complete that request. Please try again.",
-        "statusUnavailable": "We couldn't load your verification status."
+        "statusUnavailable": "We couldn't load your verification status.",
+        "invalidCode": "Enter a valid 6-digit verification code (000000 triggers error preview).",
+        "invalidEmail": "Enter a valid email address.",
+        "invalidPhone": "Enter a valid Egyptian or international phone number.",
+        "invalidNationalId": "Enter a valid 14-digit Egyptian National ID starting with 2 or 3."
+      },
+      "stepChip": "STEP 01 · INTERNSHUB ONBOARDING",
+      "titleLead": "Verify your",
+      "titleAccent": "account",
+      "doneChip": "STEP 02 · CREATE YOUR PROFILE",
+      "doneTitleLead": "You’re all",
+      "doneTitleAccent": "set",
+      "doneSubtitle": "Your email, phone number and National ID are verified. You can continue to your profile.",
+      "summaryPendingTitle": "All three are required, in order",
+      "summaryPendingBody": "Social sign-in does not bypass email, phone and National ID verification before payment or AI interview.",
+      "summaryDoneTitle": "All three verified",
+      "summaryDoneBody": "Identity confirmed. You’re ready to continue.",
+      "previewNotice": "Demo preview only: no real emails, SMS messages, or government ID checks are sent.",
+      "verifying": "Verifying…",
+      "fillPreviewCode": "Use sample code",
+      "fillPreviewNid": "Use sample ID",
+      "resendCountdown": "Resend code in {{time}}",
+      "previewResent": "Preview code refreshed locally",
+      "previewDisclaimer": "Demo only. No real message is sent or external check performed.",
+      "continueToProfile": "Continue to Profile",
+      "captionRequired": "Verify all 3 to continue",
+      "chips": {
+        "verified": "✓ Verified",
+        "pending": "Pending",
+        "locked": "Locked"
+      },
+      "nid": {
+        "title": "National ID verification",
+        "meta": "Egyptian National ID · 14 digits",
+        "lockedBody": "Enter your 14-digit National ID to verify your identity. Available after your phone is verified.",
+        "activeBody": "Enter your 14-digit National ID to preview identity verification.",
+        "verifiedBody": "Your National ID format was verified in preview mode.",
+        "placeholder": "Enter 14-digit National ID",
+        "helper": "14 digits, numbers only (starts with 2 or 3).",
+        "cta": "Verify National ID"
+      },
+      "emailDialog": {
+        "title": "Change your email",
+        "label": "New email address",
+        "placeholder": "name@example.com",
+        "save": "Save new email"
+      },
+      "phoneDialog": {
+        "title": "Change your phone number",
+        "body": "Enter a valid phone number and we will update your preview verification target.",
+        "label": "Phone number",
+        "placeholder": "01012345678",
+        "save": "Send new code"
       }
     },
     "interview": {
@@ -689,6 +790,468 @@
           "unchangedNote": "Your interview level stays the same following the appeal review.",
           "isFinal": "This appeal decision is final."
         }
+      }
+    },
+    "unavailable": {
+      "title": "Onboarding Not Available Yet",
+      "body": "This flow requires a connected backend service or local development preview mode. Please configure a backend transport or contact support."
+    },
+    "common": {
+      "back": "Back",
+      "continue": "Continue",
+      "cancel": "Cancel",
+      "close": "Close",
+      "retry": "Retry",
+      "add": "Add",
+      "remove": "Remove"
+    },
+    "shell": {
+      "devPreviewBadge": "Development Preview (Mock)",
+      "resetPreview": "Reset Preview",
+      "needHelp": "Need help?",
+      "stepperLabel": "Onboarding progress",
+      "footerTagline": "From Student to a Tech Career."
+    },
+    "helpModal": {
+      "title": "Onboarding Help & Preview Guide",
+      "subtitle": "Need assistance completing your internship onboarding?",
+      "body1": "Complete each step in order: verify your email, phone, and National ID, upload your CV or fill in your profile details manually, select a package and track, complete the preview checkout, check your devices, and complete the interview.",
+      "previewNote": "Development Preview Mode: Verification OTPs (any 6 digits except 000000), sample Egyptian National ID (e.g. 30405122101428), CV parsing, payment checkout, and the AI interview run strictly locally in your browser without connecting to any backend."
+    },
+    "stepper": {
+      "verify": "Verify",
+      "profile": "Profile",
+      "plans": "Plans",
+      "payment": "Payment",
+      "setup": "Setup",
+      "interview": "Interview",
+      "result": "Result",
+      "account": "Account"
+    },
+    "uploadCv": {
+      "stepChip": "STEP 02 · UPLOADING YOUR CV",
+      "titleLead": "Upload your",
+      "titleAccent": "CV",
+      "subtitle": "Select a PDF or DOCX locally in your browser to preview profile extraction.",
+      "inputLabel": "Choose CV file (PDF or DOCX up to 5 MB)",
+      "dropTitle": "Drag and drop your CV here",
+      "dropHint": "PDF or DOCX · up to 5 MB",
+      "uploadBtn": "Upload file",
+      "useSampleCv": "Use sample CV file",
+      "uploading": "Loading file…",
+      "readReady": "Loaded in preview · {{size}}",
+      "removeCv": "Remove CV",
+      "consentText": "I agree to allow the Interns HUB team to access and review my CV data for internship evaluation purposes.",
+      "consentRequired": "Please accept the CV review consent to continue.",
+      "manualAlternative": "I don’t have a CV - Enter my details manually",
+      "errors": {
+        "type": "Unsupported file type. Please choose a PDF or DOCX file.",
+        "empty": "Selected file is empty.",
+        "size": "File exceeds the 5 MB limit. Please choose a smaller file."
+      }
+    },
+    "readingCv": {
+      "stepChip": "STEP 02 · READING YOUR CV",
+      "titleLead": "Reading your",
+      "titleAccent": "CV",
+      "subtitle": "This simulated extraction takes a few seconds.",
+      "readingLabel": "Simulating local CV extraction…",
+      "previewNotice": "Development preview: your file stays strictly inside your browser session and is never uploaded to a server.",
+      "parseFailed": "Simulated CV extraction encountered an error. You can retry or enter details manually."
+    },
+    "enterDetails": {
+      "stepChip": "STEP 02 · COMPLETING YOUR PROFILE",
+      "titleLead": "Enter your",
+      "titleAccent": "details",
+      "subtitle": "No CV? No problem. Tell us about yourself.",
+      "uploadInstead": "Upload a CV instead"
+    },
+    "reviewDetails": {
+      "stepChip": "STEP 02 · REVIEWING YOUR PROFILE",
+      "titleLead": "Review your",
+      "titleAccent": "details",
+      "subtitle": "We prefilled details from the preview extraction. Please complete what’s missing.",
+      "switchToManual": "Switch to manual entry"
+    },
+    "profileForm": {
+      "progressLabel": "{{filled}} of {{total}} fields filled",
+      "requiredRemaining": "{{count}} required",
+      "allRequiredDone": "All required complete",
+      "continueToPlans": "Continue to Plans",
+      "captionCompleteRequired": "Complete the {{count}} required fields to continue",
+      "addSkill": "Add skill",
+      "removeSkill": "Remove {{skill}}",
+      "skillPlaceholder": "Type a skill…",
+      "addEducation": "Add education",
+      "addExperience": "Add experience",
+      "experienceRole": "Role / Title",
+      "experienceCompany": "Company / Organization",
+      "experienceDuration": "Duration (e.g. 2024 - Present)",
+      "tags": {
+        "required": "Required",
+        "fromCv": "From CV",
+        "fromNationalId": "From National ID"
+      },
+      "sections": {
+        "personal": "Personal",
+        "education": "Education",
+        "skills": "Skills",
+        "experienceAndLanguages": "Experience & languages"
+      },
+      "fields": {
+        "fullName": "Full name",
+        "email": "Email",
+        "phone": "Phone",
+        "age": "Age",
+        "gender": "Gender",
+        "governorate": "Governorate",
+        "university": "University",
+        "faculty": "Faculty",
+        "graduationYear": "Graduation year",
+        "currentStatus": "Current status",
+        "englishLevel": "English level"
+      },
+      "placeholders": {
+        "fullName": "Enter your full name",
+        "university": "Enter your university",
+        "faculty": "Enter your faculty",
+        "graduationYear": "Add your graduation year",
+        "currentStatus": "Select your status",
+        "englishLevel": "Select your level"
+      },
+      "statusOptions": {
+        "undergraduate": "Undergraduate Student",
+        "freshGraduate": "Fresh Graduate",
+        "careerSwitcher": "Career Switcher",
+        "juniorEngineer": "Junior Engineer"
+      },
+      "englishOptions": {
+        "A2": "Elementary",
+        "B1": "Intermediate",
+        "B2": "Upper Intermediate",
+        "C1": "Advanced",
+        "C2": "Proficient"
+      },
+      "errors": {
+        "incomplete": "Please complete all 6 required profile fields before continuing."
+      }
+    },
+    "plans": {
+      "stepChip": "STEP 03 · CHOOSING PACKAGE",
+      "titleLead": "Choose your",
+      "titleAccent": "Plan",
+      "subtitle": "Pick the scholarship plan that fits your goals.",
+      "mostPopular": "MOST POPULAR",
+      "perMonthUnit": "EGP/Month",
+      "choosePlan": "Choose Plan",
+      "startNow": "Start Now",
+      "continueToPayment": "Continue to Payment",
+      "noCoursesTitle": "3-Month Plan: Internship-Only Track (Courses Not Included)",
+      "noCoursesBody": "This 3-month scholarship moves directly into your agile squad internship and mentorship sessions. No course curriculum is included in this package.",
+      "coursesNotIncludedChip": "Courses not included",
+      "curriculumTitle6m": "Dedicated 6-Month Intensive Curriculum (Preview)",
+      "curriculumTitle12m": "Dedicated 12-Month Extended Curriculum (Preview)",
+      "curriculumNote": "{{months}}-month package curriculum ({{curriculumId}}) — separate from other package tiers.",
+      "coursesCountBadge": "{{count}} preview courses",
+      "tracksHeading": "Choose your technology track",
+      "tracksSubtitle": "Your {{months}}-month plan allows up to {{max}} track(s). Select what fits you best.",
+      "catalogNote": "Catalog managed by Interns Hub",
+      "trackLimitReached": "This package allows up to {{max}} track(s). Deselect one first to switch.",
+      "trackRequiredError": "Select at least one technology track to continue.",
+      "prevTracks": "Previous tracks",
+      "nextTracks": "Next tracks",
+      "packages": {
+        "threeMonths": {
+          "title": "3 Months",
+          "subtitle": "Direct internship focus",
+          "f1": "Internship in an Agile squad",
+          "f2": "3 mentorship sessions",
+          "f3": "Internship certificate",
+          "f4": "Courses not included"
+        },
+        "sixMonths": {
+          "title": "6 Months",
+          "subtitle": "Balanced 6-month track",
+          "f1": "Dedicated 6-month curriculum first",
+          "f2": "Internship after the courses",
+          "f3": "6 mentorship sessions",
+          "f4": "Course & internship certificates"
+        },
+        "twelveMonths": {
+          "title": "12 Months",
+          "subtitle": "Full 12-month mastery",
+          "f1": "Dedicated 12-month curriculum first",
+          "f2": "Extended squad internship",
+          "f3": "12 mentorship sessions",
+          "f4": "3 certificates + Graduation page"
+        }
+      },
+      "tracks": {
+        "frontend": {
+          "name": "Frontend Development",
+          "desc": "Build polished, accessible web products."
+        },
+        "uiux": {
+          "name": "UI/UX Design",
+          "desc": "Design user-centered flows, systems, and prototypes."
+        },
+        "backend": {
+          "name": "Backend Development",
+          "desc": "Design reliable APIs, databases, and services."
+        },
+        "mobile": {
+          "name": "Mobile Development",
+          "desc": "Create cross-platform mobile experiences."
+        },
+        "data": {
+          "name": "Data Engineering & Analytics",
+          "desc": "Build analytical pipelines and decision dashboards."
+        }
+      }
+    },
+    "curriculum": {
+      "6m": {
+        "fe1": "Modern React & Component Architecture",
+        "fe2": "TypeScript State & API Integration",
+        "fe3": "Accessibility & Performance Auditing",
+        "ux1": "Advanced Design Systems in Figma",
+        "ux2": "Interactive Prototyping & Handoff",
+        "ux3": "Usability Testing & Product Metrics",
+        "be1": "RESTful Service Architecture",
+        "be2": "Relational Data Modeling & Queries",
+        "be3": "Authentication, Caching & Testing",
+        "mb1": "Cross-Platform UI with Flutter",
+        "mb2": "Offline Sync & Local Persistence",
+        "mb3": "App Release & Diagnostics",
+        "da1": "Applied SQL & Exploratory Analytics",
+        "da2": "Python Data Pipelines with Pandas",
+        "da3": "Executive BI Dashboards"
+      },
+      "12m": {
+        "fe1": "Web Standards, Semantic HTML & CSS Systems",
+        "fe2": "JavaScript Deep Internals & Async Patterns",
+        "fe3": "Production React, Routing & Form Architecture",
+        "fe4": "Testing, CI Workflows & Frontend Scalability",
+        "ux1": "Foundations of Human-Centered Design",
+        "ux2": "User Research, Flows & Information Architecture",
+        "ux3": "Design Tokens, Figma Auto-Layout & Variants",
+        "ux4": "Portfolio Case Studies & Design Critiques",
+        "be1": "Computer Science Foundations & OOP Design",
+        "be2": "ASP.NET / Node.js API Engineering",
+        "be3": "Distributed Storage, Queues & Security",
+        "be4": "Containerized Deployment & Observability",
+        "mb1": "Dart Language Mastery & Clean State",
+        "mb2": "Adaptive Mobile Layouts & Animations",
+        "mb3": "Native Device Integrations & Networking",
+        "mb4": "Automated App Testing & Store Publishing",
+        "da1": "Python Programming & Data Structures",
+        "da2": "Data Analysis & Statistical Foundations",
+        "da3": "ETL Orchestration & Warehouse Modeling",
+        "da4": "Applied Machine Learning & LLM Workflows"
+      }
+    },
+    "paymentSuccess": {
+      "titleLead": "Payment",
+      "titleAccent": "Successful",
+      "subtitle": "Simulated checkout complete. Review your selected preview enrollment below.",
+      "previewDisclaimer": "Development Preview: This is a simulated local confirmation, not a real financial receipt.",
+      "yourTrack": "YOUR TRACK",
+      "yourPlan": "YOUR PLAN",
+      "totalPayment": "Total Preview",
+      "continueToSetup": "Continue to Setup"
+    },
+    "deviceCheck": {
+      "stepChip": "STEP 05 · PREPARE YOUR INTERVIEW",
+      "titleLead": "Device",
+      "titleAccent": "Check",
+      "subtitle": "Make sure your camera, microphone, and full-screen sharing are ready before starting your interview.",
+      "cameraTitle": "Camera",
+      "micTitle": "Microphone",
+      "screenTitle": "Full-Screen Sharing",
+      "cameraReady": "Camera ready",
+      "micReady": "Microphone ready",
+      "screenReady": "Full screen shared",
+      "screenActive": "Full-screen sharing active",
+      "notTested": "Not checked yet",
+      "livePreview": "Live camera",
+      "previewSimulatedBadge": "Preview verified",
+      "cameraSelectLabel": "Select camera",
+      "micSelectLabel": "Select microphone",
+      "checkCamera": "Check Camera",
+      "recheckCamera": "Recheck Camera",
+      "checkMic": "Test Microphone",
+      "recheckMic": "Retest Microphone",
+      "inputVolume": "Input Volume",
+      "micHint": "Click Test Microphone and speak briefly to test input levels.",
+      "screenHint": "Click Share Screen and select your entire display to verify sharing permissions.",
+      "screenUnsupported": "Unsupported in browser",
+      "screenUnsupportedHint": "Your browser environment does not expose getDisplayMedia screen sharing.",
+      "displayReadyLabel": "Display 1 · Screen Ready",
+      "noScreenShared": "No display shared yet",
+      "shareScreenBtn": "Share Screen",
+      "changeScreen": "Change Screen",
+      "previewSimulateReady": "Simulate Ready (Dev Preview)",
+      "requirementsTitle": "Interview Requirements",
+      "continueToPrep": "Continue to Interview Preparation",
+      "errors": {
+        "incomplete": "Complete camera, microphone, and screen sharing checks first."
+      }
+    },
+    "interviewPrep": {
+      "stepChip": "STEP 05 · PREPARE YOUR INTERVIEW",
+      "titleLead": "Your",
+      "titleAccent": "interview",
+      "subtitle": "A short preview interview based on the {{track}} track you chose.",
+      "stats": {
+        "timeLeftLabel": "Time Left",
+        "daysUnit": "days",
+        "timeLeftNote": "Your 15-day window begins after setup in preview mode.",
+        "attemptsLabel": "Your Attempts",
+        "ofTotalLeft": "of {{total}} left",
+        "attemptRule": "An attempt counts only once the interview starts.",
+        "durationLabel": "Duration",
+        "minutesUnit": "Minutes",
+        "durationNote": "Estimated length for a full track session."
+      },
+      "beforeTitle": "Before you start",
+      "before": {
+        "b1": "Quiet room with good lighting",
+        "b2": "Working camera and microphone",
+        "b3": "Stable internet connection",
+        "b4": "Questions follow the {{track}} track"
+      },
+      "howTitle": "How it works",
+      "how": {
+        "h1": {
+          "title": "Check your device",
+          "desc": "Confirm camera, microphone, and screen sharing."
+        },
+        "h2": {
+          "title": "Take the preview interview",
+          "desc": "Review each question and record or type your answer."
+        },
+        "h3": {
+          "title": "View simulated result",
+          "desc": "Preview placement feedback appears after completion."
+        }
+      },
+      "confirmTitle": "Before we start, please confirm",
+      "acceptedCount": "{{count}} of 3 accepted",
+      "consents": {
+        "recording": "I understand that in the full experience my camera and microphone are active during the interview session.",
+        "policyRich": "I accept the <privacy>Privacy Policy</privacy> and the <terms>Terms of Use</terms>",
+        "solo": "I will complete the interview myself without help from other people or unauthorized tools."
+      },
+      "connectionBanner": "Note: If your connection drops before an interview begins in production, the attempt is not counted.",
+      "agreeAndContinue": "Agree & continue",
+      "acceptAllCaption": "Accept all 3 to continue",
+      "errors": {
+        "consentsRequired": "Please accept all three interview agreements before starting."
+      },
+      "policyModal": {
+        "privacyTitle": "Privacy Policy (Preview)",
+        "privacyBody": "During development preview mode, no audio, video, or transcript files are uploaded to external servers.",
+        "termsTitle": "Terms of Use (Preview)",
+        "termsBody": "Simulated interview steps run locally to demonstrate flow, timing, accessibility, and multi-track curriculum behavior."
+      }
+    },
+    "aiInterview": {
+      "questionProgressHeader": "Question {{index}} of {{total}} · {{track}}",
+      "recBadge": "REC",
+      "attemptBadge": "Attempt {{current}} of {{max}}",
+      "previewSimulationBanner": "Development Preview Script: Fixed local questions are shown below — no live AI model or backend grading is connected.",
+      "interviewerSpeaking": "AI Interviewer · Speaking (Preview)",
+      "interviewerListening": "AI Interviewer · Listening (Preview)",
+      "interviewerAlt": "Virtual Interviewer Preview",
+      "questionLabel": "QUESTION {{index}}",
+      "yourAnswerLabel": "Your Answer",
+      "speechFallbackNote": "Speech-to-text unavailable locally — type or edit your preview answer below",
+      "answerPlaceholder": "Type your response to this question…",
+      "noTypedResponse": "(No written answer entered in preview)",
+      "cameraFallbackLabel": "Camera preview paused / unavailable in this browser",
+      "cameraOn": "You · Camera on",
+      "cameraPreviewMode": "You · Preview mode",
+      "timeLeftLabel": "Time left for this answer",
+      "ofTotalTime": "of {{total}}",
+      "repeatQuestion": "Repeat question",
+      "doneNext": "I’m done",
+      "finishSubmit": "Submit Interview",
+      "submitting": "Saving…",
+      "autoSaveFootnote": "{{current}} of {{total}} · Preview progress saved in browser session",
+      "endInterview": "End Interview",
+      "submitError": "Unable to submit the preview session. Please retry.",
+      "endDialog": {
+        "title": "End the interview?",
+        "body": "You can return to the preparation screen and restart your preview interview anytime.",
+        "hint": "Nothing has been submitted to an external server.",
+        "keepGoing": "Keep going"
+      },
+      "scripts": {
+        "fe": {
+          "q1": "How do keys work in React lists, and what issues can appear when using array indexes as keys?",
+          "a1": "Keys identify each item across renders so React reconciles DOM changes cleanly without mixing component state when items reorder."
+        }
+      }
+    },
+    "result": {
+      "stepChip": "STEP 07 · RESULTS",
+      "titleLead": "Interview",
+      "titleAccent": "Result",
+      "subtitle": "Your simulated onboarding placement preview is ready.",
+      "previewSwitcherLabel": "Preview Result Variant:",
+      "variants": {
+        "3": "3 Months (No Courses)",
+        "612": "6/12 Months Courses",
+        "review": "In Review",
+        "failed": "Failed / Attempts"
+      },
+      "aiSuggestionNote": "Preview Suggestion: Based on this mock scenario, {{suggested}} is shown as an alternative suggested track.",
+      "cardHeader": "Technical Interview (Preview)",
+      "confirmed": "Preview Ready",
+      "finalLevelLabel": "FINAL LEVEL",
+      "levels": {
+        "junior": "Junior (Preview)",
+        "mid": "Mid-Level (Preview)",
+        "senior": "Senior (Preview)",
+        "notDetermined": "Not Determined – Attempts Exhausted"
+      },
+      "levelUsedNote": "This preview level illustrates how your selected journey track is initialized.",
+      "yourTrackLabel": "YOUR TRACK",
+      "coursesIntro": "Dedicated {{months}}-month package curriculum preview courses:",
+      "courseNotStarted": "Not Started",
+      "threeMonthNoCoursesNote": "Your 3-Month package proceeds directly to the squad internship without a courses stage.",
+      "goToAccount": "Go to My Account",
+      "appealResult": "Appeal Result",
+      "appealCaption": "You can submit a preview appeal if you want to review the placement outcome.",
+      "appealSubmittedNote": "Preview appeal recorded locally (no external request sent).",
+      "confirmTrackTitle": "Confirm which track you want",
+      "confirmTrackSubtitle": "Choose between your selected track and the suggested track preview.",
+      "reviewAlt": "Interview submission under review",
+      "reviewTitle": "Your Interview Is Being Reviewed",
+      "reviewBody": "Your preview interview has been recorded. In production, the assessment team will notify you once final evaluation results are ready.",
+      "previewDisclaimer": "Development Preview Only: Not an automated AI assessment or official review.",
+      "failedBannerTitle": "Attempt Notice (Preview Variant)",
+      "failedBannerBody": "This preview demonstrates how an unsuccessful or incomplete attempt appears with retake or support options.",
+      "notDetermined": "Not Determined – Attempts Exhausted",
+      "reasonLabel": "Reason",
+      "previewReasonFailed": "Simulated preview: recorded responses did not meet the required track baseline in this preview scenario.",
+      "retakeInterview": "Retake Interview",
+      "contactSupport": "Contact Customer Support",
+      "appealModal": {
+        "title": "Appeal Preview Result",
+        "subtitle": "Enter a short reason to simulate submitting an appeal.",
+        "label": "Reason for review",
+        "placeholder": "Describe why your evaluation should be reviewed (min 10 characters)…",
+        "submit": "Submit Preview Appeal"
+      },
+      "supportModal": {
+        "title": "Customer Support (Preview)",
+        "body": "Support requests will open your account support channel once the backend service is connected.",
+        "previewNote": "Development Preview: No live support ticket was created."
+      },
+      "previewReviewSub": "Simulated preview: waiting for human assessment confirmation.",
+      "errors": {
+        "appealRequired": "Enter a reason before submitting a preview appeal."
       }
     }
   }
